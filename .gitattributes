@@ -12,3 +12,14 @@
 *.bmp binary
 *.wav binary
 *.zip binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.json text eol=lf
+*.jsonl text eol=lf
+*.tsv text eol=lf
+*.dat -text
+*.n2 -text
+*.model binary
+*.a binary
+*.a.* binary

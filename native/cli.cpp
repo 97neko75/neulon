@@ -9,7 +9,7 @@ int main(int argc, char **argv) try {
   }
   if (cmd == "--help" || cmd == "help") {
     puts("neulon-cli [chat | ask TEXT | generate TEXT | model-info]\n"
-         "  --model DIR --image BMP --audio WAV --limit N --temp T --top-k K "
+         "  --model DIR --image PNG/JPEG/BMP --audio WAV --limit N --temp T --top-k K "
          "--top-p P --penalty R\n"
          "chat: /reset /image PATH /audio PATH /clear /exit\n"
          "engine: bench | omni-info FILE | omni-check FILE | eval MODEL DATA | "
@@ -26,7 +26,7 @@ int main(int argc, char **argv) try {
   }
   bool single = cmd == "ask" || cmd == "generate";
   need(!single || a.size() > 2, "Provide a prompt");
-  string folder = join(assets(), "joint-1m"), image, audio;
+  string folder = join(assets(), "demo16/model"), image, audio;
   nl_options opt{48, 24, 0, .9f, 1.08f, cmd == "generate", 0};
   for (size_t i = single ? 3 : 2; i < a.size(); i++) {
     auto key = a[i], val = take(a, i);
@@ -112,7 +112,7 @@ int main(int argc, char **argv) try {
       continue;
     }
     if (nl_uncertain(m.get()))
-      fprintf(stderr, "[low confidence; history unchanged]\n");
+      fprintf(stderr, "[low confidence; history %s]\n", nl_history_saved(m.get()) ? "saved" : "unchanged");
     printf("%s%s\n", single ? "" : "neulon > ", result);
   } while (!single);
   return 0;

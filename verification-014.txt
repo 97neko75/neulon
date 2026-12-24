@@ -1,0 +1,60 @@
+neulon 0.1.4-alpha / Windows x64 PE checks (Zig 0.13 Clang, cross-compiled, not executed on Windows)
+neulon-cli.exe
+Subsystem		00000003	(Windows CUI)
+	DLL Name: neulon.dll
+neulon-server.exe
+Subsystem		00000003	(Windows CUI)
+	DLL Name: neulon.dll
+neulon-train.exe
+Subsystem		00000003	(Windows CUI)
+	DLL Name: neulon.dll
+neulon.exe
+Subsystem		00000002	(Windows GUI)
+	DLL Name: neulon.dll
+	[  11] +base[  12]  000b nl_close
+	[  12] +base[  13]  000c nl_confidence
+	[  13] +base[  14]  000d nl_error
+	[  14] +base[  15]  000e nl_generate
+	[  15] +base[  16]  000f nl_info
+	[  16] +base[  17]  0010 nl_legacy
+	[  17] +base[  18]  0011 nl_matmul
+	[  18] +base[  19]  0012 nl_open
+	[  19] +base[  20]  0013 nl_reset
+	[  20] +base[  21]  0014 nl_train
+	[  21] +base[  22]  0015 nl_uncertain
+	[  22] +base[  23]  0016 nl_version
+C SDK demo linked successfully against the Windows import library.
+Linux x64 GCC 14.2 Release runtime tests:
+1: gradient check passed
+1: conv+avgpool+broadcast max gradient error 0.000158767
+1: maxpool max gradient error 0.000130653
+1: masked attention+norm max gradient error 7.45952e-05
+1: embedding max gradient error 7.08997e-05
+1: causal mask and CPU parity passed
+1/7 Test #1: gradients ........................   Passed    0.04 sec
+2: Omni gradient test: 23 tensors, max error 0.0004953593
+2/7 Test #2: omni_grad ........................   Passed    0.01 sec
+3/7 Test #3: c_abi ............................   Passed    0.15 sec
+4: Checkpoint resume, malformed inputs and sequence tests passed
+4/7 Test #4: verify ...........................   Passed    6.14 sec
+5: KV max error 0
+5: KV max error 0
+5: Language tests passed
+5/7 Test #5: test_lm ..........................   Passed    1.85 sec
+6: cache check length=128 max_error=0
+6: cache check length=512 max_error=0
+6: Streaming, gradient accumulation and resume checks passed.
+6/7 Test #6: test_omni ........................   Passed    6.46 sec
+7: joint 0 0 横条,先低后高。
+7: joint 0 1 横条,先高后低。
+7: joint 2 0 竖条,先低后高。
+7: joint 2 1 竖条,先高后低。
+7: joint-1m 0 0 横条,先低后高。
+7: joint-1m 0 1 横条,先高后低。
+7: joint-1m 2 0 竖条,先低后高。
+7: joint-1m 2 1 竖条,先高后低。
+7: Native training, resume, evaluation, error handling and UTF-8 paths passed
+7: Loopback API {'text': '你好!我是 neulon。', 'uncertain': False, 'min_token_probability': 0.981311}
+7/7 Test #7: test_native ......................   Passed    1.51 sec
+100% tests passed out of 7
+Total Test time (real) =  16.17 sec

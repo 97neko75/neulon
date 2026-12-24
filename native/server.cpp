@@ -89,13 +89,15 @@ struct Connection {
       receive();
     auto body = Parser{data.substr(end + 4, n)}.parse();
     for (auto &[key, _] : body.obj)
-      need(key == "prompt" || key == "max_tokens",
-           "Only prompt and max_tokens are supported");
+      need(key == "prompt" || key == "max_tokens" || key == "image" || key == "audio",
+           "Unsupported request field");
     nl_options o{48, 24, 0, .9f, 1.08f, 0, 1};
     if (body.obj.count("max_tokens"))
       o.max_tokens = integer(body.at("max_tokens").val, 1, 256);
-    auto answer =
-        nl_generate(m, body.at("prompt").str().c_str(), nullptr, nullptr, &o);
+    string image = body.obj.count("image") ? body.at("image").str() : "";
+    string audio = body.obj.count("audio") ? body.at("audio").str() : "";
+    auto answer = nl_generate(m, body.at("prompt").str().c_str(),
+                              image.c_str(), audio.c_str(), &o);
     if (!answer)
       throw std::runtime_error(nl_error());
     reply(200, "{\"text\":" + quote(answer) +
@@ -107,7 +109,7 @@ struct Connection {
 int main(int argc, char **argv) try {
   auto a = args(argc, argv);
   int port = 8713;
-  string dir = join(assets(), "joint-1m");
+  string dir = join(assets(), "demo16/model");
   for (size_t i = 1; i < a.size(); i++) {
     if (a[i] == "--help") {
       puts("neulon-server [--port 8713] [--model DIR]");

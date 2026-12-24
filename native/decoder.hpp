@@ -1,6 +1,7 @@
 #pragma once
 #include "../sdk/neulon.h"
 #include "media.hpp"
+#include "omni16.hpp"
 #include <numeric>
 #include <set>
 namespace adapter {
@@ -95,6 +96,7 @@ inline bool allowed(const string &s, string &remain) {
 }
 struct ModelData {
   std::unique_ptr<omni::Session> s;
+  std::unique_ptr<av16::Session> av;
   Tokens tok;
   std::map<string, std::set<string>> links;
   bool linked = false;
@@ -103,8 +105,12 @@ struct ModelData {
     auto cfg = Parser{read(join(folder, "config.json"), 1024 * 1024)}.parse();
     for (auto &v : cfg.at("chars").list)
       tok.append(v.str());
-    s = omni::Session::load(join(folder, "model.bin").c_str());
-    auto c = s->model.c;
+    auto file = join(folder, "model.bin");
+    if (av16::is16(file))
+      av = av16::Session::load(file.c_str());
+    else
+      s = omni::Session::load(file.c_str());
+    auto c = av ? av->model.c : s->model.c;
     auto val = [&](string k) { return integer(cfg.at(k).val, 1, 4096); };
     need(int(tok.parts.size()) == c.vocab && val("width") == c.d &&
              val("layers") == c.layers && val("heads") == c.heads &&
@@ -119,13 +125,13 @@ struct ModelData {
           links[q].insert(x.str());
     }
     size_t count = 0;
-    for (auto p : s->model.params)
+    for (auto p : (av ? av->model.params : s->model.params))
       count += p->x.size();
     char str[400];
     snprintf(
         str, sizeof(str),
-        R"({"format":"NEULM013","params":%zu,"vocab":%d,"width":%d,"layers":%d,"heads":%d,"context":%d,"epochs":%d,"steps":%d})",
-        count, c.vocab, c.d, c.layers, c.heads, c.context, s->epoch, s->opt.t);
+        R"({"format":"%s","params":%zu,"vocab":%d,"width":%d,"layers":%d,"heads":%d,"context":%d,"epochs":%d,"steps":%d})",
+        av ? "NEULM016" : "NEULM013", count, c.vocab, c.d, c.layers, c.heads, c.context, av ? av->epoch : s->epoch, av ? av->opt.t : s->opt.t);
     info = str;
   }
 };
@@ -135,7 +141,7 @@ struct nl_model : adapter::ModelData {
   std::vector<std::pair<std::string, omni::Ids>> history;
   std::string answer;
   float confidence = 0;
-  bool uncertain = false;
+  bool uncertain = false, saved = false;
   std::mt19937 rng{97};
   void generate(const std::string &prompt, const std::string &bmp,
                 const std::string &wav, nl_options o);
@@ -144,6 +150,7 @@ inline void nl_model::generate(const std::string &prompt,
                                const std::string &bmp, const std::string &wav,
                                nl_options o) {
   using namespace adapter;
+  saved = false;
   need(o.max_tokens > 0 && o.max_tokens <= 2048 && o.temperature >= 0 &&
            o.temperature <= 5 && o.top_k >= 1 && o.top_p > 0 && o.top_p <= 1 &&
            o.penalty >= 1 && o.penalty <= 3,
@@ -155,11 +162,17 @@ inline void nl_model::generate(const std::string &prompt,
     turn.insert(turn.begin(), 2);
     turn.push_back(3);
   }
-  size_t cap = s->model.c.context - 2;
+  av16::Media media;
+  if (av)
+    media = av16::media(bmp, wav);
+  int context = av ? av->model.c.context : s->model.c.context;
+  int prefix_size = av ? media.prefix() : 2;
+  need(prefix_size + 3 <= context, "Media exceeds model context; reduce image or audio length");
+  size_t cap = context - prefix_size;
   need(turn.size() + 1 <= cap, "Input exceeds context");
   Ids ids{0};
   ids.insert(ids.end(), turn.begin(), turn.end());
-  bool memory = !o.raw && !o.stateless && bmp.empty() && wav.empty();
+  bool memory = !o.raw && !o.stateless && (av || (bmp.empty() && wav.empty()));
   if (memory) {
     string key = text;
     while (!key.empty() && key.back() == '?')
@@ -174,10 +187,21 @@ inline void nl_model::generate(const std::string &prompt,
         break;
     }
   }
-  auto img = tensor(1, 256), snd = tensor(1, 256);
-  img->x = picture(bmp);
-  snd->x = audio(wav);
-  omni::Stream stream(s->model);
+  T img, snd, prefix;
+  std::unique_ptr<omni::Stream> legacy;
+  std::unique_ptr<av16::Stream> modern;
+  if (av) {
+    prefix = av->model.prefix(media);
+    modern = std::make_unique<av16::Stream>(av->model);
+  } else {
+    img = tensor(1, 256);
+    snd = tensor(1, 256);
+    img->x = picture(bmp);
+    snd->x = audio(wav);
+    legacy = std::make_unique<omni::Stream>(s->model);
+  }
+  auto reset = [&] { if (modern) modern->reset(prefix); else legacy->reset(img, snd); };
+  auto token = [&](int id) { return modern ? modern->token(id) : legacy->token(id); };
   Ids output, order(tok.parts.size());
   string carry;
   confidence = 1;
@@ -188,11 +212,11 @@ inline void nl_model::generate(const std::string &prompt,
     if (!step || ids.size() > cap) {
       if (ids.size() > cap)
         ids.erase(ids.begin(), ids.end() - cap);
-      stream.reset(img, snd);
+      reset();
       for (int id : ids)
-        logits = stream.token(id);
+        logits = token(id);
     } else
-      logits = stream.token(ids.back());
+      logits = token(ids.back());
     auto &scores = logits->x;
     float max = *std::max_element(scores.begin(), scores.end());
     double total = 0;
@@ -251,10 +275,11 @@ inline void nl_model::generate(const std::string &prompt,
     ids.push_back(id);
   }
   uncertain = !ended || confidence < .45f || answer.empty();
-  if (memory && !uncertain) {
+  if (memory && ended && !answer.empty() && (av || !uncertain)) {
     turn.insert(turn.end(), output.begin(), output.end());
     turn.push_back(1);
     history.emplace_back(text, std::move(turn));
+    saved = true;
     size_t used = 0;
     for (auto &pair : history)
       used += pair.second.size();

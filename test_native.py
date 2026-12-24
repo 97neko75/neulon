@@ -27,8 +27,8 @@ with tempfile.TemporaryDirectory() as tmp:
     p=Path(tmp)/'中文 path'
     a=p/'one'
     b=p/'two'
-    run(train,'train','stories.txt',a,'--epochs','2','--batch','2','--accum','2')
-    run(train,'train','stories.txt',b,'--epochs','1','--batch','2','--accum','2')
+    run(train,'train','stories.txt',a,'--profile','micro','--epochs','2','--batch','2','--accum','2')
+    run(train,'train','stories.txt',b,'--profile','micro','--epochs','1','--batch','2','--accum','2')
     run(train,'resume','stories.txt',b,'--epochs','1','--batch','2','--accum','2')
     require((a/'model.bin').read_bytes()==(b/'model.bin').read_bytes())
     run(train,'train','stories.txt',a,'--epochs','1',expect=1)

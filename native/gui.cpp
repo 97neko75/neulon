@@ -40,7 +40,7 @@ bool busy = false, raw = false;
 int selected = 0;
 struct Answer {
   wstring text;
-  bool error = false, uncertain = false;
+  bool error = false, uncertain = false, saved = false;
 };
 HFONT makefont(int size, int weight,
                const wchar_t *face = L"Microsoft YaHei UI") {
@@ -73,9 +73,9 @@ void clear() {
   SetFocus(input);
 }
 string folder() {
-  if (selected == 2)
+  if (selected == 3)
     return utf(custom);
-  return join(assets(), selected == 0 ? "joint-1m" : "joint");
+  return join(assets(), selected == 0 ? "demo16/model" : selected == 1 ? "joint-1m" : "joint");
 }
 void submit() {
   if (busy)
@@ -108,6 +108,7 @@ void submit() {
         throw std::runtime_error(nl_error());
       response->text = wide(*answer ? answer : "（空输出）");
       response->uncertain = nl_uncertain(model.get());
+      response->saved = nl_history_saved(model.get());
     } catch (const std::exception &e) {
       response->error = true;
       try {
@@ -162,15 +163,15 @@ void command(int id, int event) {
     if (p.empty())
       return;
     custom = fs::path(p).parent_path().wstring();
-    SendMessageW(modelbox, CB_DELETESTRING, 2, 0);
+    SendMessageW(modelbox, CB_DELETESTRING, 3, 0);
     SendMessageW(modelbox, CB_ADDSTRING, 0, (LPARAM)L"自定义模型");
-    selected = 2;
-    SendMessageW(modelbox, CB_SETCURSEL, 2, 0);
+    selected = 3;
+    SendMessageW(modelbox, CB_SETCURSEL, 3, 0);
     model.reset();
     clear();
   }
   if (id == Picture) {
-    auto p = choose(L"BMP\0*.bmp\0\0");
+    auto p = choose(L"PNG / JPEG / BMP\0*.png;*.jpg;*.jpeg;*.bmp\0\0");
     if (!p.empty())
       pic = p;
   }
@@ -187,8 +188,8 @@ void command(int id, int event) {
     PlaySoundW(nullptr, nullptr, 0);
   }
   if (id == Demo) {
-    pic = wide(join(assets(), "order/test2.bmp"));
-    snd = wide(join(assets(), "order/test1.wav"));
+    pic = wide(join(assets(), selected == 0 || selected == 3 ? "demo16/assets/example.png" : "order/test2.bmp"));
+    snd = wide(join(assets(), selected == 0 || selected == 3 ? "demo16/assets/example.wav" : "order/test1.wav"));
     fill(L"描述图像和声音");
   }
   if (id == Describe)
@@ -245,7 +246,7 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM w, LPARAM l) {
       return item;
     };
     modelbox = child(L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL, Model);
-    for (auto s : {L"joint-1m   /   1.25M", L"joint   /   71K"})
+    for (auto s : {L"AV16 示例", L"joint-1m 旧版", L"joint 旧版"})
       SendMessageW(modelbox, CB_ADDSTRING, 0, (LPARAM)s);
     SendMessageW(modelbox, CB_SETCURSEL, 0, 0);
     logbox = child(L"EDIT", L"",
@@ -264,7 +265,7 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM w, LPARAM l) {
     };
     button(Send, L"发送");
     button(New, L"新对话");
-    button(Picture, L"选择图像    BMP");
+    button(Picture, L"选择图像    PNG/JPG");
     button(Sound, L"音频 WAV");
     button(Play, L"播放");
     button(Open, L"打开模型文件");
@@ -275,7 +276,7 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM w, LPARAM l) {
     button(AskImage, L"图里是什么？");
     button(Describe, L"描述图像和声音");
     append(L"\r\n  欢迎使用 neulon。输入文字，或在左侧载入示例。\r\n\r\n  "
-           L"示例模型学习过横竖条纹与高低音，陌生输入可能产生无意义内容。\r\n\r"
+           L"AV16 示例只学习过彩色条纹与高低音，陌生输入可能产生无意义内容。\r\n\r"
            L"\n");
     return 0;
   }
@@ -360,9 +361,8 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM w, LPARAM l) {
     busy = false;
     append((answer->error ? L"错误    " : L"neulon    ") + answer->text +
            L"\r\n\r\n");
-    status = answer->error       ? L"生成失败"
-             : answer->uncertain ? L"低置信度，未写入历史"
-                                 : L"完成";
+    status = answer->error ? L"生成失败" : answer->uncertain ? L"低置信度"
+             : answer->saved ? L"完成" : L"完成，未写入历史";
     for (int id : {Model, Open, New, Send, Raw})
       EnableWindow(GetDlgItem(win, id), TRUE);
     refresh();

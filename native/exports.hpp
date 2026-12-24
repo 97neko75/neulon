@@ -1,4 +1,5 @@
 #include "training.hpp"
+#include "train16.hpp"
 static thread_local std::string last_error;
 template <class F, class R> static R guard(F fn, R failure) noexcept {
   try {
@@ -11,7 +12,7 @@ template <class F, class R> static R guard(F fn, R failure) noexcept {
   }
   return failure;
 }
-const char *nl_version() { return "0.1.4-alpha"; }
+const char *nl_version() { return "0.1.6-alpha"; }
 const char *nl_error() { return last_error.c_str(); }
 nl_model *nl_open(const char *path) {
   return guard(
@@ -38,6 +39,7 @@ const char *nl_generate(nl_model *m, const char *text, const char *image,
       },
       (const char *)nullptr);
 }
+int nl_history_saved(nl_model *m) { return m && m->saved; }
 int nl_uncertain(nl_model *m) { return !m || m->uncertain; }
 float nl_confidence(nl_model *m) { return m ? m->confidence : 0; }
 int nl_train(const char *mode, const char *corpus, const char *directory,
@@ -46,8 +48,12 @@ int nl_train(const char *mode, const char *corpus, const char *directory,
   return guard(
       [&] {
         util::need(mode && corpus && directory, "Missing training argument");
-        adapter::train(mode, corpus, directory, profile ? profile : "micro",
-                       epochs, batch, accumulation, lr);
+        std::string op = mode, preset = profile ? profile : "av16-micro";
+        if ((op == "train" && preset.starts_with("av16-")) ||
+            (op != "train" && av16::is16(util::join(directory, "model.bin"))))
+          av16::train(op, corpus, directory, preset, epochs, batch, accumulation, lr);
+        else
+          adapter::train(op, corpus, directory, preset, epochs, batch, accumulation, lr);
         return 0;
       },
       -1);

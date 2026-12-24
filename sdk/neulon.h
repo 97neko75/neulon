@@ -31,6 +31,7 @@ NL const char *nl_info(nl_model *model);
 NL const char *nl_generate(nl_model *model, const char *prompt, const char *bmp,
                            const char *wav, const nl_options *options);
 NL float nl_confidence(nl_model *model);
+NL int nl_history_saved(nl_model *model);
 NL int nl_uncertain(nl_model *model);
 NL int nl_train(const char *mode, const char *corpus, const char *directory,
                 const char *profile, int epochs, int batch, int accumulation,

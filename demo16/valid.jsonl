@@ -1,0 +1,48 @@
+{"prompt": "描述图像和声音", "answer": "红色横条，声音先低后高。", "image": "assets/0-0-0-4.png", "audio": "assets/0-0-0-4.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "红色横条。", "image": "assets/0-0-0-4.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/0-0-0-4.wav"}
+{"prompt": "描述图像和声音", "answer": "红色横条，声音先高后低。", "image": "assets/0-0-1-4.png", "audio": "assets/0-0-1-4.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "红色横条。", "image": "assets/0-0-1-4.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/0-0-1-4.wav"}
+{"prompt": "描述图像和声音", "answer": "红色竖条，声音先低后高。", "image": "assets/0-1-0-4.png", "audio": "assets/0-1-0-4.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "红色竖条。", "image": "assets/0-1-0-4.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/0-1-0-4.wav"}
+{"prompt": "描述图像和声音", "answer": "红色竖条，声音先高后低。", "image": "assets/0-1-1-4.png", "audio": "assets/0-1-1-4.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "红色竖条。", "image": "assets/0-1-1-4.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/0-1-1-4.wav"}
+{"prompt": "描述图像和声音", "answer": "绿色横条，声音先低后高。", "image": "assets/1-0-0-4.png", "audio": "assets/1-0-0-4.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "绿色横条。", "image": "assets/1-0-0-4.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/1-0-0-4.wav"}
+{"prompt": "描述图像和声音", "answer": "绿色横条，声音先高后低。", "image": "assets/1-0-1-4.png", "audio": "assets/1-0-1-4.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "绿色横条。", "image": "assets/1-0-1-4.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/1-0-1-4.wav"}
+{"prompt": "描述图像和声音", "answer": "绿色竖条，声音先低后高。", "image": "assets/1-1-0-4.png", "audio": "assets/1-1-0-4.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "绿色竖条。", "image": "assets/1-1-0-4.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/1-1-0-4.wav"}
+{"prompt": "描述图像和声音", "answer": "绿色竖条，声音先高后低。", "image": "assets/1-1-1-4.png", "audio": "assets/1-1-1-4.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "绿色竖条。", "image": "assets/1-1-1-4.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/1-1-1-4.wav"}
+{"prompt": "描述图像和声音", "answer": "蓝色横条，声音先低后高。", "image": "assets/2-0-0-4.png", "audio": "assets/2-0-0-4.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "蓝色横条。", "image": "assets/2-0-0-4.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/2-0-0-4.wav"}
+{"prompt": "描述图像和声音", "answer": "蓝色横条，声音先高后低。", "image": "assets/2-0-1-4.png", "audio": "assets/2-0-1-4.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "蓝色横条。", "image": "assets/2-0-1-4.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/2-0-1-4.wav"}
+{"prompt": "描述图像和声音", "answer": "蓝色竖条，声音先低后高。", "image": "assets/2-1-0-4.png", "audio": "assets/2-1-0-4.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "蓝色竖条。", "image": "assets/2-1-0-4.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/2-1-0-4.wav"}
+{"prompt": "描述图像和声音", "answer": "蓝色竖条，声音先高后低。", "image": "assets/2-1-1-4.png", "audio": "assets/2-1-1-4.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "蓝色竖条。", "image": "assets/2-1-1-4.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/2-1-1-4.wav"}
+{"prompt": "描述图像和声音", "answer": "黄色横条，声音先低后高。", "image": "assets/3-0-0-4.png", "audio": "assets/3-0-0-4.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "黄色横条。", "image": "assets/3-0-0-4.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/3-0-0-4.wav"}
+{"prompt": "描述图像和声音", "answer": "黄色横条，声音先高后低。", "image": "assets/3-0-1-4.png", "audio": "assets/3-0-1-4.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "黄色横条。", "image": "assets/3-0-1-4.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/3-0-1-4.wav"}
+{"prompt": "描述图像和声音", "answer": "黄色竖条，声音先低后高。", "image": "assets/3-1-0-4.png", "audio": "assets/3-1-0-4.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "黄色竖条。", "image": "assets/3-1-0-4.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/3-1-0-4.wav"}
+{"prompt": "描述图像和声音", "answer": "黄色竖条，声音先高后低。", "image": "assets/3-1-1-4.png", "audio": "assets/3-1-1-4.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "黄色竖条。", "image": "assets/3-1-1-4.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/3-1-1-4.wav"}

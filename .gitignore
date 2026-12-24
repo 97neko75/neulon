@@ -1,0 +1,6 @@
+/build/
+/build-*/
+/portable-*/
+__pycache__/
+*.pyc
+*.tmp

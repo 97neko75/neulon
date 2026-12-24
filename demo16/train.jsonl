@@ -1,0 +1,561 @@
+{"prompt": "描述图像和声音", "answer": "红色横条，声音先低后高。", "image": "assets/0-0-0-0.png", "audio": "assets/0-0-0-0.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "红色横条。", "image": "assets/0-0-0-0.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/0-0-0-0.wav"}
+{"prompt": "请描述图像和声音。", "answer": "红色横条，声音先低后高。", "image": "assets/0-0-0-1.png", "audio": "assets/0-0-0-1.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "红色横条。", "image": "assets/0-0-0-1.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/0-0-0-1.wav"}
+{"prompt": "图像和声音是什么样的？", "answer": "红色横条，声音先低后高。", "image": "assets/0-0-0-2.png", "audio": "assets/0-0-0-2.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "红色横条。", "image": "assets/0-0-0-2.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/0-0-0-2.wav"}
+{"prompt": "描述图像和声音", "answer": "红色横条，声音先低后高。", "image": "assets/0-0-0-3.png", "audio": "assets/0-0-0-3.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "红色横条。", "image": "assets/0-0-0-3.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/0-0-0-3.wav"}
+{"prompt": "描述图像和声音", "answer": "红色横条，声音先高后低。", "image": "assets/0-0-1-0.png", "audio": "assets/0-0-1-0.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "红色横条。", "image": "assets/0-0-1-0.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/0-0-1-0.wav"}
+{"prompt": "请描述图像和声音。", "answer": "红色横条，声音先高后低。", "image": "assets/0-0-1-1.png", "audio": "assets/0-0-1-1.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "红色横条。", "image": "assets/0-0-1-1.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/0-0-1-1.wav"}
+{"prompt": "图像和声音是什么样的？", "answer": "红色横条，声音先高后低。", "image": "assets/0-0-1-2.png", "audio": "assets/0-0-1-2.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "红色横条。", "image": "assets/0-0-1-2.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/0-0-1-2.wav"}
+{"prompt": "描述图像和声音", "answer": "红色横条，声音先高后低。", "image": "assets/0-0-1-3.png", "audio": "assets/0-0-1-3.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "红色横条。", "image": "assets/0-0-1-3.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/0-0-1-3.wav"}
+{"prompt": "描述图像和声音", "answer": "红色竖条，声音先低后高。", "image": "assets/0-1-0-0.png", "audio": "assets/0-1-0-0.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "红色竖条。", "image": "assets/0-1-0-0.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/0-1-0-0.wav"}
+{"prompt": "请描述图像和声音。", "answer": "红色竖条，声音先低后高。", "image": "assets/0-1-0-1.png", "audio": "assets/0-1-0-1.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "红色竖条。", "image": "assets/0-1-0-1.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/0-1-0-1.wav"}
+{"prompt": "图像和声音是什么样的？", "answer": "红色竖条，声音先低后高。", "image": "assets/0-1-0-2.png", "audio": "assets/0-1-0-2.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "红色竖条。", "image": "assets/0-1-0-2.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/0-1-0-2.wav"}
+{"prompt": "描述图像和声音", "answer": "红色竖条，声音先低后高。", "image": "assets/0-1-0-3.png", "audio": "assets/0-1-0-3.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "红色竖条。", "image": "assets/0-1-0-3.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/0-1-0-3.wav"}
+{"prompt": "描述图像和声音", "answer": "红色竖条，声音先高后低。", "image": "assets/0-1-1-0.png", "audio": "assets/0-1-1-0.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "红色竖条。", "image": "assets/0-1-1-0.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/0-1-1-0.wav"}
+{"prompt": "请描述图像和声音。", "answer": "红色竖条，声音先高后低。", "image": "assets/0-1-1-1.png", "audio": "assets/0-1-1-1.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "红色竖条。", "image": "assets/0-1-1-1.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/0-1-1-1.wav"}
+{"prompt": "图像和声音是什么样的？", "answer": "红色竖条，声音先高后低。", "image": "assets/0-1-1-2.png", "audio": "assets/0-1-1-2.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "红色竖条。", "image": "assets/0-1-1-2.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/0-1-1-2.wav"}
+{"prompt": "描述图像和声音", "answer": "红色竖条，声音先高后低。", "image": "assets/0-1-1-3.png", "audio": "assets/0-1-1-3.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "红色竖条。", "image": "assets/0-1-1-3.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/0-1-1-3.wav"}
+{"prompt": "描述图像和声音", "answer": "绿色横条，声音先低后高。", "image": "assets/1-0-0-0.png", "audio": "assets/1-0-0-0.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "绿色横条。", "image": "assets/1-0-0-0.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/1-0-0-0.wav"}
+{"prompt": "请描述图像和声音。", "answer": "绿色横条，声音先低后高。", "image": "assets/1-0-0-1.png", "audio": "assets/1-0-0-1.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "绿色横条。", "image": "assets/1-0-0-1.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/1-0-0-1.wav"}
+{"prompt": "图像和声音是什么样的？", "answer": "绿色横条，声音先低后高。", "image": "assets/1-0-0-2.png", "audio": "assets/1-0-0-2.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "绿色横条。", "image": "assets/1-0-0-2.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/1-0-0-2.wav"}
+{"prompt": "描述图像和声音", "answer": "绿色横条，声音先低后高。", "image": "assets/1-0-0-3.png", "audio": "assets/1-0-0-3.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "绿色横条。", "image": "assets/1-0-0-3.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/1-0-0-3.wav"}
+{"prompt": "描述图像和声音", "answer": "绿色横条，声音先高后低。", "image": "assets/1-0-1-0.png", "audio": "assets/1-0-1-0.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "绿色横条。", "image": "assets/1-0-1-0.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/1-0-1-0.wav"}
+{"prompt": "请描述图像和声音。", "answer": "绿色横条，声音先高后低。", "image": "assets/1-0-1-1.png", "audio": "assets/1-0-1-1.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "绿色横条。", "image": "assets/1-0-1-1.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/1-0-1-1.wav"}
+{"prompt": "图像和声音是什么样的？", "answer": "绿色横条，声音先高后低。", "image": "assets/1-0-1-2.png", "audio": "assets/1-0-1-2.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "绿色横条。", "image": "assets/1-0-1-2.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/1-0-1-2.wav"}
+{"prompt": "描述图像和声音", "answer": "绿色横条，声音先高后低。", "image": "assets/1-0-1-3.png", "audio": "assets/1-0-1-3.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "绿色横条。", "image": "assets/1-0-1-3.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/1-0-1-3.wav"}
+{"prompt": "描述图像和声音", "answer": "绿色竖条，声音先低后高。", "image": "assets/1-1-0-0.png", "audio": "assets/1-1-0-0.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "绿色竖条。", "image": "assets/1-1-0-0.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/1-1-0-0.wav"}
+{"prompt": "请描述图像和声音。", "answer": "绿色竖条，声音先低后高。", "image": "assets/1-1-0-1.png", "audio": "assets/1-1-0-1.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "绿色竖条。", "image": "assets/1-1-0-1.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/1-1-0-1.wav"}
+{"prompt": "图像和声音是什么样的？", "answer": "绿色竖条，声音先低后高。", "image": "assets/1-1-0-2.png", "audio": "assets/1-1-0-2.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "绿色竖条。", "image": "assets/1-1-0-2.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/1-1-0-2.wav"}
+{"prompt": "描述图像和声音", "answer": "绿色竖条，声音先低后高。", "image": "assets/1-1-0-3.png", "audio": "assets/1-1-0-3.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "绿色竖条。", "image": "assets/1-1-0-3.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/1-1-0-3.wav"}
+{"prompt": "描述图像和声音", "answer": "绿色竖条，声音先高后低。", "image": "assets/1-1-1-0.png", "audio": "assets/1-1-1-0.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "绿色竖条。", "image": "assets/1-1-1-0.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/1-1-1-0.wav"}
+{"prompt": "请描述图像和声音。", "answer": "绿色竖条，声音先高后低。", "image": "assets/1-1-1-1.png", "audio": "assets/1-1-1-1.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "绿色竖条。", "image": "assets/1-1-1-1.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/1-1-1-1.wav"}
+{"prompt": "图像和声音是什么样的？", "answer": "绿色竖条，声音先高后低。", "image": "assets/1-1-1-2.png", "audio": "assets/1-1-1-2.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "绿色竖条。", "image": "assets/1-1-1-2.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/1-1-1-2.wav"}
+{"prompt": "描述图像和声音", "answer": "绿色竖条，声音先高后低。", "image": "assets/1-1-1-3.png", "audio": "assets/1-1-1-3.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "绿色竖条。", "image": "assets/1-1-1-3.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/1-1-1-3.wav"}
+{"prompt": "描述图像和声音", "answer": "蓝色横条，声音先低后高。", "image": "assets/2-0-0-0.png", "audio": "assets/2-0-0-0.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "蓝色横条。", "image": "assets/2-0-0-0.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/2-0-0-0.wav"}
+{"prompt": "请描述图像和声音。", "answer": "蓝色横条，声音先低后高。", "image": "assets/2-0-0-1.png", "audio": "assets/2-0-0-1.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "蓝色横条。", "image": "assets/2-0-0-1.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/2-0-0-1.wav"}
+{"prompt": "图像和声音是什么样的？", "answer": "蓝色横条，声音先低后高。", "image": "assets/2-0-0-2.png", "audio": "assets/2-0-0-2.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "蓝色横条。", "image": "assets/2-0-0-2.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/2-0-0-2.wav"}
+{"prompt": "描述图像和声音", "answer": "蓝色横条，声音先低后高。", "image": "assets/2-0-0-3.png", "audio": "assets/2-0-0-3.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "蓝色横条。", "image": "assets/2-0-0-3.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/2-0-0-3.wav"}
+{"prompt": "描述图像和声音", "answer": "蓝色横条，声音先高后低。", "image": "assets/2-0-1-0.png", "audio": "assets/2-0-1-0.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "蓝色横条。", "image": "assets/2-0-1-0.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/2-0-1-0.wav"}
+{"prompt": "请描述图像和声音。", "answer": "蓝色横条，声音先高后低。", "image": "assets/2-0-1-1.png", "audio": "assets/2-0-1-1.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "蓝色横条。", "image": "assets/2-0-1-1.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/2-0-1-1.wav"}
+{"prompt": "图像和声音是什么样的？", "answer": "蓝色横条，声音先高后低。", "image": "assets/2-0-1-2.png", "audio": "assets/2-0-1-2.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "蓝色横条。", "image": "assets/2-0-1-2.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/2-0-1-2.wav"}
+{"prompt": "描述图像和声音", "answer": "蓝色横条，声音先高后低。", "image": "assets/2-0-1-3.png", "audio": "assets/2-0-1-3.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "蓝色横条。", "image": "assets/2-0-1-3.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/2-0-1-3.wav"}
+{"prompt": "描述图像和声音", "answer": "蓝色竖条，声音先低后高。", "image": "assets/2-1-0-0.png", "audio": "assets/2-1-0-0.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "蓝色竖条。", "image": "assets/2-1-0-0.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/2-1-0-0.wav"}
+{"prompt": "请描述图像和声音。", "answer": "蓝色竖条，声音先低后高。", "image": "assets/2-1-0-1.png", "audio": "assets/2-1-0-1.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "蓝色竖条。", "image": "assets/2-1-0-1.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/2-1-0-1.wav"}
+{"prompt": "图像和声音是什么样的？", "answer": "蓝色竖条，声音先低后高。", "image": "assets/2-1-0-2.png", "audio": "assets/2-1-0-2.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "蓝色竖条。", "image": "assets/2-1-0-2.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/2-1-0-2.wav"}
+{"prompt": "描述图像和声音", "answer": "蓝色竖条，声音先低后高。", "image": "assets/2-1-0-3.png", "audio": "assets/2-1-0-3.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "蓝色竖条。", "image": "assets/2-1-0-3.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/2-1-0-3.wav"}
+{"prompt": "描述图像和声音", "answer": "蓝色竖条，声音先高后低。", "image": "assets/2-1-1-0.png", "audio": "assets/2-1-1-0.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "蓝色竖条。", "image": "assets/2-1-1-0.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/2-1-1-0.wav"}
+{"prompt": "请描述图像和声音。", "answer": "蓝色竖条，声音先高后低。", "image": "assets/2-1-1-1.png", "audio": "assets/2-1-1-1.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "蓝色竖条。", "image": "assets/2-1-1-1.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/2-1-1-1.wav"}
+{"prompt": "图像和声音是什么样的？", "answer": "蓝色竖条，声音先高后低。", "image": "assets/2-1-1-2.png", "audio": "assets/2-1-1-2.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "蓝色竖条。", "image": "assets/2-1-1-2.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/2-1-1-2.wav"}
+{"prompt": "描述图像和声音", "answer": "蓝色竖条，声音先高后低。", "image": "assets/2-1-1-3.png", "audio": "assets/2-1-1-3.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "蓝色竖条。", "image": "assets/2-1-1-3.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/2-1-1-3.wav"}
+{"prompt": "描述图像和声音", "answer": "黄色横条，声音先低后高。", "image": "assets/3-0-0-0.png", "audio": "assets/3-0-0-0.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "黄色横条。", "image": "assets/3-0-0-0.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/3-0-0-0.wav"}
+{"prompt": "请描述图像和声音。", "answer": "黄色横条，声音先低后高。", "image": "assets/3-0-0-1.png", "audio": "assets/3-0-0-1.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "黄色横条。", "image": "assets/3-0-0-1.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/3-0-0-1.wav"}
+{"prompt": "图像和声音是什么样的？", "answer": "黄色横条，声音先低后高。", "image": "assets/3-0-0-2.png", "audio": "assets/3-0-0-2.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "黄色横条。", "image": "assets/3-0-0-2.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/3-0-0-2.wav"}
+{"prompt": "描述图像和声音", "answer": "黄色横条，声音先低后高。", "image": "assets/3-0-0-3.png", "audio": "assets/3-0-0-3.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "黄色横条。", "image": "assets/3-0-0-3.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/3-0-0-3.wav"}
+{"prompt": "描述图像和声音", "answer": "黄色横条，声音先高后低。", "image": "assets/3-0-1-0.png", "audio": "assets/3-0-1-0.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "黄色横条。", "image": "assets/3-0-1-0.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/3-0-1-0.wav"}
+{"prompt": "请描述图像和声音。", "answer": "黄色横条，声音先高后低。", "image": "assets/3-0-1-1.png", "audio": "assets/3-0-1-1.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "黄色横条。", "image": "assets/3-0-1-1.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/3-0-1-1.wav"}
+{"prompt": "图像和声音是什么样的？", "answer": "黄色横条，声音先高后低。", "image": "assets/3-0-1-2.png", "audio": "assets/3-0-1-2.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "黄色横条。", "image": "assets/3-0-1-2.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/3-0-1-2.wav"}
+{"prompt": "描述图像和声音", "answer": "黄色横条，声音先高后低。", "image": "assets/3-0-1-3.png", "audio": "assets/3-0-1-3.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "黄色横条。", "image": "assets/3-0-1-3.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/3-0-1-3.wav"}
+{"prompt": "描述图像和声音", "answer": "黄色竖条，声音先低后高。", "image": "assets/3-1-0-0.png", "audio": "assets/3-1-0-0.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "黄色竖条。", "image": "assets/3-1-0-0.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/3-1-0-0.wav"}
+{"prompt": "请描述图像和声音。", "answer": "黄色竖条，声音先低后高。", "image": "assets/3-1-0-1.png", "audio": "assets/3-1-0-1.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "黄色竖条。", "image": "assets/3-1-0-1.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/3-1-0-1.wav"}
+{"prompt": "图像和声音是什么样的？", "answer": "黄色竖条，声音先低后高。", "image": "assets/3-1-0-2.png", "audio": "assets/3-1-0-2.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "黄色竖条。", "image": "assets/3-1-0-2.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/3-1-0-2.wav"}
+{"prompt": "描述图像和声音", "answer": "黄色竖条，声音先低后高。", "image": "assets/3-1-0-3.png", "audio": "assets/3-1-0-3.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "黄色竖条。", "image": "assets/3-1-0-3.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先低后高。", "audio": "assets/3-1-0-3.wav"}
+{"prompt": "描述图像和声音", "answer": "黄色竖条，声音先高后低。", "image": "assets/3-1-1-0.png", "audio": "assets/3-1-1-0.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "黄色竖条。", "image": "assets/3-1-1-0.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/3-1-1-0.wav"}
+{"prompt": "请描述图像和声音。", "answer": "黄色竖条，声音先高后低。", "image": "assets/3-1-1-1.png", "audio": "assets/3-1-1-1.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "黄色竖条。", "image": "assets/3-1-1-1.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/3-1-1-1.wav"}
+{"prompt": "图像和声音是什么样的？", "answer": "黄色竖条，声音先高后低。", "image": "assets/3-1-1-2.png", "audio": "assets/3-1-1-2.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "黄色竖条。", "image": "assets/3-1-1-2.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/3-1-1-2.wav"}
+{"prompt": "描述图像和声音", "answer": "黄色竖条，声音先高后低。", "image": "assets/3-1-1-3.png", "audio": "assets/3-1-1-3.wav", "task": "joint"}
+{"task": "image", "prompt": "图里是什么？", "answer": "黄色竖条。", "image": "assets/3-1-1-3.png"}
+{"task": "audio", "prompt": "声音怎么变？", "answer": "先高后低。", "audio": "assets/3-1-1-3.wav"}
+{"task": "text", "prompt": "你好", "answer": "你好，我是 neulon。"}
+{"task": "text", "prompt": "您好", "answer": "你好，我是 neulon。"}
+{"task": "text", "prompt": "早上好", "answer": "早上好！"}
+{"task": "text", "prompt": "晚安", "answer": "晚安！"}
+{"task": "text", "prompt": "你是谁？", "answer": "我是 neulon。"}
+{"task": "text", "prompt": "你叫什么？", "answer": "我叫 neulon。"}
+{"task": "text", "prompt": "谢谢", "answer": "不客气。"}
+{"task": "text", "prompt": "再见", "answer": "再见！"}
+{"task": "text", "prompt": "一加一等于几？", "answer": "一加一等于二。"}
+{"task": "text", "prompt": "二加二等于几？", "answer": "二加二等于四。"}
+{"task": "text", "prompt": "几点了？", "answer": "我无法读取系统时间，请查看电脑时钟。"}
+{"task": "text", "prompt": "什么是张量？", "answer": "张量是多维数组。"}
+{"task": "text", "prompt": "什么是训练？", "answer": "训练通过数据调整模型参数。"}
+{"task": "text", "prompt": "你能看图吗？", "answer": "载入图像后，我可以尝试描述它。"}
+{"task": "text", "prompt": "你能听声音吗？", "answer": "载入音频后，我可以尝试分析它。"}
+{"task": "text", "prompt": "你好", "answer": "你好，我是 neulon。"}
+{"task": "text", "prompt": "您好", "answer": "你好，我是 neulon。"}
+{"task": "text", "prompt": "早上好", "answer": "早上好！"}
+{"task": "text", "prompt": "晚安", "answer": "晚安！"}
+{"task": "text", "prompt": "你是谁？", "answer": "我是 neulon。"}
+{"task": "text", "prompt": "你叫什么？", "answer": "我叫 neulon。"}
+{"task": "text", "prompt": "谢谢", "answer": "不客气。"}
+{"task": "text", "prompt": "再见", "answer": "再见！"}
+{"task": "text", "prompt": "一加一等于几？", "answer": "一加一等于二。"}
+{"task": "text", "prompt": "二加二等于几？", "answer": "二加二等于四。"}
+{"task": "text", "prompt": "几点了？", "answer": "我无法读取系统时间，请查看电脑时钟。"}
+{"task": "text", "prompt": "什么是张量？", "answer": "张量是多维数组。"}
+{"task": "text", "prompt": "什么是训练？", "answer": "训练通过数据调整模型参数。"}
+{"task": "text", "prompt": "你能看图吗？", "answer": "载入图像后，我可以尝试描述它。"}
+{"task": "text", "prompt": "你能听声音吗？", "answer": "载入音频后，我可以尝试分析它。"}
+{"task": "text", "prompt": "你好", "answer": "你好，我是 neulon。"}
+{"task": "text", "prompt": "您好", "answer": "你好，我是 neulon。"}
+{"task": "text", "prompt": "早上好", "answer": "早上好！"}
+{"task": "text", "prompt": "晚安", "answer": "晚安！"}
+{"task": "text", "prompt": "你是谁？", "answer": "我是 neulon。"}
+{"task": "text", "prompt": "你叫什么？", "answer": "我叫 neulon。"}
+{"task": "text", "prompt": "谢谢", "answer": "不客气。"}
+{"task": "text", "prompt": "再见", "answer": "再见！"}
+{"task": "text", "prompt": "一加一等于几？", "answer": "一加一等于二。"}
+{"task": "text", "prompt": "二加二等于几？", "answer": "二加二等于四。"}
+{"task": "text", "prompt": "几点了？", "answer": "我无法读取系统时间，请查看电脑时钟。"}
+{"task": "text", "prompt": "什么是张量？", "answer": "张量是多维数组。"}
+{"task": "text", "prompt": "什么是训练？", "answer": "训练通过数据调整模型参数。"}
+{"task": "text", "prompt": "你能看图吗？", "answer": "载入图像后，我可以尝试描述它。"}
+{"task": "text", "prompt": "你能听声音吗？", "answer": "载入音频后，我可以尝试分析它。"}
+{"task": "dialogue", "turns": ["我喜欢猫", "我记住了。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["我喜欢猫", "我记住了。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["我喜欢猫", "我记住了。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["你好", "你好，我是 neulon。", "我喜欢猫", "我记住了。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["我喜欢猫", "我记住了。", "你好", "你好，我是 neulon。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["您好", "你好，我是 neulon。", "我喜欢猫", "我记住了。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["我喜欢猫", "我记住了。", "您好", "你好，我是 neulon。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["早上好", "早上好！", "我喜欢猫", "我记住了。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["我喜欢猫", "我记住了。", "早上好", "早上好！", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["晚安", "晚安！", "我喜欢猫", "我记住了。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["我喜欢猫", "我记住了。", "晚安", "晚安！", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["你是谁？", "我是 neulon。", "我喜欢猫", "我记住了。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["我喜欢猫", "我记住了。", "你是谁？", "我是 neulon。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["你叫什么？", "我叫 neulon。", "我喜欢猫", "我记住了。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["我喜欢猫", "我记住了。", "你叫什么？", "我叫 neulon。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["谢谢", "不客气。", "我喜欢猫", "我记住了。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["我喜欢猫", "我记住了。", "谢谢", "不客气。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["再见", "再见！", "我喜欢猫", "我记住了。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["我喜欢猫", "我记住了。", "再见", "再见！", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["一加一等于几？", "一加一等于二。", "我喜欢猫", "我记住了。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["我喜欢猫", "我记住了。", "一加一等于几？", "一加一等于二。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["二加二等于几？", "二加二等于四。", "我喜欢猫", "我记住了。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["我喜欢猫", "我记住了。", "二加二等于几？", "二加二等于四。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["几点了？", "我无法读取系统时间，请查看电脑时钟。", "我喜欢猫", "我记住了。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["我喜欢猫", "我记住了。", "几点了？", "我无法读取系统时间，请查看电脑时钟。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["什么是张量？", "张量是多维数组。", "我喜欢猫", "我记住了。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["我喜欢猫", "我记住了。", "什么是张量？", "张量是多维数组。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["什么是训练？", "训练通过数据调整模型参数。", "我喜欢猫", "我记住了。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["我喜欢猫", "我记住了。", "什么是训练？", "训练通过数据调整模型参数。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["你能看图吗？", "载入图像后，我可以尝试描述它。", "我喜欢猫", "我记住了。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["我喜欢猫", "我记住了。", "你能看图吗？", "载入图像后，我可以尝试描述它。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["你能听声音吗？", "载入音频后，我可以尝试分析它。", "我喜欢猫", "我记住了。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["我喜欢猫", "我记住了。", "你能听声音吗？", "载入音频后，我可以尝试分析它。", "我喜欢什么？", "你喜欢猫。"]}
+{"task": "dialogue", "turns": ["我喜欢狗", "我记住了。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["我喜欢狗", "我记住了。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["我喜欢狗", "我记住了。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["你好", "你好，我是 neulon。", "我喜欢狗", "我记住了。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["我喜欢狗", "我记住了。", "你好", "你好，我是 neulon。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["您好", "你好，我是 neulon。", "我喜欢狗", "我记住了。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["我喜欢狗", "我记住了。", "您好", "你好，我是 neulon。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["早上好", "早上好！", "我喜欢狗", "我记住了。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["我喜欢狗", "我记住了。", "早上好", "早上好！", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["晚安", "晚安！", "我喜欢狗", "我记住了。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["我喜欢狗", "我记住了。", "晚安", "晚安！", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["你是谁？", "我是 neulon。", "我喜欢狗", "我记住了。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["我喜欢狗", "我记住了。", "你是谁？", "我是 neulon。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["你叫什么？", "我叫 neulon。", "我喜欢狗", "我记住了。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["我喜欢狗", "我记住了。", "你叫什么？", "我叫 neulon。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["谢谢", "不客气。", "我喜欢狗", "我记住了。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["我喜欢狗", "我记住了。", "谢谢", "不客气。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["再见", "再见！", "我喜欢狗", "我记住了。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["我喜欢狗", "我记住了。", "再见", "再见！", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["一加一等于几？", "一加一等于二。", "我喜欢狗", "我记住了。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["我喜欢狗", "我记住了。", "一加一等于几？", "一加一等于二。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["二加二等于几？", "二加二等于四。", "我喜欢狗", "我记住了。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["我喜欢狗", "我记住了。", "二加二等于几？", "二加二等于四。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["几点了？", "我无法读取系统时间，请查看电脑时钟。", "我喜欢狗", "我记住了。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["我喜欢狗", "我记住了。", "几点了？", "我无法读取系统时间，请查看电脑时钟。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["什么是张量？", "张量是多维数组。", "我喜欢狗", "我记住了。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["我喜欢狗", "我记住了。", "什么是张量？", "张量是多维数组。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["什么是训练？", "训练通过数据调整模型参数。", "我喜欢狗", "我记住了。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["我喜欢狗", "我记住了。", "什么是训练？", "训练通过数据调整模型参数。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["你能看图吗？", "载入图像后，我可以尝试描述它。", "我喜欢狗", "我记住了。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["我喜欢狗", "我记住了。", "你能看图吗？", "载入图像后，我可以尝试描述它。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["你能听声音吗？", "载入音频后，我可以尝试分析它。", "我喜欢狗", "我记住了。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["我喜欢狗", "我记住了。", "你能听声音吗？", "载入音频后，我可以尝试分析它。", "我喜欢什么？", "你喜欢狗。"]}
+{"task": "dialogue", "turns": ["我喜欢兔子", "我记住了。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["我喜欢兔子", "我记住了。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["我喜欢兔子", "我记住了。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["你好", "你好，我是 neulon。", "我喜欢兔子", "我记住了。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["我喜欢兔子", "我记住了。", "你好", "你好，我是 neulon。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["您好", "你好，我是 neulon。", "我喜欢兔子", "我记住了。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["我喜欢兔子", "我记住了。", "您好", "你好，我是 neulon。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["早上好", "早上好！", "我喜欢兔子", "我记住了。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["我喜欢兔子", "我记住了。", "早上好", "早上好！", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["晚安", "晚安！", "我喜欢兔子", "我记住了。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["我喜欢兔子", "我记住了。", "晚安", "晚安！", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["你是谁？", "我是 neulon。", "我喜欢兔子", "我记住了。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["我喜欢兔子", "我记住了。", "你是谁？", "我是 neulon。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["你叫什么？", "我叫 neulon。", "我喜欢兔子", "我记住了。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["我喜欢兔子", "我记住了。", "你叫什么？", "我叫 neulon。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["谢谢", "不客气。", "我喜欢兔子", "我记住了。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["我喜欢兔子", "我记住了。", "谢谢", "不客气。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["再见", "再见！", "我喜欢兔子", "我记住了。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["我喜欢兔子", "我记住了。", "再见", "再见！", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["一加一等于几？", "一加一等于二。", "我喜欢兔子", "我记住了。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["我喜欢兔子", "我记住了。", "一加一等于几？", "一加一等于二。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["二加二等于几？", "二加二等于四。", "我喜欢兔子", "我记住了。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["我喜欢兔子", "我记住了。", "二加二等于几？", "二加二等于四。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["几点了？", "我无法读取系统时间，请查看电脑时钟。", "我喜欢兔子", "我记住了。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["我喜欢兔子", "我记住了。", "几点了？", "我无法读取系统时间，请查看电脑时钟。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["什么是张量？", "张量是多维数组。", "我喜欢兔子", "我记住了。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["我喜欢兔子", "我记住了。", "什么是张量？", "张量是多维数组。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["什么是训练？", "训练通过数据调整模型参数。", "我喜欢兔子", "我记住了。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["我喜欢兔子", "我记住了。", "什么是训练？", "训练通过数据调整模型参数。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["你能看图吗？", "载入图像后，我可以尝试描述它。", "我喜欢兔子", "我记住了。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["我喜欢兔子", "我记住了。", "你能看图吗？", "载入图像后，我可以尝试描述它。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["你能听声音吗？", "载入音频后，我可以尝试分析它。", "我喜欢兔子", "我记住了。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["我喜欢兔子", "我记住了。", "你能听声音吗？", "载入音频后，我可以尝试分析它。", "我喜欢什么？", "你喜欢兔子。"]}
+{"task": "dialogue", "turns": ["你好", "你好，我是 neulon。", "你好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["你好", "你好，我是 neulon。", "您好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["你好", "你好，我是 neulon。", "早上好", "早上好！"]}
+{"task": "dialogue", "turns": ["你好", "你好，我是 neulon。", "晚安", "晚安！"]}
+{"task": "dialogue", "turns": ["你好", "你好，我是 neulon。", "你是谁？", "我是 neulon。"]}
+{"task": "dialogue", "turns": ["你好", "你好，我是 neulon。", "你叫什么？", "我叫 neulon。"]}
+{"task": "dialogue", "turns": ["你好", "你好，我是 neulon。", "谢谢", "不客气。"]}
+{"task": "dialogue", "turns": ["你好", "你好，我是 neulon。", "再见", "再见！"]}
+{"task": "dialogue", "turns": ["你好", "你好，我是 neulon。", "一加一等于几？", "一加一等于二。"]}
+{"task": "dialogue", "turns": ["你好", "你好，我是 neulon。", "二加二等于几？", "二加二等于四。"]}
+{"task": "dialogue", "turns": ["你好", "你好，我是 neulon。", "几点了？", "我无法读取系统时间，请查看电脑时钟。"]}
+{"task": "dialogue", "turns": ["你好", "你好，我是 neulon。", "什么是张量？", "张量是多维数组。"]}
+{"task": "dialogue", "turns": ["你好", "你好，我是 neulon。", "什么是训练？", "训练通过数据调整模型参数。"]}
+{"task": "dialogue", "turns": ["你好", "你好，我是 neulon。", "你能看图吗？", "载入图像后，我可以尝试描述它。"]}
+{"task": "dialogue", "turns": ["你好", "你好，我是 neulon。", "你能听声音吗？", "载入音频后，我可以尝试分析它。"]}
+{"task": "dialogue", "turns": ["您好", "你好，我是 neulon。", "你好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["您好", "你好，我是 neulon。", "您好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["您好", "你好，我是 neulon。", "早上好", "早上好！"]}
+{"task": "dialogue", "turns": ["您好", "你好，我是 neulon。", "晚安", "晚安！"]}
+{"task": "dialogue", "turns": ["您好", "你好，我是 neulon。", "你是谁？", "我是 neulon。"]}
+{"task": "dialogue", "turns": ["您好", "你好，我是 neulon。", "你叫什么？", "我叫 neulon。"]}
+{"task": "dialogue", "turns": ["您好", "你好，我是 neulon。", "谢谢", "不客气。"]}
+{"task": "dialogue", "turns": ["您好", "你好，我是 neulon。", "再见", "再见！"]}
+{"task": "dialogue", "turns": ["您好", "你好，我是 neulon。", "一加一等于几？", "一加一等于二。"]}
+{"task": "dialogue", "turns": ["您好", "你好，我是 neulon。", "二加二等于几？", "二加二等于四。"]}
+{"task": "dialogue", "turns": ["您好", "你好，我是 neulon。", "几点了？", "我无法读取系统时间，请查看电脑时钟。"]}
+{"task": "dialogue", "turns": ["您好", "你好，我是 neulon。", "什么是张量？", "张量是多维数组。"]}
+{"task": "dialogue", "turns": ["您好", "你好，我是 neulon。", "什么是训练？", "训练通过数据调整模型参数。"]}
+{"task": "dialogue", "turns": ["您好", "你好，我是 neulon。", "你能看图吗？", "载入图像后，我可以尝试描述它。"]}
+{"task": "dialogue", "turns": ["您好", "你好，我是 neulon。", "你能听声音吗？", "载入音频后，我可以尝试分析它。"]}
+{"task": "dialogue", "turns": ["早上好", "早上好！", "你好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["早上好", "早上好！", "您好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["早上好", "早上好！", "早上好", "早上好！"]}
+{"task": "dialogue", "turns": ["早上好", "早上好！", "晚安", "晚安！"]}
+{"task": "dialogue", "turns": ["早上好", "早上好！", "你是谁？", "我是 neulon。"]}
+{"task": "dialogue", "turns": ["早上好", "早上好！", "你叫什么？", "我叫 neulon。"]}
+{"task": "dialogue", "turns": ["早上好", "早上好！", "谢谢", "不客气。"]}
+{"task": "dialogue", "turns": ["早上好", "早上好！", "再见", "再见！"]}
+{"task": "dialogue", "turns": ["早上好", "早上好！", "一加一等于几？", "一加一等于二。"]}
+{"task": "dialogue", "turns": ["早上好", "早上好！", "二加二等于几？", "二加二等于四。"]}
+{"task": "dialogue", "turns": ["早上好", "早上好！", "几点了？", "我无法读取系统时间，请查看电脑时钟。"]}
+{"task": "dialogue", "turns": ["早上好", "早上好！", "什么是张量？", "张量是多维数组。"]}
+{"task": "dialogue", "turns": ["早上好", "早上好！", "什么是训练？", "训练通过数据调整模型参数。"]}
+{"task": "dialogue", "turns": ["早上好", "早上好！", "你能看图吗？", "载入图像后，我可以尝试描述它。"]}
+{"task": "dialogue", "turns": ["早上好", "早上好！", "你能听声音吗？", "载入音频后，我可以尝试分析它。"]}
+{"task": "dialogue", "turns": ["晚安", "晚安！", "你好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["晚安", "晚安！", "您好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["晚安", "晚安！", "早上好", "早上好！"]}
+{"task": "dialogue", "turns": ["晚安", "晚安！", "晚安", "晚安！"]}
+{"task": "dialogue", "turns": ["晚安", "晚安！", "你是谁？", "我是 neulon。"]}
+{"task": "dialogue", "turns": ["晚安", "晚安！", "你叫什么？", "我叫 neulon。"]}
+{"task": "dialogue", "turns": ["晚安", "晚安！", "谢谢", "不客气。"]}
+{"task": "dialogue", "turns": ["晚安", "晚安！", "再见", "再见！"]}
+{"task": "dialogue", "turns": ["晚安", "晚安！", "一加一等于几？", "一加一等于二。"]}
+{"task": "dialogue", "turns": ["晚安", "晚安！", "二加二等于几？", "二加二等于四。"]}
+{"task": "dialogue", "turns": ["晚安", "晚安！", "几点了？", "我无法读取系统时间，请查看电脑时钟。"]}
+{"task": "dialogue", "turns": ["晚安", "晚安！", "什么是张量？", "张量是多维数组。"]}
+{"task": "dialogue", "turns": ["晚安", "晚安！", "什么是训练？", "训练通过数据调整模型参数。"]}
+{"task": "dialogue", "turns": ["晚安", "晚安！", "你能看图吗？", "载入图像后，我可以尝试描述它。"]}
+{"task": "dialogue", "turns": ["晚安", "晚安！", "你能听声音吗？", "载入音频后，我可以尝试分析它。"]}
+{"task": "dialogue", "turns": ["你是谁？", "我是 neulon。", "你好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["你是谁？", "我是 neulon。", "您好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["你是谁？", "我是 neulon。", "早上好", "早上好！"]}
+{"task": "dialogue", "turns": ["你是谁？", "我是 neulon。", "晚安", "晚安！"]}
+{"task": "dialogue", "turns": ["你是谁？", "我是 neulon。", "你是谁？", "我是 neulon。"]}
+{"task": "dialogue", "turns": ["你是谁？", "我是 neulon。", "你叫什么？", "我叫 neulon。"]}
+{"task": "dialogue", "turns": ["你是谁？", "我是 neulon。", "谢谢", "不客气。"]}
+{"task": "dialogue", "turns": ["你是谁？", "我是 neulon。", "再见", "再见！"]}
+{"task": "dialogue", "turns": ["你是谁？", "我是 neulon。", "一加一等于几？", "一加一等于二。"]}
+{"task": "dialogue", "turns": ["你是谁？", "我是 neulon。", "二加二等于几？", "二加二等于四。"]}
+{"task": "dialogue", "turns": ["你是谁？", "我是 neulon。", "几点了？", "我无法读取系统时间，请查看电脑时钟。"]}
+{"task": "dialogue", "turns": ["你是谁？", "我是 neulon。", "什么是张量？", "张量是多维数组。"]}
+{"task": "dialogue", "turns": ["你是谁？", "我是 neulon。", "什么是训练？", "训练通过数据调整模型参数。"]}
+{"task": "dialogue", "turns": ["你是谁？", "我是 neulon。", "你能看图吗？", "载入图像后，我可以尝试描述它。"]}
+{"task": "dialogue", "turns": ["你是谁？", "我是 neulon。", "你能听声音吗？", "载入音频后，我可以尝试分析它。"]}
+{"task": "dialogue", "turns": ["你叫什么？", "我叫 neulon。", "你好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["你叫什么？", "我叫 neulon。", "您好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["你叫什么？", "我叫 neulon。", "早上好", "早上好！"]}
+{"task": "dialogue", "turns": ["你叫什么？", "我叫 neulon。", "晚安", "晚安！"]}
+{"task": "dialogue", "turns": ["你叫什么？", "我叫 neulon。", "你是谁？", "我是 neulon。"]}
+{"task": "dialogue", "turns": ["你叫什么？", "我叫 neulon。", "你叫什么？", "我叫 neulon。"]}
+{"task": "dialogue", "turns": ["你叫什么？", "我叫 neulon。", "谢谢", "不客气。"]}
+{"task": "dialogue", "turns": ["你叫什么？", "我叫 neulon。", "再见", "再见！"]}
+{"task": "dialogue", "turns": ["你叫什么？", "我叫 neulon。", "一加一等于几？", "一加一等于二。"]}
+{"task": "dialogue", "turns": ["你叫什么？", "我叫 neulon。", "二加二等于几？", "二加二等于四。"]}
+{"task": "dialogue", "turns": ["你叫什么？", "我叫 neulon。", "几点了？", "我无法读取系统时间，请查看电脑时钟。"]}
+{"task": "dialogue", "turns": ["你叫什么？", "我叫 neulon。", "什么是张量？", "张量是多维数组。"]}
+{"task": "dialogue", "turns": ["你叫什么？", "我叫 neulon。", "什么是训练？", "训练通过数据调整模型参数。"]}
+{"task": "dialogue", "turns": ["你叫什么？", "我叫 neulon。", "你能看图吗？", "载入图像后，我可以尝试描述它。"]}
+{"task": "dialogue", "turns": ["你叫什么？", "我叫 neulon。", "你能听声音吗？", "载入音频后，我可以尝试分析它。"]}
+{"task": "dialogue", "turns": ["谢谢", "不客气。", "你好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["谢谢", "不客气。", "您好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["谢谢", "不客气。", "早上好", "早上好！"]}
+{"task": "dialogue", "turns": ["谢谢", "不客气。", "晚安", "晚安！"]}
+{"task": "dialogue", "turns": ["谢谢", "不客气。", "你是谁？", "我是 neulon。"]}
+{"task": "dialogue", "turns": ["谢谢", "不客气。", "你叫什么？", "我叫 neulon。"]}
+{"task": "dialogue", "turns": ["谢谢", "不客气。", "谢谢", "不客气。"]}
+{"task": "dialogue", "turns": ["谢谢", "不客气。", "再见", "再见！"]}
+{"task": "dialogue", "turns": ["谢谢", "不客气。", "一加一等于几？", "一加一等于二。"]}
+{"task": "dialogue", "turns": ["谢谢", "不客气。", "二加二等于几？", "二加二等于四。"]}
+{"task": "dialogue", "turns": ["谢谢", "不客气。", "几点了？", "我无法读取系统时间，请查看电脑时钟。"]}
+{"task": "dialogue", "turns": ["谢谢", "不客气。", "什么是张量？", "张量是多维数组。"]}
+{"task": "dialogue", "turns": ["谢谢", "不客气。", "什么是训练？", "训练通过数据调整模型参数。"]}
+{"task": "dialogue", "turns": ["谢谢", "不客气。", "你能看图吗？", "载入图像后，我可以尝试描述它。"]}
+{"task": "dialogue", "turns": ["谢谢", "不客气。", "你能听声音吗？", "载入音频后，我可以尝试分析它。"]}
+{"task": "dialogue", "turns": ["再见", "再见！", "你好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["再见", "再见！", "您好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["再见", "再见！", "早上好", "早上好！"]}
+{"task": "dialogue", "turns": ["再见", "再见！", "晚安", "晚安！"]}
+{"task": "dialogue", "turns": ["再见", "再见！", "你是谁？", "我是 neulon。"]}
+{"task": "dialogue", "turns": ["再见", "再见！", "你叫什么？", "我叫 neulon。"]}
+{"task": "dialogue", "turns": ["再见", "再见！", "谢谢", "不客气。"]}
+{"task": "dialogue", "turns": ["再见", "再见！", "再见", "再见！"]}
+{"task": "dialogue", "turns": ["再见", "再见！", "一加一等于几？", "一加一等于二。"]}
+{"task": "dialogue", "turns": ["再见", "再见！", "二加二等于几？", "二加二等于四。"]}
+{"task": "dialogue", "turns": ["再见", "再见！", "几点了？", "我无法读取系统时间，请查看电脑时钟。"]}
+{"task": "dialogue", "turns": ["再见", "再见！", "什么是张量？", "张量是多维数组。"]}
+{"task": "dialogue", "turns": ["再见", "再见！", "什么是训练？", "训练通过数据调整模型参数。"]}
+{"task": "dialogue", "turns": ["再见", "再见！", "你能看图吗？", "载入图像后，我可以尝试描述它。"]}
+{"task": "dialogue", "turns": ["再见", "再见！", "你能听声音吗？", "载入音频后，我可以尝试分析它。"]}
+{"task": "dialogue", "turns": ["一加一等于几？", "一加一等于二。", "你好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["一加一等于几？", "一加一等于二。", "您好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["一加一等于几？", "一加一等于二。", "早上好", "早上好！"]}
+{"task": "dialogue", "turns": ["一加一等于几？", "一加一等于二。", "晚安", "晚安！"]}
+{"task": "dialogue", "turns": ["一加一等于几？", "一加一等于二。", "你是谁？", "我是 neulon。"]}
+{"task": "dialogue", "turns": ["一加一等于几？", "一加一等于二。", "你叫什么？", "我叫 neulon。"]}
+{"task": "dialogue", "turns": ["一加一等于几？", "一加一等于二。", "谢谢", "不客气。"]}
+{"task": "dialogue", "turns": ["一加一等于几？", "一加一等于二。", "再见", "再见！"]}
+{"task": "dialogue", "turns": ["一加一等于几？", "一加一等于二。", "一加一等于几？", "一加一等于二。"]}
+{"task": "dialogue", "turns": ["一加一等于几？", "一加一等于二。", "二加二等于几？", "二加二等于四。"]}
+{"task": "dialogue", "turns": ["一加一等于几？", "一加一等于二。", "几点了？", "我无法读取系统时间，请查看电脑时钟。"]}
+{"task": "dialogue", "turns": ["一加一等于几？", "一加一等于二。", "什么是张量？", "张量是多维数组。"]}
+{"task": "dialogue", "turns": ["一加一等于几？", "一加一等于二。", "什么是训练？", "训练通过数据调整模型参数。"]}
+{"task": "dialogue", "turns": ["一加一等于几？", "一加一等于二。", "你能看图吗？", "载入图像后，我可以尝试描述它。"]}
+{"task": "dialogue", "turns": ["一加一等于几？", "一加一等于二。", "你能听声音吗？", "载入音频后，我可以尝试分析它。"]}
+{"task": "dialogue", "turns": ["二加二等于几？", "二加二等于四。", "你好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["二加二等于几？", "二加二等于四。", "您好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["二加二等于几？", "二加二等于四。", "早上好", "早上好！"]}
+{"task": "dialogue", "turns": ["二加二等于几？", "二加二等于四。", "晚安", "晚安！"]}
+{"task": "dialogue", "turns": ["二加二等于几？", "二加二等于四。", "你是谁？", "我是 neulon。"]}
+{"task": "dialogue", "turns": ["二加二等于几？", "二加二等于四。", "你叫什么？", "我叫 neulon。"]}
+{"task": "dialogue", "turns": ["二加二等于几？", "二加二等于四。", "谢谢", "不客气。"]}
+{"task": "dialogue", "turns": ["二加二等于几？", "二加二等于四。", "再见", "再见！"]}
+{"task": "dialogue", "turns": ["二加二等于几？", "二加二等于四。", "一加一等于几？", "一加一等于二。"]}
+{"task": "dialogue", "turns": ["二加二等于几？", "二加二等于四。", "二加二等于几？", "二加二等于四。"]}
+{"task": "dialogue", "turns": ["二加二等于几？", "二加二等于四。", "几点了？", "我无法读取系统时间，请查看电脑时钟。"]}
+{"task": "dialogue", "turns": ["二加二等于几？", "二加二等于四。", "什么是张量？", "张量是多维数组。"]}
+{"task": "dialogue", "turns": ["二加二等于几？", "二加二等于四。", "什么是训练？", "训练通过数据调整模型参数。"]}
+{"task": "dialogue", "turns": ["二加二等于几？", "二加二等于四。", "你能看图吗？", "载入图像后，我可以尝试描述它。"]}
+{"task": "dialogue", "turns": ["二加二等于几？", "二加二等于四。", "你能听声音吗？", "载入音频后，我可以尝试分析它。"]}
+{"task": "dialogue", "turns": ["几点了？", "我无法读取系统时间，请查看电脑时钟。", "你好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["几点了？", "我无法读取系统时间，请查看电脑时钟。", "您好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["几点了？", "我无法读取系统时间，请查看电脑时钟。", "早上好", "早上好！"]}
+{"task": "dialogue", "turns": ["几点了？", "我无法读取系统时间，请查看电脑时钟。", "晚安", "晚安！"]}
+{"task": "dialogue", "turns": ["几点了？", "我无法读取系统时间，请查看电脑时钟。", "你是谁？", "我是 neulon。"]}
+{"task": "dialogue", "turns": ["几点了？", "我无法读取系统时间，请查看电脑时钟。", "你叫什么？", "我叫 neulon。"]}
+{"task": "dialogue", "turns": ["几点了？", "我无法读取系统时间，请查看电脑时钟。", "谢谢", "不客气。"]}
+{"task": "dialogue", "turns": ["几点了？", "我无法读取系统时间，请查看电脑时钟。", "再见", "再见！"]}
+{"task": "dialogue", "turns": ["几点了？", "我无法读取系统时间，请查看电脑时钟。", "一加一等于几？", "一加一等于二。"]}
+{"task": "dialogue", "turns": ["几点了？", "我无法读取系统时间，请查看电脑时钟。", "二加二等于几？", "二加二等于四。"]}
+{"task": "dialogue", "turns": ["几点了？", "我无法读取系统时间，请查看电脑时钟。", "几点了？", "我无法读取系统时间，请查看电脑时钟。"]}
+{"task": "dialogue", "turns": ["几点了？", "我无法读取系统时间，请查看电脑时钟。", "什么是张量？", "张量是多维数组。"]}
+{"task": "dialogue", "turns": ["几点了？", "我无法读取系统时间，请查看电脑时钟。", "什么是训练？", "训练通过数据调整模型参数。"]}
+{"task": "dialogue", "turns": ["几点了？", "我无法读取系统时间，请查看电脑时钟。", "你能看图吗？", "载入图像后，我可以尝试描述它。"]}
+{"task": "dialogue", "turns": ["几点了？", "我无法读取系统时间，请查看电脑时钟。", "你能听声音吗？", "载入音频后，我可以尝试分析它。"]}
+{"task": "dialogue", "turns": ["什么是张量？", "张量是多维数组。", "你好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["什么是张量？", "张量是多维数组。", "您好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["什么是张量？", "张量是多维数组。", "早上好", "早上好！"]}
+{"task": "dialogue", "turns": ["什么是张量？", "张量是多维数组。", "晚安", "晚安！"]}
+{"task": "dialogue", "turns": ["什么是张量？", "张量是多维数组。", "你是谁？", "我是 neulon。"]}
+{"task": "dialogue", "turns": ["什么是张量？", "张量是多维数组。", "你叫什么？", "我叫 neulon。"]}
+{"task": "dialogue", "turns": ["什么是张量？", "张量是多维数组。", "谢谢", "不客气。"]}
+{"task": "dialogue", "turns": ["什么是张量？", "张量是多维数组。", "再见", "再见！"]}
+{"task": "dialogue", "turns": ["什么是张量？", "张量是多维数组。", "一加一等于几？", "一加一等于二。"]}
+{"task": "dialogue", "turns": ["什么是张量？", "张量是多维数组。", "二加二等于几？", "二加二等于四。"]}
+{"task": "dialogue", "turns": ["什么是张量？", "张量是多维数组。", "几点了？", "我无法读取系统时间，请查看电脑时钟。"]}
+{"task": "dialogue", "turns": ["什么是张量？", "张量是多维数组。", "什么是张量？", "张量是多维数组。"]}
+{"task": "dialogue", "turns": ["什么是张量？", "张量是多维数组。", "什么是训练？", "训练通过数据调整模型参数。"]}
+{"task": "dialogue", "turns": ["什么是张量？", "张量是多维数组。", "你能看图吗？", "载入图像后，我可以尝试描述它。"]}
+{"task": "dialogue", "turns": ["什么是张量？", "张量是多维数组。", "你能听声音吗？", "载入音频后，我可以尝试分析它。"]}
+{"task": "dialogue", "turns": ["什么是训练？", "训练通过数据调整模型参数。", "你好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["什么是训练？", "训练通过数据调整模型参数。", "您好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["什么是训练？", "训练通过数据调整模型参数。", "早上好", "早上好！"]}
+{"task": "dialogue", "turns": ["什么是训练？", "训练通过数据调整模型参数。", "晚安", "晚安！"]}
+{"task": "dialogue", "turns": ["什么是训练？", "训练通过数据调整模型参数。", "你是谁？", "我是 neulon。"]}
+{"task": "dialogue", "turns": ["什么是训练？", "训练通过数据调整模型参数。", "你叫什么？", "我叫 neulon。"]}
+{"task": "dialogue", "turns": ["什么是训练？", "训练通过数据调整模型参数。", "谢谢", "不客气。"]}
+{"task": "dialogue", "turns": ["什么是训练？", "训练通过数据调整模型参数。", "再见", "再见！"]}
+{"task": "dialogue", "turns": ["什么是训练？", "训练通过数据调整模型参数。", "一加一等于几？", "一加一等于二。"]}
+{"task": "dialogue", "turns": ["什么是训练？", "训练通过数据调整模型参数。", "二加二等于几？", "二加二等于四。"]}
+{"task": "dialogue", "turns": ["什么是训练？", "训练通过数据调整模型参数。", "几点了？", "我无法读取系统时间，请查看电脑时钟。"]}
+{"task": "dialogue", "turns": ["什么是训练？", "训练通过数据调整模型参数。", "什么是张量？", "张量是多维数组。"]}
+{"task": "dialogue", "turns": ["什么是训练？", "训练通过数据调整模型参数。", "什么是训练？", "训练通过数据调整模型参数。"]}
+{"task": "dialogue", "turns": ["什么是训练？", "训练通过数据调整模型参数。", "你能看图吗？", "载入图像后，我可以尝试描述它。"]}
+{"task": "dialogue", "turns": ["什么是训练？", "训练通过数据调整模型参数。", "你能听声音吗？", "载入音频后，我可以尝试分析它。"]}
+{"task": "dialogue", "turns": ["你能看图吗？", "载入图像后，我可以尝试描述它。", "你好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["你能看图吗？", "载入图像后，我可以尝试描述它。", "您好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["你能看图吗？", "载入图像后，我可以尝试描述它。", "早上好", "早上好！"]}
+{"task": "dialogue", "turns": ["你能看图吗？", "载入图像后，我可以尝试描述它。", "晚安", "晚安！"]}
+{"task": "dialogue", "turns": ["你能看图吗？", "载入图像后，我可以尝试描述它。", "你是谁？", "我是 neulon。"]}
+{"task": "dialogue", "turns": ["你能看图吗？", "载入图像后，我可以尝试描述它。", "你叫什么？", "我叫 neulon。"]}
+{"task": "dialogue", "turns": ["你能看图吗？", "载入图像后，我可以尝试描述它。", "谢谢", "不客气。"]}
+{"task": "dialogue", "turns": ["你能看图吗？", "载入图像后，我可以尝试描述它。", "再见", "再见！"]}
+{"task": "dialogue", "turns": ["你能看图吗？", "载入图像后，我可以尝试描述它。", "一加一等于几？", "一加一等于二。"]}
+{"task": "dialogue", "turns": ["你能看图吗？", "载入图像后，我可以尝试描述它。", "二加二等于几？", "二加二等于四。"]}
+{"task": "dialogue", "turns": ["你能看图吗？", "载入图像后，我可以尝试描述它。", "几点了？", "我无法读取系统时间，请查看电脑时钟。"]}
+{"task": "dialogue", "turns": ["你能看图吗？", "载入图像后，我可以尝试描述它。", "什么是张量？", "张量是多维数组。"]}
+{"task": "dialogue", "turns": ["你能看图吗？", "载入图像后，我可以尝试描述它。", "什么是训练？", "训练通过数据调整模型参数。"]}
+{"task": "dialogue", "turns": ["你能看图吗？", "载入图像后，我可以尝试描述它。", "你能看图吗？", "载入图像后，我可以尝试描述它。"]}
+{"task": "dialogue", "turns": ["你能看图吗？", "载入图像后，我可以尝试描述它。", "你能听声音吗？", "载入音频后，我可以尝试分析它。"]}
+{"task": "dialogue", "turns": ["你能听声音吗？", "载入音频后，我可以尝试分析它。", "你好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["你能听声音吗？", "载入音频后，我可以尝试分析它。", "您好", "你好，我是 neulon。"]}
+{"task": "dialogue", "turns": ["你能听声音吗？", "载入音频后，我可以尝试分析它。", "早上好", "早上好！"]}
+{"task": "dialogue", "turns": ["你能听声音吗？", "载入音频后，我可以尝试分析它。", "晚安", "晚安！"]}
+{"task": "dialogue", "turns": ["你能听声音吗？", "载入音频后，我可以尝试分析它。", "你是谁？", "我是 neulon。"]}
+{"task": "dialogue", "turns": ["你能听声音吗？", "载入音频后，我可以尝试分析它。", "你叫什么？", "我叫 neulon。"]}
+{"task": "dialogue", "turns": ["你能听声音吗？", "载入音频后，我可以尝试分析它。", "谢谢", "不客气。"]}
+{"task": "dialogue", "turns": ["你能听声音吗？", "载入音频后，我可以尝试分析它。", "再见", "再见！"]}
+{"task": "dialogue", "turns": ["你能听声音吗？", "载入音频后，我可以尝试分析它。", "一加一等于几？", "一加一等于二。"]}
+{"task": "dialogue", "turns": ["你能听声音吗？", "载入音频后，我可以尝试分析它。", "二加二等于几？", "二加二等于四。"]}
+{"task": "dialogue", "turns": ["你能听声音吗？", "载入音频后，我可以尝试分析它。", "几点了？", "我无法读取系统时间，请查看电脑时钟。"]}
+{"task": "dialogue", "turns": ["你能听声音吗？", "载入音频后，我可以尝试分析它。", "什么是张量？", "张量是多维数组。"]}
+{"task": "dialogue", "turns": ["你能听声音吗？", "载入音频后，我可以尝试分析它。", "什么是训练？", "训练通过数据调整模型参数。"]}
+{"task": "dialogue", "turns": ["你能听声音吗？", "载入音频后，我可以尝试分析它。", "你能看图吗？", "载入图像后，我可以尝试描述它。"]}
+{"task": "dialogue", "turns": ["你能听声音吗？", "载入音频后，我可以尝试分析它。", "你能听声音吗？", "载入音频后，我可以尝试分析它。"]}
