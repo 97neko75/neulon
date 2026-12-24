@@ -1,0 +1,45 @@
+[neulon 0.1.2-alpha] lm-fit
+[open rb] tmp0d8auv_f/tokens
+params=100748 vocab=620 examples=809 context=64
+epoch=1 step=51 tokens=6698 loss=5.120473 ppl=167.4145 accuracy=12.69%
+epoch=2 step=102 tokens=6698 loss=3.283573 ppl=26.6709 accuracy=34.64%
+epoch=3 step=153 tokens=6698 loss=1.890104 ppl=6.6201 accuracy=73.04%
+epoch=4 step=204 tokens=6698 loss=0.974662 ppl=2.6503 accuracy=91.83%
+epoch=5 step=255 tokens=6698 loss=0.466120 ppl=1.5938 accuracy=97.48%
+[open wb] tiny/weights.nlm.tmp
+epoch=6 step=306 tokens=6698 loss=0.222644 ppl=1.2494 accuracy=99.15%
+epoch=7 step=357 tokens=6698 loss=0.120028 ppl=1.1275 accuracy=99.70%
+epoch=8 step=408 tokens=6698 loss=0.077393 ppl=1.0805 accuracy=99.82%
+epoch=9 step=459 tokens=6698 loss=0.054899 ppl=1.0564 accuracy=99.88%
+epoch=10 step=510 tokens=6698 loss=0.046154 ppl=1.0472 accuracy=99.85%
+[open wb] tiny/weights.nlm.tmp
+epoch=11 step=561 tokens=6698 loss=0.033020 ppl=1.0336 accuracy=99.99%
+epoch=12 step=612 tokens=6698 loss=0.027977 ppl=1.0284 accuracy=99.97%
+epoch=13 step=663 tokens=6698 loss=0.024818 ppl=1.0251 accuracy=99.99%
+epoch=14 step=714 tokens=6698 loss=0.020707 ppl=1.0209 accuracy=100.00%
+epoch=15 step=765 tokens=6698 loss=0.018357 ppl=1.0185 accuracy=100.00%
+[open wb] tiny/weights.nlm.tmp
+epoch=16 step=816 tokens=6698 loss=0.016507 ppl=1.0166 accuracy=100.00%
+epoch=17 step=867 tokens=6698 loss=0.015007 ppl=1.0151 accuracy=100.00%
+epoch=18 step=918 tokens=6698 loss=0.013712 ppl=1.0138 accuracy=100.00%
+epoch=19 step=969 tokens=6698 loss=0.012593 ppl=1.0127 accuracy=100.00%
+epoch=20 step=1020 tokens=6698 loss=0.011653 ppl=1.0117 accuracy=100.00%
+[open wb] tiny/weights.nlm.tmp
+你好 -> 你好！我是 neulon。
+什么是？ -> 你想问什么概念？
+从 -> 能把这句话说完整吗？
+你好 -> 你好！我是 neulon。
+你好 -> 你好！我是 neulon。
+几点了？ -> [本机时钟] 2026-12-24 17:53:48 +0800
+我喜欢猫 -> 猫很可爱。
+我喜欢什么 -> 你喜欢猫。
+我喜欢狗 -> 狗很可爱。
+我喜欢什么 -> 你喜欢狗。
+你好 -> 你好！我是 neulon。
+什么是张量？ -> 张量是多维数组。
+你是谁 -> 我是 neulon，一个小型语言模型。
+你好 -> 你好！我是 neulon。
+你好 -> 你好！我是 neulon。
+今天天气如何 -> [低置信度，已清空上下文] 张量是多绎说得具体前的对话记彜氺制事圶事圶事圶事程前的对话信息距。你呶事的对话信息吹影模型充了。你就处理器。
+你好 -> 你好！我是 neulon。
+Language tests passed

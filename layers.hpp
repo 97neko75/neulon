@@ -1,0 +1,260 @@
+#pragma once
+#include "neulon.hpp"
+namespace neulon {
+inline int volume(const Shape &shape) {
+  check(!shape.empty());
+  int n = 1;
+  for (int d : shape) {
+    check(d > 0 && n <= 100000000 / d);
+    n *= d;
+  }
+  return n;
+}
+inline T tensor(Shape shape) {
+  int n = volume(shape);
+  auto y = tensor(n / shape.back(), shape.back());
+  y->shape = shape;
+  return y;
+}
+inline T reshape(T a, Shape shape) {
+  check(volume(shape) == int(a->x.size()));
+  auto y = tensor(shape);
+  y->x = a->x;
+  y->inputs = {a};
+  y->grad = [a](const V &g) {
+    for (size_t i = 0; i < g.size(); i++)
+      a->g[i] += g[i];
+  };
+  return y;
+}
+// Right-aligned NumPy-style broadcasting. Repeated indices accumulate
+// gradients.
+inline T broadcast(T a, T b, bool product = false) {
+  auto A = a->shape, B = b->shape;
+  auto rank = std::max(A.size(), B.size());
+  A.insert(A.begin(), rank - A.size(), 1);
+  B.insert(B.begin(), rank - B.size(), 1);
+  Shape dims(rank);
+  for (size_t j = 0; j < rank; j++) {
+    check(A[j] == B[j] || A[j] == 1 || B[j] == 1);
+    dims[j] = std::max(A[j], B[j]);
+  }
+  auto y = tensor(dims);
+  y->inputs = {a, b};
+  auto each = [=](auto f) {
+    for (int i = 0; i < volume(dims); i++) {
+      int p = 0, q = 0, r = i, u = 1, v = 1;
+      for (int j = int(rank) - 1; j >= 0; j--) {
+        int c = r % dims[j];
+        r /= dims[j];
+        if (A[j] > 1)
+          p += c * u;
+        if (B[j] > 1)
+          q += c * v;
+        u *= A[j];
+        v *= B[j];
+      }
+      f(i, p, q);
+    }
+  };
+  each([&](int i, int p, int q) {
+    y->x[i] = product ? a->x[p] * b->x[q] : a->x[p] + b->x[q];
+  });
+  y->grad = [=](const V &g) {
+    each([&](int i, int p, int q) {
+      a->g[p] += g[i] * (product ? b->x[q] : 1);
+      b->g[q] += g[i] * (product ? a->x[p] : 1);
+    });
+  };
+  return y;
+}
+// NCHW input and OIHW weights, valid cross-correlation.
+inline T conv2d(T a, T w, int stride = 1) {
+  check(a->shape.size() == 4 && w->shape.size() == 4 && stride > 0);
+  auto s = a->shape, t = w->shape;
+  int N = s[0], C = s[1], H = s[2], W = s[3], O = t[0], R = t[2], S = t[3];
+  check(C == t[1] && R <= H && S <= W);
+  int h = (H - R) / stride + 1, d = (W - S) / stride + 1;
+  auto y = tensor({N, O, h, d});
+  y->inputs = {a, w};
+  auto each = [=](auto f) {
+    for (int n = 0; n < N; n++)
+      for (int o = 0; o < O; o++)
+        for (int i = 0; i < h; i++)
+          for (int j = 0; j < d; j++)
+            for (int c = 0; c < C; c++)
+              for (int r = 0; r < R; r++)
+                for (int k = 0; k < S; k++)
+                  f(((n * O + o) * h + i) * d + j,
+                    ((n * C + c) * H + i * stride + r) * W + j * stride + k,
+                    ((o * C + c) * R + r) * S + k);
+  };
+  each([&](int i, int p, int q) { y->x[i] += a->x[p] * w->x[q]; });
+  y->grad = [=](const V &g) {
+    each([&](int i, int p, int q) {
+      a->g[p] += g[i] * w->x[q];
+      w->g[q] += g[i] * a->x[p];
+    });
+  };
+  return y;
+}
+inline T pool2d(T a, bool maximum = false) {
+  auto s = a->shape;
+  check(s.size() == 4);
+  int H = s[2], W = s[3];
+  auto y = tensor({s[0], s[1], H / 2, W / 2});
+  y->inputs = {a};
+  std::vector<int> idx;
+  int i = 0;
+  for (int n = 0; n < s[0] * s[1]; n++)
+    for (int r = 0; r + 1 < H; r += 2)
+      for (int c = 0; c + 1 < W; c += 2) {
+        int p = (n * H + r) * W + c, best = p;
+        for (int q : {p, p + 1, p + W, p + W + 1}) {
+          if (a->x[q] > a->x[best])
+            best = q;
+          y->x[i] += a->x[q] * .25f;
+        }
+        if (maximum)
+          y->x[i] = a->x[best];
+        idx.push_back(maximum ? best : p);
+        i++;
+      }
+  y->grad = [=](const V &g) {
+    for (size_t j = 0; j < g.size(); j++) {
+      int p = idx[j];
+      if (maximum)
+        a->g[p] += g[j];
+      else
+        for (int q : {p, p + 1, p + W, p + W + 1})
+          a->g[q] += .25f * g[j];
+    }
+  };
+  return y;
+}
+inline T embedding(T table, std::vector<int> ids) {
+  auto y = tensor(int(ids.size()), table->d);
+  y->inputs = {table};
+  auto each = [ids, table](auto f) {
+    int i = 0;
+    for (int id : ids) {
+      check(id >= 0 && id < table->n);
+      for (int j = 0; j < table->d; j++)
+        f(i++, id * table->d + j);
+    }
+  };
+  each([&](int i, int p) { y->x[i] = table->x[p]; });
+  y->grad = [=](const V &g) {
+    each([&](int i, int p) { table->g[p] += g[i]; });
+  };
+  return y;
+}
+inline T norm(T a) {
+  int d = a->d;
+  auto y = tensor(a->n, d);
+  y->inputs = {a};
+  V inv(a->n);
+  for (int i = 0; i < a->n; i++) {
+    float m = 0, s = 0;
+    int p = i * d;
+    for (int j = 0; j < d; j++)
+      m += a->x[p + j] / d;
+    for (int j = 0; j < d; j++) {
+      float v = a->x[p + j] - m;
+      s += v * v / d;
+    }
+    inv[i] = 1 / std::sqrt(s + 1e-5f);
+    for (int j = 0; j < d; j++)
+      y->x[p + j] = (a->x[p + j] - m) * inv[i];
+  }
+  y->grad = [a, inv, d, z = y->x](const V &g) {
+    for (int i = 0; i < a->n; i++) {
+      float m = 0, s = 0;
+      int p = i * d;
+      for (int j = 0; j < d; j++) {
+        m += g[p + j] / d;
+        s += g[p + j] * z[p + j] / d;
+      }
+      for (int j = 0; j < d; j++)
+        a->g[p + j] += inv[i] * (g[p + j] - m - s * z[p + j]);
+    }
+  };
+  return y;
+}
+// Rows are packed sequences. Only non-padding keys participate in softmax.
+inline T attention(T q, T k, T v, int length, int heads,
+                   std::vector<int> lengths, bool causal = false) {
+  int n = q->n, d = q->d;
+  check(length > 0 && heads > 0 && n % length == 0 && d % heads == 0 &&
+        int(lengths.size()) == n / length);
+  for (auto x : {k, v})
+    check(x->n == n && x->d == d);
+  for (int l : lengths)
+    check(l > 0 && l <= length);
+  int h = d / heads;
+  float scale = 1 / std::sqrt(float(h));
+  auto y = tensor(n, d);
+  y->inputs = {q, k, v};
+  V prob(volume({n, heads, length}));
+  auto each = [=](auto f) {
+    for (int i = 0; i < n; i++)
+      for (int b = 0; b < heads; b++) {
+        int L = lengths[i / length];
+        if (causal)
+          L = std::min(L, i % length + 1);
+        f((i * heads + b) * length, i * d + b * h,
+          (i / length) * length * d + b * h, L);
+      }
+  };
+  each([&](int p, int a, int base, int L) {
+    float mx = -INFINITY, s = 0;
+    for (int j = 0; j < L; j++) {
+      float z = 0;
+      for (int r = 0; r < h; r++)
+        z += q->x[a + r] * k->x[base + j * d + r];
+      prob[p + j] = scale * z;
+      mx = std::max(mx, prob[p + j]);
+    }
+    for (int j = 0; j < L; j++)
+      s += (prob[p + j] = std::exp(prob[p + j] - mx));
+    for (int j = 0; j < L; j++) {
+      prob[p + j] /= s;
+      for (int r = 0; r < h; r++)
+        y->x[a + r] += prob[p + j] * v->x[base + j * d + r];
+    }
+  });
+  y->grad = [=, z = y->x](const V &g) {
+    each([&](int p, int a, int base, int L) {
+      for (int j = 0; j < L; j++) {
+        int t = base + j * d;
+        float ds = 0;
+        for (int r = 0; r < h; r++) {
+          ds += g[a + r] * (v->x[t + r] - z[a + r]);
+          v->g[t + r] += prob[p + j] * g[a + r];
+        }
+        ds *= prob[p + j] * scale;
+        for (int r = 0; r < h; r++) {
+          q->g[a + r] += ds * k->x[t + r];
+          k->g[t + r] += ds * q->x[a + r];
+        }
+      }
+    });
+  };
+  return y;
+}
+struct Block {
+  Model::Linear q, k, v, proj, up, down;
+  int heads;
+  Block(Model &m, int d, int heads)
+      : q(m.linear(d, d)), k(m.linear(d, d)), v(m.linear(d, d)),
+        proj(m.linear(d, d)), up(m.linear(d, d * 2)), down(m.linear(d * 2, d)),
+        heads(heads) {}
+  T operator()(T x, int len, const std::vector<int> &lengths,
+               bool causal = false) const {
+    auto a = norm(x);
+    auto residual =
+        add(x, proj(attention(q(a), k(a), v(a), len, heads, lengths, causal)));
+    return add(residual, down(activate(up(norm(residual)))));
+  }
+};
+} // namespace neulon
