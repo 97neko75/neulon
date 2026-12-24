@@ -1,39 +1,64 @@
-# neulon 0.1.2-alpha fix1
+# neulon 0.1.4-alpha · Windows x64
 
-完整解压到新目录，双击 console.cmd 或 chat.cmd。原版语言模型可用 python lm.py chat --model tiny-original --no-clock 对照。C++ 引擎未改，更新的是 Python 会话和示例权重。
+解压全部文件，双击 neulon.exe。图形客户端、命令行、训练器和服务都调用同目录的 neulon.dll。便携版使用 CPU，不需要 Python、Visual Studio 或管理员权限。请保留 DLL、模型目录和 order 目录。若想用旧版自己的 0.1.3 模型，请保留同一组 model.bin 和 config.json，点击“打开模型文件”并选择 model.bin。
 
-默认 tiny 使用 100,748 个参数，训练集 mixed.tsv 含 427 行，包含用户反馈中的短句。生成训练数据用 python augment.py，再用 python lm.py train mixed.tsv new-tiny --epochs 20 --batch 16 --vocab 620，最后复制 tiny/one-turn 到 new-tiny。训练覆盖内容不代表开放域准确率。
+## 首次运行
 
-one-turn 标志启用前一完整轮及当前问题（不超过 64 token），单轮输入上限 61 token。某个生成 token 的原始 softmax 概率低于 0.45，或未正常结束时，会提示并丢弃历史。这个启发式阈值不能保证回答正确。/reset 可手动清空。/time 或常见报时问法由 Python 读取本机时钟，标注来源，可用 --no-clock 关闭。python replay.py 重放问题和补充测试。
+点击“载入图文音示例”，再点“发送”。默认模型对随包样例应生成「竖条,先高后低。」。图像选择 order/test0.bmp 后再点“描述图像和声音”并发送，答案应改为「横条,先高后低。」。点击“移除附件”，再输入文字。按 Enter 发送，Shift+Enter 换行。“新对话”清除对话历史，附件会保留，需单独移除。
 
-# neulon 0.1.2-alpha
+运行 check.cmd 可直接检查模型、原生推理及引擎自检。图形界面和命令行默认使用 joint-1m。示例模型在条纹、双音和少量短句上训练。不能可靠识别真实场景、转写人声或回答通用知识问题。此版本重用 0.1.3 权重，未扩大训练语料。模型输出可出现错误。常用拼音和英文大小写会预处理，示例目录 links.json 提供上下轮问题匹配规则。纯文本中低置信度输出不写入历史。
 
-解压到新目录，Windows x64，Python 3.10+ 标准库。附带 CPU 可执行文件和可续训权重。无需联网。双击 chat.cmd 使用图形界面（需要 tkinter），console.cmd 打开文本聊天，studio.cmd 进入原多模态实验。run.cmd 完整自检，build.cmd 以本机 CMake、Ninja、MinGW-w64 g++ 编译并测试。示例和 results 下的同名输出会被重建。图形界面默认调用 win64 版本。更多分类说明见 multimodal.md。
+## 命令行推理
 
-## 从项目目录运行
+从解压目录打开 PowerShell。
 
-    python lm.py chat
-    python lm.py ask "你好"
-    python lm.py generate "小猫走到窗边" --model story
-    python lm.py chat --temp 0.5 --top-k 12 --top-p 0.9 --limit 60 --seed 97
+    .\neulon-cli.exe chat
+    .\neulon-cli.exe model-info --model joint
+    .\neulon-cli.exe ask "你好"
+    .\neulon-cli.exe ask "描述图像和声音" --image order/test2.bmp --audio order/test1.wav
+    .\neulon-cli.exe generate "春天来了" --model my-text --limit 30 --temp 0.6
+    .\neulon-cli.exe bench
 
-输入 /reset 清空上下文，/exit 退出。默认温度 0 使用贪心解码。GUI 先选对话或续写，再选模型目录。示例均为极小语料的拟合实验，建议按 dialogue.tsv 或 stories.txt 中的提示试用。训练之外的文字可能无意义。上下文仅保留最近 64 个 token，不会因聊天更新权重。多模态分类与语言生成分别使用独立权重，不能直接看图或听音聊天。
+chat 模式使用 /reset 清空上下文，/image 文件路径 和 /audio 文件路径 添加附件，/clear 移除附件，/exit 退出。支持 --limit、--top-k、--top-p、--temp、--penalty。最多接受 64 MiB 的单个附件。输入支持未压缩 24/32 位 BMP、单声道或双声道 PCM16 WAV。图像转为 16×16 灰度，音频取首秒并计算 Mel 特征。模型在本地运行。
 
-## 使用自己的 UTF-8 数据
+## 独立训练器
 
-纯文本每个非空行是一个独立样本。对话每行一个会话，以真实 Tab 交替分隔提问和回答，可在同一行继续追加多轮。请参考 dialogue.tsv。纯文本计算所有下一 token 的损失，对话只计算每轮助手回答和结束符的损失。长样本用重叠上下文切片。没有额外的审查训练阶段。
+    .\neulon-train.exe train stories.txt my-text --profile micro --epochs 60 --batch 4
+    .\neulon-train.exe train joint.jsonl my-model --profile micro --epochs 40 --batch 16 --lr 0.003
+    .\neulon-train.exe resume joint.jsonl my-model --epochs 5 --batch 4 --accum 4
+    .\neulon-train.exe eval joint.jsonl my-model
+    .\neulon-cli.exe ask "声音怎么变？" --model my-model --audio order/test1.wav
 
-    python lm.py train stories.txt my-text --vocab 260 --epochs 140 --batch 8
-    python lm.py generate "春天来了" --model my-text
-    python lm.py train dialogue.tsv my-chat --epochs 60 --batch 8 --vocab 420
-    python lm.py resume dialogue.tsv my-chat --epochs 10 --batch 8
-    python lm.py chat --model my-chat
-    python lm.py eval heldout.tsv my-chat
+训练输入请用 UTF-8。TXT 每行是独立续写样本。TSV 每行以制表符分隔交替的提问和回答。JSONL 每行是一个对象，支持以下格式。相对媒体路径从语料文件目录解析。训练器只读自己信任的本地语料和附件。
 
-heldout.tsv 需另备独立数据。eval 报告 teacher forcing 交叉熵、困惑度和下一 token 命中率。模型目录必须同时保留原配的 bpe.json 和 weights.nlm，不要跨目录混搭。train 使用新目录；resume 追加训练并覆盖指定模型，请先备份。每 5 轮和最后一轮保存。建议使用英文相对路径。指定本地编译版本可在 PowerShell 设置 $env:NEULON_EXE=".\build-012\neulon.exe"。
+    {"prompt":"描述图像和声音","image":"order/train0.bmp","audio":"order/train0.wav","answer":"横条，先低后高。"}
+    {"turns":["我喜欢猫","猫很可爱。","我喜欢什么？","你喜欢猫。"]}
+    {"text":"春天来了，树也绿了。"}
 
-## 实现和取舍
+train 拒绝覆盖已有权重。resume 每 5 轮和最后一轮替换检查点，先备份重要模型。eval 不更新参数。用训练语料做 eval 只能衡量拟合，建议另留独立测试集。训练器每行最多 4 MiB，使用临时磁盘文件和 512 条洗牌缓冲区。保留原始配置和原词表。内存不足时降低 --batch 并提高 --accum。
 
-C++23 自研双层因果 Transformer，宽度 48，4 头，学习式位置嵌入，预归一化，tanh 前馈层，Adam、全局梯度裁剪、学习率预热及衰减。缓存每层 K/V；滑窗溢出时重算位置。NEULM003 小端检查点保存参数、优化器矩、步数、轮数。Python 管理字节 BPE、UTF-8 增量校验、采样和会话。260 表示 256 字节加四个特殊符号，适合短文本任意前缀；更大词表会合并重复字节，前缀边界可能改变分词。语料读入内存，适合小规模实验。未实现 GPU 后端。
+| 预设 | 宽度 | 层数 | 注意力头 | 上下文 |
+|---|---:|---:|---:|---:|
+| micro | 32 | 2 | 4 | 128 |
+| small | 64 | 3 | 4 | 256 |
+| 1m | 128 | 5 | 8 | 512 |
+| 3m | 192 | 6 | 8 | 512 |
 
-tiny-original 为 81,348 参数，story 为 65,828 参数。两者用上述示例训练命令生成。test_lm.py 检查对话、续写、缓存一致性与断点恢复。Windows 预编译程序由 Zig Clang 交叉编译。实际训练和测试在 Linux GCC 下完成，未实机验证 Windows 界面。
+## 本地 HTTP API
+
+    .\neulon-server.exe --model joint-1m --port 8713
+
+另开 PowerShell 窗口。
+
+    Invoke-RestMethod http://127.0.0.1:8713/health
+    Invoke-RestMethod http://127.0.0.1:8713/v1/model
+    $body = @{prompt="你好"; max_tokens=48} | ConvertTo-Json -Compress
+    Invoke-RestMethod -Uri http://127.0.0.1:8713/v1/chat -Method Post -ContentType "application/json; charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($body))
+
+服务按顺序处理请求，Ctrl+C 退出。只监听 IPv4 回环地址，不提供鉴权，供同机受信任程序使用。每次请求独立，不读取客户端提供的文件路径，不接受带 Origin 的请求。POST /v1/chat 使用带 Content-Length 的 HTTP/1.1 JSON，最多 32 KiB，仅接受 prompt 和可选的 max_tokens（1–256）。返回 text、uncertain 和 min_token_probability。本地 API 当前只接收文字，多模态可用客户端、CLI 或 DLL。
+
+## 嵌入应用与构建
+
+参阅 sdk/API.md 和 sdk/neulon.h。便携包附 C 示例与 Windows 导入库。源码包双击 build.cmd，依赖 PATH 中的 MinGW-w64 GCC、G++、Ninja 和 CMake 3.20+。生成 portable-014。CMake 检测到 Python 3 时额外执行跨版本测试。旧 Python 工具仅作兼容用途，在源码根目录设置 $env:NEULON_EXE=(Resolve-Path .\build-014\neulon-cli.exe).Path。历史文档中的程序名以本页为准。源码可用 -DNEULON_VULKAN=ON 单独构建实验版本，需 Vulkan SDK。
+
+发布测试见 verification.txt。Windows 程序为交叉编译产物，实测在 Linux 同源实现完成。Win32 界面及 Windows 原生启动尚待实机验证。

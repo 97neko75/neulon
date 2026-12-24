@@ -1,3 +1,3 @@
 @echo off
 cd /d "%~dp0"
-python chat.py || pause
+start "" "portable-014\neulon.exe"

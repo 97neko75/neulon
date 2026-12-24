@@ -1,0 +1,201 @@
+neulon 0.1.3-alpha / Linux GCC 14.2 Release. Windows builds cross-compiled only.
+Vulkan software, no hardware speed measurements
+[neulon 0.1.3-alpha] vk-check
+[Vulkan] llvmpipe (LLVM 19.1.7, 256 bits)
+Vulkan 127x131x133 max_error=3.3378601e-06
+484 sequences, 692588 bytes on disk
+[neulon 0.1.3-alpha] omni-eval
+[open rb] joint-1m/model.bin
+NEULM013 params=1247274 vocab=426 width=128 layers=5 heads=8 context=512 epochs=10 steps=310
+[open rb] tmpbgd5j809/packed
+[Vulkan] llvmpipe (LLVM 19.1.7, 256 bits)
+epoch=10 steps=310 tokens=3321 loss=0.008205 ppl=1.008 token_acc=99.82%
+Release tests
+1: [neulon 0.1.3-alpha] selftest
+1: gradient check passed
+1: conv+avgpool+broadcast max gradient error 0.000158767
+1: maxpool max gradient error 0.000130653
+1: masked attention+norm max gradient error 7.45952e-05
+1: embedding max gradient error 7.08997e-05
+1: causal mask and CPU parity passed
+1/5 Test #1: gradients ........................   Passed    0.01 sec
+2: 1 loss 2.1188664
+2: 20 loss 0.28377807
+2: 40 loss 0.013973999
+2: 60 loss 0.0058416114
+2: 80 loss 0.0038008192
+2: 100 loss 0.0028899228
+2: 
+2: all 40/40
+2: no text 20/40
+2: no image 20/40
+2: no audio 22/40
+2: 
+2: all 40/40
+2: no text 20/40
+2: no image 20/40
+2: no audio 22/40
+2: 
+2: all 40/40
+2: no text 20/40
+2: no image 19/40
+2: no audio 20/40
+2: 
+2: all 40/40
+2: no text 20/40
+2: no image 18/40
+2: no audio 20/40
+2: 
+2: Checkpoint resume, malformed inputs and sequence tests passed
+2/5 Test #2: integration ......................   Passed    5.92 sec
+3: [neulon 0.1.3-alpha] lm-check
+3: [open rb] tiny/weights.nlm
+3: KV max error 0
+3: [neulon 0.1.3-alpha] lm-serve
+3: [open rb] tiny/weights.nlm
+3: [neulon 0.1.3-alpha] lm-check
+3: [open rb] story/weights.nlm
+3: KV max error 0
+3: [neulon 0.1.3-alpha] lm-serve
+3: [open rb] story/weights.nlm
+3: [neulon 0.1.3-alpha] lm-fit
+3: [open rb] tmp1sqq0g16/tokens
+3: params=69999 vocab=303 examples=4 context=64
+3: epoch=1 step=1 tokens=111 loss=5.899429 ppl=364.8293 accuracy=0.00%
+3: epoch=2 step=2 tokens=111 loss=5.806500 ppl=332.4535 accuracy=0.00%
+3: epoch=3 step=3 tokens=111 loss=5.629183 ppl=278.4347 accuracy=0.90%
+3: [neulon 0.1.3-alpha] lm-fit
+3: [open rb] tmp3kmt9vbw/tokens
+3: params=69999 vocab=303 examples=4 context=64
+3: epoch=1 step=1 tokens=111 loss=5.899429 ppl=364.8293 accuracy=0.00%
+3: [neulon 0.1.3-alpha] lm-fit
+3: [open rb] tmpsiapucu0/tokens
+3: params=69999 vocab=303 examples=4 context=64
+3: epoch=2 step=2 tokens=111 loss=5.806500 ppl=332.4535 accuracy=0.00%
+3: epoch=3 step=3 tokens=111 loss=5.629183 ppl=278.4347 accuracy=0.90%
+3: 猫很可爱。
+3: 你喜欢猫。
+3: 狗很可爱。
+3: 你喜欢狗。
+3: ，看见一只蓝色的蝴蝶。
+3: Language tests passed
+3/5 Test #3: language .........................   Passed    0.62 sec
+4: [neulon 0.1.3-alpha] omni-check
+4: [open rb] joint/model.bin
+4: NEULM013 params=71466 vocab=426 width=32 layers=2 heads=4 context=128 epochs=40 steps=1240
+4: cache check length=128 max_error=0
+4: [neulon 0.1.3-alpha] omni-serve
+4: [open rb] joint/model.bin
+4: [neulon 0.1.3-alpha] omni-check
+4: [open rb] joint-1m/model.bin
+4: NEULM013 params=1247274 vocab=426 width=128 layers=5 heads=8 context=512 epochs=10 steps=310
+4: cache check length=512 max_error=0
+4: [neulon 0.1.3-alpha] omni-serve
+4: [open rb] joint-1m/model.bin
+4: 12 sequences, 1512 bytes on disk
+4: [neulon 0.1.3-alpha] omni-new
+4: NEULM013 params=61196 vocab=268 width=32 layers=2 heads=4 context=32 epochs=0 steps=0
+4: [neulon 0.1.3-alpha] omni-fit
+4: NEULM013 params=61196 vocab=268 width=32 layers=2 heads=4 context=32 epochs=0 steps=0
+4: [open rb] tmpt3ericci/packed
+4: epoch=1 steps=3 tokens=180 loss=5.507219 ppl=246.465 token_acc=0.00%
+4: [open rb] tmpt3ericci/packed
+4: epoch=2 steps=6 tokens=180 loss=4.773795 ppl=118.368 token_acc=18.89%
+4: 12 sequences, 1512 bytes on disk
+4: [neulon 0.1.3-alpha] omni-new
+4: NEULM013 params=61196 vocab=268 width=32 layers=2 heads=4 context=32 epochs=0 steps=0
+4: [neulon 0.1.3-alpha] omni-fit
+4: NEULM013 params=61196 vocab=268 width=32 layers=2 heads=4 context=32 epochs=0 steps=0
+4: [open rb] tmphfoc4nmh/packed
+4: epoch=1 steps=3 tokens=180 loss=5.507219 ppl=246.465 token_acc=0.00%
+4: 12 sequences, 1512 bytes on disk
+4: [neulon 0.1.3-alpha] omni-fit
+4: NEULM013 params=61196 vocab=268 width=32 layers=2 heads=4 context=32 epochs=1 steps=3
+4: [open rb] tmp7erkeikl/packed
+4: epoch=2 steps=6 tokens=180 loss=4.773795 ppl=118.368 token_acc=18.89%
+4: 12 sequences, 1512 bytes on disk
+4: [neulon 0.1.3-alpha] omni-eval
+4: NEULM013 params=61196 vocab=268 width=32 layers=2 heads=4 context=32 epochs=2 steps=6
+4: [open rb] tmprl8mm2vu/packed
+4: epoch=2 steps=6 tokens=180 loss=4.207150 ppl=67.165 token_acc=67.78%
+4: joint 40 synthetic holdout pairs x 3 prompts [40, 40, 40]
+4: crossed inputs 0 0 横条,先低后高。
+4: crossed inputs 0 1 横条,先高后低。
+4: crossed inputs 2 0 竖条,先低后高。
+4: crossed inputs 2 1 竖条,先高后低。
+4: nihao 你好!我是 neulon。
+4: hello Hello! I am neulon.
+4: Hello Hello! I am neulon.
+4: followup 你喜欢猫。
+4: followup 你喜欢狗。
+4: joint-1m 40 synthetic holdout pairs x 3 prompts [40, 40, 40]
+4: crossed inputs 0 0 横条,先低后高。
+4: crossed inputs 0 1 横条,先高后低。
+4: crossed inputs 2 0 竖条,先低后高。
+4: crossed inputs 2 1 竖条,先高后低。
+4: nihao 你好!我是 neulon。
+4: hello Hello! I am neulon.
+4: Hello Hello! I am neulon.
+4: followup 你喜欢猫。
+4: followup 你喜欢狗。
+4: Streaming, gradient accumulation and resume checks passed.
+4/5 Test #4: omni .............................   Passed    8.26 sec
+5: Omni gradient test: 23 tensors, max error 0.0004953593
+5/5 Test #5: omni_grad ........................   Passed    0.01 sec
+100% tests passed out of 5
+micro
+NEULM013 params=71466 vocab=426 width=32 layers=2 heads=4 context=128 epochs=0 steps=0
+NEULM013 params=71466 vocab=426 width=32 layers=2 heads=4 context=128 epochs=0 steps=0
+epoch=1 steps=31 tokens=3321 loss=4.082449 ppl=59.290 token_acc=50.56%
+epoch=2 steps=62 tokens=3321 loss=1.447409 ppl=4.252 token_acc=81.57%
+epoch=3 steps=93 tokens=3321 loss=0.764672 ppl=2.148 token_acc=88.68%
+epoch=4 steps=124 tokens=3321 loss=0.525857 ppl=1.692 token_acc=91.93%
+epoch=5 steps=155 tokens=3321 loss=0.405476 ppl=1.500 token_acc=93.77%
+epoch=6 steps=186 tokens=3321 loss=0.343558 ppl=1.410 token_acc=94.52%
+epoch=7 steps=217 tokens=3321 loss=0.274565 ppl=1.316 token_acc=95.24%
+epoch=8 steps=248 tokens=3321 loss=0.223851 ppl=1.251 token_acc=96.03%
+epoch=9 steps=279 tokens=3321 loss=0.185047 ppl=1.203 token_acc=96.96%
+epoch=10 steps=310 tokens=3321 loss=0.161489 ppl=1.175 token_acc=97.53%
+epoch=11 steps=341 tokens=3321 loss=0.140544 ppl=1.151 token_acc=97.89%
+epoch=12 steps=372 tokens=3321 loss=0.117660 ppl=1.125 token_acc=98.71%
+epoch=13 steps=403 tokens=3321 loss=0.100012 ppl=1.105 token_acc=99.22%
+epoch=14 steps=434 tokens=3321 loss=0.098586 ppl=1.104 token_acc=98.92%
+epoch=15 steps=465 tokens=3321 loss=0.084547 ppl=1.088 token_acc=99.25%
+epoch=16 steps=496 tokens=3321 loss=0.069068 ppl=1.072 token_acc=99.64%
+epoch=17 steps=527 tokens=3321 loss=0.055745 ppl=1.057 token_acc=99.61%
+epoch=18 steps=558 tokens=3321 loss=0.047510 ppl=1.049 token_acc=99.70%
+epoch=19 steps=589 tokens=3321 loss=0.039188 ppl=1.040 token_acc=99.85%
+epoch=20 steps=620 tokens=3321 loss=0.033685 ppl=1.034 token_acc=99.79%
+epoch=21 steps=651 tokens=3321 loss=0.029156 ppl=1.030 token_acc=99.88%
+epoch=22 steps=682 tokens=3321 loss=0.025576 ppl=1.026 token_acc=99.88%
+epoch=23 steps=713 tokens=3321 loss=0.023558 ppl=1.024 token_acc=99.91%
+epoch=24 steps=744 tokens=3321 loss=0.021890 ppl=1.022 token_acc=99.88%
+epoch=25 steps=775 tokens=3321 loss=0.021831 ppl=1.022 token_acc=99.85%
+epoch=26 steps=806 tokens=3321 loss=0.021058 ppl=1.021 token_acc=99.85%
+epoch=27 steps=837 tokens=3321 loss=0.019362 ppl=1.020 token_acc=99.91%
+epoch=28 steps=868 tokens=3321 loss=0.016734 ppl=1.017 token_acc=99.88%
+epoch=29 steps=899 tokens=3321 loss=0.015268 ppl=1.015 token_acc=99.91%
+epoch=30 steps=930 tokens=3321 loss=0.014310 ppl=1.014 token_acc=99.91%
+epoch=31 steps=961 tokens=3321 loss=0.014153 ppl=1.014 token_acc=99.91%
+epoch=32 steps=992 tokens=3321 loss=0.013481 ppl=1.014 token_acc=99.88%
+epoch=33 steps=1023 tokens=3321 loss=0.012654 ppl=1.013 token_acc=99.91%
+epoch=34 steps=1054 tokens=3321 loss=0.011585 ppl=1.012 token_acc=99.91%
+epoch=35 steps=1085 tokens=3321 loss=0.011059 ppl=1.011 token_acc=99.91%
+epoch=36 steps=1116 tokens=3321 loss=0.010845 ppl=1.011 token_acc=99.91%
+epoch=37 steps=1147 tokens=3321 loss=0.010566 ppl=1.011 token_acc=99.88%
+epoch=38 steps=1178 tokens=3321 loss=0.010052 ppl=1.010 token_acc=99.91%
+epoch=39 steps=1209 tokens=3321 loss=0.009725 ppl=1.010 token_acc=99.91%
+epoch=40 steps=1240 tokens=3321 loss=0.009191 ppl=1.009 token_acc=99.91%
+1m
+NEULM013 params=1247274 vocab=426 width=128 layers=5 heads=8 context=512 epochs=0 steps=0
+NEULM013 params=1247274 vocab=426 width=128 layers=5 heads=8 context=512 epochs=0 steps=0
+epoch=1 steps=31 tokens=3321 loss=2.121752 ppl=8.346 token_acc=67.27%
+epoch=2 steps=62 tokens=3321 loss=0.514131 ppl=1.672 token_acc=90.82%
+epoch=3 steps=93 tokens=3321 loss=0.276924 ppl=1.319 token_acc=94.52%
+epoch=4 steps=124 tokens=3321 loss=0.214704 ppl=1.239 token_acc=95.57%
+epoch=5 steps=155 tokens=3321 loss=0.130955 ppl=1.140 token_acc=97.65%
+epoch=6 steps=186 tokens=3321 loss=0.075608 ppl=1.079 token_acc=98.98%
+epoch=7 steps=217 tokens=3321 loss=0.049416 ppl=1.051 token_acc=99.16%
+epoch=8 steps=248 tokens=3321 loss=0.027603 ppl=1.028 token_acc=99.64%
+epoch=9 steps=279 tokens=3321 loss=0.017081 ppl=1.017 token_acc=99.70%
+epoch=10 steps=310 tokens=3321 loss=0.012688 ppl=1.013 token_acc=99.70%

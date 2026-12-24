@@ -40,7 +40,7 @@ def gui():
     from tkinter import ttk, filedialog, messagebox
     import winsound
     root=tk.Tk()
-    root.title('neulon 0.1.2-alpha  ·  多模态实验')
+    root.title('neulon 0.1.3-alpha  ·  多模态实验')
     root.geometry('660x535')
     style=ttk.Style()
     style.configure('.',font=('Microsoft YaHei UI',10))
@@ -79,7 +79,7 @@ def gui():
             pass
     def submit():
         try:
-            label,prob=predict('win64/neulon.exe','order.model',*(resolve(i) for i in range(3)))
+            label,prob=predict('build-014/neulon-cli.exe','order.model',*(resolve(i) for i in range(3)))
             result.set(f'类别 {label}    Softmax {prob:.2%}\n'+
                        '  ·  '.join((opts[0][label//4],opts[1][label//2%2],opts[2][label%2])))
         except Exception as exc:

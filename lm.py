@@ -3,7 +3,7 @@ from pathlib import Path
 from collections import Counter
 import sys, os, json, math, random, subprocess, argparse, tempfile, codecs
 ROOT=Path(__file__).resolve().parent
-EXE=os.environ.get('NEULON_EXE',str(ROOT/'win64/neulon.exe'))
+EXE=os.environ.get('NEULON_EXE',str(ROOT/'build-014/neulon-cli.exe'))
 BOS,EOS,USER,BOT=range(4)
 
 def merge(seq,pair,new):

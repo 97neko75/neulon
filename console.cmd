@@ -1,4 +1,3 @@
 @echo off
 cd /d "%~dp0"
-python lm.py chat
-if errorlevel 1 pause
+portable-014\neulon-cli.exe chat

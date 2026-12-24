@@ -1,12 +1,14 @@
 @echo off
+setlocal
 cd /d "%~dp0"
-cmake -S . -B build-012 -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++ || goto fail
-cmake --build build-012 || goto fail
-python run.py build-012/neulon.exe || goto fail
-echo Success
+cmake -S . -B build-014 -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ || goto failed
+cmake --build build-014 -j 3 || goto failed
+ctest --test-dir build-014 --output-on-failure || goto failed
+cmake --install build-014 --prefix portable-014 || goto failed
+echo Ready: portable-014\neulon.exe
 pause
 exit /b 0
-:fail
-echo Failed. Check results/run-012.log if available.
+:failed
+echo Build failed
 pause
 exit /b 1

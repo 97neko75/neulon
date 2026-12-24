@@ -1,440 +1,60 @@
-Linux GCC Release
-[neulon 0.1.2-alpha] lm-fit
-[open rb] tmp8vraqour/tokens
-params=81348 vocab=420 examples=36 context=64
-epoch=1 step=5 tokens=407 loss=6.073102 ppl=434.0248 accuracy=1.47%
-epoch=2 step=10 tokens=407 loss=5.536599 ppl=253.8132 accuracy=8.11%
-epoch=3 step=15 tokens=407 loss=4.968915 ppl=143.8707 accuracy=12.78%
-epoch=4 step=20 tokens=407 loss=4.499000 ppl=89.9271 accuracy=17.69%
-epoch=5 step=25 tokens=407 loss=4.062347 ppl=58.1105 accuracy=27.27%
-[open wb] tiny/weights.nlm.tmp
-epoch=6 step=30 tokens=407 loss=3.709585 ppl=40.8369 accuracy=26.29%
-epoch=7 step=35 tokens=407 loss=3.369481 ppl=29.0635 accuracy=50.61%
-epoch=8 step=40 tokens=407 loss=3.103256 ppl=22.2703 accuracy=45.45%
-epoch=9 step=45 tokens=407 loss=2.818560 ppl=16.7527 accuracy=59.95%
-epoch=10 step=50 tokens=407 loss=2.531820 ppl=12.5764 accuracy=72.48%
-[open wb] tiny/weights.nlm.tmp
-epoch=11 step=55 tokens=407 loss=2.300535 ppl=9.9795 accuracy=73.22%
-epoch=12 step=60 tokens=407 loss=2.051524 ppl=7.7797 accuracy=87.71%
-epoch=13 step=65 tokens=407 loss=1.845807 ppl=6.3332 accuracy=86.00%
-epoch=14 step=70 tokens=407 loss=1.669939 ppl=5.3118 accuracy=95.58%
-epoch=15 step=75 tokens=407 loss=1.464805 ppl=4.3267 accuracy=93.37%
-[open wb] tiny/weights.nlm.tmp
-epoch=16 step=80 tokens=407 loss=1.308760 ppl=3.7016 accuracy=98.03%
-epoch=17 step=85 tokens=407 loss=1.141902 ppl=3.1327 accuracy=99.02%
-epoch=18 step=90 tokens=407 loss=1.013056 ppl=2.7540 accuracy=99.26%
-epoch=19 step=95 tokens=407 loss=0.874928 ppl=2.3987 accuracy=98.77%
-epoch=20 step=100 tokens=407 loss=0.755525 ppl=2.1287 accuracy=99.75%
-[open wb] tiny/weights.nlm.tmp
-epoch=21 step=105 tokens=407 loss=0.660994 ppl=1.9367 accuracy=99.51%
-epoch=22 step=110 tokens=407 loss=0.563375 ppl=1.7566 accuracy=99.75%
-epoch=23 step=115 tokens=407 loss=0.495098 ppl=1.6407 accuracy=100.00%
-epoch=24 step=120 tokens=407 loss=0.413020 ppl=1.5114 accuracy=99.75%
-epoch=25 step=125 tokens=407 loss=0.350476 ppl=1.4197 accuracy=100.00%
-[open wb] tiny/weights.nlm.tmp
-epoch=26 step=130 tokens=407 loss=0.296604 ppl=1.3453 accuracy=100.00%
-epoch=27 step=135 tokens=407 loss=0.259619 ppl=1.2964 accuracy=100.00%
-epoch=28 step=140 tokens=407 loss=0.220081 ppl=1.2462 accuracy=100.00%
-epoch=29 step=145 tokens=407 loss=0.194029 ppl=1.2141 accuracy=100.00%
-epoch=30 step=150 tokens=407 loss=0.171675 ppl=1.1873 accuracy=100.00%
-[open wb] tiny/weights.nlm.tmp
-epoch=31 step=155 tokens=407 loss=0.149612 ppl=1.1614 accuracy=100.00%
-epoch=32 step=160 tokens=407 loss=0.129932 ppl=1.1388 accuracy=100.00%
-epoch=33 step=165 tokens=407 loss=0.115863 ppl=1.1228 accuracy=100.00%
-epoch=34 step=170 tokens=407 loss=0.103282 ppl=1.1088 accuracy=100.00%
-epoch=35 step=175 tokens=407 loss=0.093554 ppl=1.0981 accuracy=100.00%
-[open wb] tiny/weights.nlm.tmp
-epoch=36 step=180 tokens=407 loss=0.084415 ppl=1.0881 accuracy=100.00%
-epoch=37 step=185 tokens=407 loss=0.077274 ppl=1.0803 accuracy=100.00%
-epoch=38 step=190 tokens=407 loss=0.070714 ppl=1.0733 accuracy=100.00%
-epoch=39 step=195 tokens=407 loss=0.065804 ppl=1.0680 accuracy=100.00%
-epoch=40 step=200 tokens=407 loss=0.061345 ppl=1.0633 accuracy=100.00%
-[open wb] tiny/weights.nlm.tmp
-epoch=41 step=205 tokens=407 loss=0.057406 ppl=1.0591 accuracy=100.00%
-epoch=42 step=210 tokens=407 loss=0.054235 ppl=1.0557 accuracy=100.00%
-epoch=43 step=215 tokens=407 loss=0.051025 ppl=1.0523 accuracy=100.00%
-epoch=44 step=220 tokens=407 loss=0.048327 ppl=1.0495 accuracy=100.00%
-epoch=45 step=225 tokens=407 loss=0.045738 ppl=1.0468 accuracy=100.00%
-[open wb] tiny/weights.nlm.tmp
-epoch=46 step=230 tokens=407 loss=0.043626 ppl=1.0446 accuracy=100.00%
-epoch=47 step=235 tokens=407 loss=0.041689 ppl=1.0426 accuracy=100.00%
-epoch=48 step=240 tokens=407 loss=0.039833 ppl=1.0406 accuracy=100.00%
-epoch=49 step=245 tokens=407 loss=0.038097 ppl=1.0388 accuracy=100.00%
-epoch=50 step=250 tokens=407 loss=0.036453 ppl=1.0371 accuracy=100.00%
-[open wb] tiny/weights.nlm.tmp
-epoch=51 step=255 tokens=407 loss=0.034998 ppl=1.0356 accuracy=100.00%
-epoch=52 step=260 tokens=407 loss=0.033556 ppl=1.0341 accuracy=100.00%
-epoch=53 step=265 tokens=407 loss=0.032353 ppl=1.0329 accuracy=100.00%
-epoch=54 step=270 tokens=407 loss=0.031139 ppl=1.0316 accuracy=100.00%
-epoch=55 step=275 tokens=407 loss=0.030014 ppl=1.0305 accuracy=100.00%
-[open wb] tiny/weights.nlm.tmp
-epoch=56 step=280 tokens=407 loss=0.028958 ppl=1.0294 accuracy=100.00%
-epoch=57 step=285 tokens=407 loss=0.027974 ppl=1.0284 accuracy=100.00%
-epoch=58 step=290 tokens=407 loss=0.027036 ppl=1.0274 accuracy=100.00%
-epoch=59 step=295 tokens=407 loss=0.026203 ppl=1.0265 accuracy=100.00%
-epoch=60 step=300 tokens=407 loss=0.025397 ppl=1.0257 accuracy=100.00%
-[open wb] tiny/weights.nlm.tmp
-[neulon 0.1.2-alpha] lm-fit
-[open rb] tmph1g2qzhh/tokens
-params=65828 vocab=260 examples=4 context=64
-epoch=1 step=1 tokens=217 loss=5.772726 ppl=321.4129 accuracy=0.00%
-epoch=2 step=2 tokens=217 loss=5.686686 ppl=294.9147 accuracy=0.00%
-epoch=3 step=3 tokens=217 loss=5.523609 ppl=250.5375 accuracy=0.00%
-epoch=4 step=4 tokens=217 loss=5.329183 ppl=206.2693 accuracy=1.84%
-epoch=5 step=5 tokens=217 loss=5.147865 ppl=172.0638 accuracy=4.15%
-[open wb] story/weights.nlm.tmp
-epoch=6 step=6 tokens=217 loss=4.952890 ppl=141.5835 accuracy=11.06%
-epoch=7 step=7 tokens=217 loss=4.722940 ppl=112.4985 accuracy=15.67%
-epoch=8 step=8 tokens=217 loss=4.488112 ppl=88.9533 accuracy=19.35%
-epoch=9 step=9 tokens=217 loss=4.271680 ppl=71.6419 accuracy=23.96%
-epoch=10 step=10 tokens=217 loss=4.059960 ppl=57.9720 accuracy=34.56%
-[open wb] story/weights.nlm.tmp
-epoch=11 step=11 tokens=217 loss=3.841826 ppl=46.6105 accuracy=41.47%
-epoch=12 step=12 tokens=217 loss=3.629367 ppl=37.6890 accuracy=44.24%
-epoch=13 step=13 tokens=217 loss=3.427081 ppl=30.7866 accuracy=51.61%
-epoch=14 step=14 tokens=217 loss=3.236156 ppl=25.4358 accuracy=56.22%
-epoch=15 step=15 tokens=217 loss=3.054700 ppl=21.2148 accuracy=60.37%
-[open wb] story/weights.nlm.tmp
-epoch=16 step=16 tokens=217 loss=2.878991 ppl=17.7963 accuracy=66.82%
-epoch=17 step=17 tokens=217 loss=2.707095 ppl=14.9857 accuracy=71.89%
-epoch=18 step=18 tokens=217 loss=2.541843 ppl=12.7031 accuracy=76.04%
-epoch=19 step=19 tokens=217 loss=2.384815 ppl=10.8571 accuracy=78.34%
-epoch=20 step=20 tokens=217 loss=2.235105 ppl=9.3475 accuracy=82.49%
-[open wb] story/weights.nlm.tmp
-epoch=21 step=21 tokens=217 loss=2.092416 ppl=8.1045 accuracy=85.71%
-epoch=22 step=22 tokens=217 loss=1.957623 ppl=7.0825 accuracy=88.48%
-epoch=23 step=23 tokens=217 loss=1.827383 ppl=6.2176 accuracy=91.24%
-epoch=24 step=24 tokens=217 loss=1.702408 ppl=5.4871 accuracy=92.17%
-epoch=25 step=25 tokens=217 loss=1.584798 ppl=4.8783 accuracy=93.55%
-[open wb] story/weights.nlm.tmp
-epoch=26 step=26 tokens=217 loss=1.472525 ppl=4.3602 accuracy=94.01%
-epoch=27 step=27 tokens=217 loss=1.364733 ppl=3.9147 accuracy=94.47%
-epoch=28 step=28 tokens=217 loss=1.264654 ppl=3.5419 accuracy=94.93%
-epoch=29 step=29 tokens=217 loss=1.170638 ppl=3.2240 accuracy=97.24%
-epoch=30 step=30 tokens=217 loss=1.081948 ppl=2.9504 accuracy=98.16%
-[open wb] story/weights.nlm.tmp
-epoch=31 step=31 tokens=217 loss=0.998301 ppl=2.7137 accuracy=98.16%
-epoch=32 step=32 tokens=217 loss=0.919790 ppl=2.5088 accuracy=98.62%
-epoch=33 step=33 tokens=217 loss=0.845963 ppl=2.3302 accuracy=98.62%
-epoch=34 step=34 tokens=217 loss=0.777955 ppl=2.1770 accuracy=98.62%
-epoch=35 step=35 tokens=217 loss=0.715475 ppl=2.0452 accuracy=98.62%
-[open wb] story/weights.nlm.tmp
-epoch=36 step=36 tokens=217 loss=0.657290 ppl=1.9296 accuracy=98.62%
-epoch=37 step=37 tokens=217 loss=0.603354 ppl=1.8282 accuracy=98.62%
-epoch=38 step=38 tokens=217 loss=0.554249 ppl=1.7406 accuracy=98.62%
-epoch=39 step=39 tokens=217 loss=0.509617 ppl=1.6647 accuracy=98.62%
-epoch=40 step=40 tokens=217 loss=0.468750 ppl=1.5980 accuracy=98.62%
-[open wb] story/weights.nlm.tmp
-epoch=41 step=41 tokens=217 loss=0.431398 ppl=1.5394 accuracy=98.62%
-epoch=42 step=42 tokens=217 loss=0.397885 ppl=1.4887 accuracy=98.62%
-epoch=43 step=43 tokens=217 loss=0.367616 ppl=1.4443 accuracy=98.62%
-epoch=44 step=44 tokens=217 loss=0.340123 ppl=1.4051 accuracy=98.62%
-epoch=45 step=45 tokens=217 loss=0.315297 ppl=1.3707 accuracy=98.62%
-[open wb] story/weights.nlm.tmp
-epoch=46 step=46 tokens=217 loss=0.292784 ppl=1.3402 accuracy=98.62%
-epoch=47 step=47 tokens=217 loss=0.272352 ppl=1.3130 accuracy=98.62%
-epoch=48 step=48 tokens=217 loss=0.253772 ppl=1.2889 accuracy=98.62%
-epoch=49 step=49 tokens=217 loss=0.237137 ppl=1.2676 accuracy=98.62%
-epoch=50 step=50 tokens=217 loss=0.222167 ppl=1.2488 accuracy=98.62%
-[open wb] story/weights.nlm.tmp
-epoch=51 step=51 tokens=217 loss=0.208703 ppl=1.2321 accuracy=98.62%
-epoch=52 step=52 tokens=217 loss=0.196564 ppl=1.2172 accuracy=98.62%
-epoch=53 step=53 tokens=217 loss=0.185611 ppl=1.2040 accuracy=98.62%
-epoch=54 step=54 tokens=217 loss=0.175681 ppl=1.1921 accuracy=98.62%
-epoch=55 step=55 tokens=217 loss=0.166626 ppl=1.1813 accuracy=98.62%
-[open wb] story/weights.nlm.tmp
-epoch=56 step=56 tokens=217 loss=0.158398 ppl=1.1716 accuracy=98.62%
-epoch=57 step=57 tokens=217 loss=0.150866 ppl=1.1628 accuracy=98.62%
-epoch=58 step=58 tokens=217 loss=0.144008 ppl=1.1549 accuracy=98.62%
-epoch=59 step=59 tokens=217 loss=0.137744 ppl=1.1477 accuracy=98.62%
-epoch=60 step=60 tokens=217 loss=0.132029 ppl=1.1411 accuracy=98.62%
-[open wb] story/weights.nlm.tmp
-epoch=61 step=61 tokens=217 loss=0.126793 ppl=1.1352 accuracy=98.62%
-epoch=62 step=62 tokens=217 loss=0.121966 ppl=1.1297 accuracy=98.62%
-epoch=63 step=63 tokens=217 loss=0.117535 ppl=1.1247 accuracy=98.62%
-epoch=64 step=64 tokens=217 loss=0.113460 ppl=1.1201 accuracy=98.62%
-epoch=65 step=65 tokens=217 loss=0.109707 ppl=1.1160 accuracy=98.62%
-[open wb] story/weights.nlm.tmp
-epoch=66 step=66 tokens=217 loss=0.106236 ppl=1.1121 accuracy=98.62%
-epoch=67 step=67 tokens=217 loss=0.103016 ppl=1.1085 accuracy=98.62%
-epoch=68 step=68 tokens=217 loss=0.100038 ppl=1.1052 accuracy=98.62%
-epoch=69 step=69 tokens=217 loss=0.097271 ppl=1.1022 accuracy=98.62%
-epoch=70 step=70 tokens=217 loss=0.094694 ppl=1.0993 accuracy=98.62%
-[open wb] story/weights.nlm.tmp
-epoch=71 step=71 tokens=217 loss=0.092297 ppl=1.0967 accuracy=98.62%
-epoch=72 step=72 tokens=217 loss=0.090058 ppl=1.0942 accuracy=98.62%
-epoch=73 step=73 tokens=217 loss=0.087962 ppl=1.0919 accuracy=98.62%
-epoch=74 step=74 tokens=217 loss=0.086003 ppl=1.0898 accuracy=98.62%
-epoch=75 step=75 tokens=217 loss=0.084162 ppl=1.0878 accuracy=98.62%
-[open wb] story/weights.nlm.tmp
-epoch=76 step=76 tokens=217 loss=0.082427 ppl=1.0859 accuracy=98.62%
-epoch=77 step=77 tokens=217 loss=0.080795 ppl=1.0841 accuracy=98.62%
-epoch=78 step=78 tokens=217 loss=0.079257 ppl=1.0825 accuracy=98.62%
-epoch=79 step=79 tokens=217 loss=0.077807 ppl=1.0809 accuracy=98.62%
-epoch=80 step=80 tokens=217 loss=0.076437 ppl=1.0794 accuracy=98.62%
-[open wb] story/weights.nlm.tmp
-epoch=81 step=81 tokens=217 loss=0.075139 ppl=1.0780 accuracy=98.62%
-epoch=82 step=82 tokens=217 loss=0.073908 ppl=1.0767 accuracy=98.62%
-epoch=83 step=83 tokens=217 loss=0.072740 ppl=1.0755 accuracy=98.62%
-epoch=84 step=84 tokens=217 loss=0.071630 ppl=1.0743 accuracy=98.62%
-epoch=85 step=85 tokens=217 loss=0.070574 ppl=1.0731 accuracy=98.62%
-[open wb] story/weights.nlm.tmp
-epoch=86 step=86 tokens=217 loss=0.069567 ppl=1.0720 accuracy=98.62%
-epoch=87 step=87 tokens=217 loss=0.068606 ppl=1.0710 accuracy=98.62%
-epoch=88 step=88 tokens=217 loss=0.067689 ppl=1.0700 accuracy=98.62%
-epoch=89 step=89 tokens=217 loss=0.066812 ppl=1.0691 accuracy=98.62%
-epoch=90 step=90 tokens=217 loss=0.065972 ppl=1.0682 accuracy=98.62%
-[open wb] story/weights.nlm.tmp
-epoch=91 step=91 tokens=217 loss=0.065168 ppl=1.0673 accuracy=98.62%
-epoch=92 step=92 tokens=217 loss=0.064395 ppl=1.0665 accuracy=98.62%
-epoch=93 step=93 tokens=217 loss=0.063652 ppl=1.0657 accuracy=98.62%
-epoch=94 step=94 tokens=217 loss=0.062939 ppl=1.0650 accuracy=98.62%
-epoch=95 step=95 tokens=217 loss=0.062252 ppl=1.0642 accuracy=98.62%
-[open wb] story/weights.nlm.tmp
-epoch=96 step=96 tokens=217 loss=0.061591 ppl=1.0635 accuracy=98.62%
-epoch=97 step=97 tokens=217 loss=0.060953 ppl=1.0628 accuracy=98.62%
-epoch=98 step=98 tokens=217 loss=0.060338 ppl=1.0622 accuracy=98.62%
-epoch=99 step=99 tokens=217 loss=0.059743 ppl=1.0616 accuracy=98.62%
-epoch=100 step=100 tokens=217 loss=0.059169 ppl=1.0610 accuracy=98.62%
-[open wb] story/weights.nlm.tmp
-epoch=101 step=101 tokens=217 loss=0.058613 ppl=1.0604 accuracy=98.62%
-epoch=102 step=102 tokens=217 loss=0.058075 ppl=1.0598 accuracy=98.62%
-epoch=103 step=103 tokens=217 loss=0.057554 ppl=1.0592 accuracy=98.62%
-epoch=104 step=104 tokens=217 loss=0.057049 ppl=1.0587 accuracy=98.62%
-epoch=105 step=105 tokens=217 loss=0.056559 ppl=1.0582 accuracy=98.62%
-[open wb] story/weights.nlm.tmp
-epoch=106 step=106 tokens=217 loss=0.056084 ppl=1.0577 accuracy=98.62%
-epoch=107 step=107 tokens=217 loss=0.055622 ppl=1.0572 accuracy=98.62%
-epoch=108 step=108 tokens=217 loss=0.055174 ppl=1.0567 accuracy=98.62%
-epoch=109 step=109 tokens=217 loss=0.054738 ppl=1.0563 accuracy=98.62%
-epoch=110 step=110 tokens=217 loss=0.054314 ppl=1.0558 accuracy=98.62%
-[open wb] story/weights.nlm.tmp
-epoch=111 step=111 tokens=217 loss=0.053902 ppl=1.0554 accuracy=98.62%
-epoch=112 step=112 tokens=217 loss=0.053500 ppl=1.0550 accuracy=98.62%
-epoch=113 step=113 tokens=217 loss=0.053109 ppl=1.0545 accuracy=98.62%
-epoch=114 step=114 tokens=217 loss=0.052727 ppl=1.0541 accuracy=98.62%
-epoch=115 step=115 tokens=217 loss=0.052356 ppl=1.0538 accuracy=98.62%
-[open wb] story/weights.nlm.tmp
-epoch=116 step=116 tokens=217 loss=0.051993 ppl=1.0534 accuracy=98.62%
-epoch=117 step=117 tokens=217 loss=0.051640 ppl=1.0530 accuracy=98.62%
-epoch=118 step=118 tokens=217 loss=0.051294 ppl=1.0526 accuracy=98.62%
-epoch=119 step=119 tokens=217 loss=0.050957 ppl=1.0523 accuracy=98.62%
-epoch=120 step=120 tokens=217 loss=0.050628 ppl=1.0519 accuracy=98.62%
-[open wb] story/weights.nlm.tmp
-epoch=121 step=121 tokens=217 loss=0.050306 ppl=1.0516 accuracy=98.62%
-epoch=122 step=122 tokens=217 loss=0.049992 ppl=1.0513 accuracy=98.62%
-epoch=123 step=123 tokens=217 loss=0.049684 ppl=1.0509 accuracy=98.62%
-epoch=124 step=124 tokens=217 loss=0.049384 ppl=1.0506 accuracy=98.62%
-epoch=125 step=125 tokens=217 loss=0.049089 ppl=1.0503 accuracy=98.62%
-[open wb] story/weights.nlm.tmp
-epoch=126 step=126 tokens=217 loss=0.048801 ppl=1.0500 accuracy=98.62%
-epoch=127 step=127 tokens=217 loss=0.048520 ppl=1.0497 accuracy=98.62%
-epoch=128 step=128 tokens=217 loss=0.048244 ppl=1.0494 accuracy=98.62%
-epoch=129 step=129 tokens=217 loss=0.047974 ppl=1.0491 accuracy=98.62%
-epoch=130 step=130 tokens=217 loss=0.047709 ppl=1.0489 accuracy=98.62%
-[open wb] story/weights.nlm.tmp
-epoch=131 step=131 tokens=217 loss=0.047450 ppl=1.0486 accuracy=98.62%
-epoch=132 step=132 tokens=217 loss=0.047196 ppl=1.0483 accuracy=98.62%
-epoch=133 step=133 tokens=217 loss=0.046947 ppl=1.0481 accuracy=98.62%
-epoch=134 step=134 tokens=217 loss=0.046702 ppl=1.0478 accuracy=98.62%
-epoch=135 step=135 tokens=217 loss=0.046463 ppl=1.0476 accuracy=98.62%
-[open wb] story/weights.nlm.tmp
-epoch=136 step=136 tokens=217 loss=0.046228 ppl=1.0473 accuracy=98.62%
-epoch=137 step=137 tokens=217 loss=0.045998 ppl=1.0471 accuracy=98.62%
-epoch=138 step=138 tokens=217 loss=0.045772 ppl=1.0468 accuracy=98.62%
-epoch=139 step=139 tokens=217 loss=0.045550 ppl=1.0466 accuracy=98.62%
-epoch=140 step=140 tokens=217 loss=0.045332 ppl=1.0464 accuracy=98.62%
-[open wb] story/weights.nlm.tmp
-> neulon
-[neulon 0.1.2-alpha] selftest
-gradient check passed
-conv+avgpool+broadcast max gradient error 0.000158767
-maxpool max gradient error 0.000130653
-masked attention+norm max gradient error 7.45952e-05
-embedding max gradient error 7.08997e-05
-causal mask and CPU parity passed
-exit 0x00000000
-> python media.py
-exit 0x00000000
-> neulon train demo/train.dat 8 100 results/legacy-012.model
-[neulon 0.1.2-alpha] train
-[open rb] demo/train.dat
-[data] 128 rows
-[init] classes=8 epochs=100
-[forward]
-[backward]
-1 loss 2.1188664
-20 loss 0.28377807
-40 loss 0.013973997
-60 loss 0.0058416124
-80 loss 0.0038008192
-100 loss 0.0028899228
-[open wb] results/legacy-012.model
-exit 0x00000000
-> neulon eval results/legacy-012.model demo/test.dat
-[neulon 0.1.2-alpha] eval
-[open rb] results/legacy-012.model
-[open rb] demo/test.dat
-[data] 40 rows
-all 40/40
-no text 20/40
-no image 20/40
-no audio 22/40
-exit 0x00000000
-> neulon predict results/legacy-012.model demo/test.dat
-[neulon 0.1.2-alpha] predict
-[open rb] results/legacy-012.model
-[open rb] demo/test.dat
-[data] 40 rows
-5
-3
-3
-2
-2
-2
-0
-1
-4
-1
-1
-7
-6
-7
-6
-7
-0
-4
-3
-4
-0
-1
-5
-3
-4
-1
-5
-2
-5
-5
-3
-7
-6
-0
-7
-4
-0
-6
-6
-2
-exit 0x00000000
-> neulon bench
-[neulon 0.1.2-alpha] bench
-CPU AVX2+FMA threads<=4 256x256 0.863 ms/matmul 38.896 GFLOP/s checksum=2.14375
-exit 0x00000000
-> python features.py
-exit 0x00000000
-> neulon fit demo/train.n2 8 15 16 results/fusion-012.model
-[neulon 0.1.2-alpha] fit
-[open rb] demo/train.n2
-epoch 1 steps 8 loss 1.8587396
-epoch 2 steps 16 loss 1.0990631
-epoch 3 steps 24 loss 0.5953870
-epoch 4 steps 32 loss 0.2710096
-epoch 5 steps 40 loss 0.1143672
-[open wb] results/fusion-012.model.tmp
-epoch 6 steps 48 loss 0.0618081
-epoch 7 steps 56 loss 0.0404667
-epoch 8 steps 64 loss 0.0307665
-epoch 9 steps 72 loss 0.0247819
-epoch 10 steps 80 loss 0.0208754
-[open wb] results/fusion-012.model.tmp
-epoch 11 steps 88 loss 0.0182400
-epoch 12 steps 96 loss 0.0161570
-epoch 13 steps 104 loss 0.0145038
-epoch 14 steps 112 loss 0.0130994
-epoch 15 steps 120 loss 0.0119277
-[open wb] results/fusion-012.model.tmp
-exit 0x00000000
-> neulon resume results/fusion-012.model demo/train.n2 5 16 results/fusion-012.model
-[neulon 0.1.2-alpha] resume
-[open rb] results/fusion-012.model
-[open rb] demo/train.n2
-epoch 16 steps 128 loss 0.0108929
-epoch 17 steps 136 loss 0.0100348
-epoch 18 steps 144 loss 0.0092953
-epoch 19 steps 152 loss 0.0086586
-epoch 20 steps 160 loss 0.0080983
-[open wb] results/fusion-012.model.tmp
-exit 0x00000000
-> neulon info results/fusion-012.model
-[neulon 0.1.2-alpha] info
-[open rb] results/fusion-012.model
-NEULON02 classes=8 params=17056 epochs=20 steps=160
-exit 0x00000000
-> neulon score results/fusion-012.model demo/test.n2
-[neulon 0.1.2-alpha] score
-[open rb] results/fusion-012.model
-[open rb] demo/test.n2
-all 40/40
-no text 20/40
-no image 22/40
-no audio 20/40
-exit 0x00000000
-> python media.py order
-exit 0x00000000
-> neulon score order.model order/test.n2
-[neulon 0.1.2-alpha] score
-[open rb] order.model
-[open rb] order/test.n2
-all 40/40
-no text 20/40
-no image 18/40
-no audio 20/40
-exit 0x00000000
-> python studio.py neulon
-0 0 0.989518
-1 1 0.99016
-2 2 0.995166
-3 3 0.990233
-4 4 0.981911
-5 5 0.985537
-6 6 0.992245
-7 7 0.988608
-exit 0x00000000
-> python test_lm.py neulon
-[neulon 0.1.2-alpha] lm-check
-[open rb] tiny/weights.nlm
-KV max error 0
-[neulon 0.1.2-alpha] lm-serve
-[open rb] tiny/weights.nlm
-[neulon 0.1.2-alpha] lm-check
-[open rb] story/weights.nlm
-KV max error 0
-[neulon 0.1.2-alpha] lm-serve
-[open rb] story/weights.nlm
-[neulon 0.1.2-alpha] lm-fit
-[open rb] tmpihkfjnh4/tokens
-params=69999 vocab=303 examples=4 context=64
-epoch=1 step=1 tokens=111 loss=5.899429 ppl=364.8293 accuracy=0.00%
-epoch=2 step=2 tokens=111 loss=5.806499 ppl=332.4533 accuracy=0.00%
-epoch=3 step=3 tokens=111 loss=5.629184 ppl=278.4350 accuracy=0.90%
-[open wb] tmp89tkgnop/direct/weights.nlm.tmp
-[neulon 0.1.2-alpha] lm-fit
-[open rb] tmpqo81vjp3/tokens
-params=69999 vocab=303 examples=4 context=64
-epoch=1 step=1 tokens=111 loss=5.899429 ppl=364.8293 accuracy=0.00%
-[open wb] tmp89tkgnop/split/weights.nlm.tmp
-[neulon 0.1.2-alpha] lm-fit
-[open rb] tmpyhzcctsq/tokens
-[open rb] tmp89tkgnop/split/weights.nlm
-params=69999 vocab=303 examples=4 context=64
-epoch=2 step=2 tokens=111 loss=5.806499 ppl=332.4533 accuracy=0.00%
-epoch=3 step=3 tokens=111 loss=5.629184 ppl=278.4350 accuracy=0.90%
-[open wb] tmp89tkgnop/split/weights.nlm.tmp
-猫很可爱。
-你喜欢猫。
-狗很可爱。
-你喜欢狗。
-，看见一只蓝色的蝴蝶。
-Language tests passed
-exit 0x00000000
+neulon 0.1.4-alpha / Windows x64 PE checks (Zig 0.13 Clang, cross-compiled, not executed on Windows)
+neulon-cli.exe
+Subsystem		00000003	(Windows CUI)
+	DLL Name: neulon.dll
+neulon-server.exe
+Subsystem		00000003	(Windows CUI)
+	DLL Name: neulon.dll
+neulon-train.exe
+Subsystem		00000003	(Windows CUI)
+	DLL Name: neulon.dll
+neulon.exe
+Subsystem		00000002	(Windows GUI)
+	DLL Name: neulon.dll
+	[  11] +base[  12]  000b nl_close
+	[  12] +base[  13]  000c nl_confidence
+	[  13] +base[  14]  000d nl_error
+	[  14] +base[  15]  000e nl_generate
+	[  15] +base[  16]  000f nl_info
+	[  16] +base[  17]  0010 nl_legacy
+	[  17] +base[  18]  0011 nl_matmul
+	[  18] +base[  19]  0012 nl_open
+	[  19] +base[  20]  0013 nl_reset
+	[  20] +base[  21]  0014 nl_train
+	[  21] +base[  22]  0015 nl_uncertain
+	[  22] +base[  23]  0016 nl_version
+C SDK demo linked successfully against the Windows import library.
+Linux x64 GCC 14.2 Release runtime tests:
+1: gradient check passed
+1: conv+avgpool+broadcast max gradient error 0.000158767
+1: maxpool max gradient error 0.000130653
+1: masked attention+norm max gradient error 7.45952e-05
+1: embedding max gradient error 7.08997e-05
+1: causal mask and CPU parity passed
+1/7 Test #1: gradients ........................   Passed    0.04 sec
+2: Omni gradient test: 23 tensors, max error 0.0004953593
+2/7 Test #2: omni_grad ........................   Passed    0.01 sec
+3/7 Test #3: c_abi ............................   Passed    0.15 sec
+4: Checkpoint resume, malformed inputs and sequence tests passed
+4/7 Test #4: verify ...........................   Passed    6.14 sec
+5: KV max error 0
+5: KV max error 0
+5: Language tests passed
+5/7 Test #5: test_lm ..........................   Passed    1.85 sec
+6: cache check length=128 max_error=0
+6: cache check length=512 max_error=0
+6: Streaming, gradient accumulation and resume checks passed.
+6/7 Test #6: test_omni ........................   Passed    6.46 sec
+7: joint 0 0 横条,先低后高。
+7: joint 0 1 横条,先高后低。
+7: joint 2 0 竖条,先低后高。
+7: joint 2 1 竖条,先高后低。
+7: joint-1m 0 0 横条,先低后高。
+7: joint-1m 0 1 横条,先高后低。
+7: joint-1m 2 0 竖条,先低后高。
+7: joint-1m 2 1 竖条,先高后低。
+7: Native training, resume, evaluation, error handling and UTF-8 paths passed
+7: Loopback API {'text': '你好!我是 neulon。', 'uncertain': False, 'min_token_probability': 0.981311}
+7/7 Test #7: test_native ......................   Passed    1.51 sec
+100% tests passed out of 7
+Total Test time (real) =  16.17 sec

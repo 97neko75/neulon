@@ -57,9 +57,7 @@ inline T matmul(T a, T b) {
     cpu::rows(n, 1LL * n * k * d, [&](int lo, int hi) {
       for (int i = lo; i < hi; i++)
         for (int p = 0; p < k; p++) {
-          float sum = 0;
-          for (int j = 0; j < d; j++)
-            sum += g[i * d + j] * b->x[p * d + j];
+          float sum = cpu::dot(g.data() + i * d, b->x.data() + p * d, d);
           a->g[i * k + p] += sum;
         }
     });

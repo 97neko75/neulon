@@ -5,6 +5,6 @@ echo Success
 pause
 exit /b 0
 :fail
-echo Failed. Check results/run-012.log if available.
+echo Failed. Check results/run-014.log if available.
 pause
 exit /b 1

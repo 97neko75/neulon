@@ -1,0 +1,122 @@
+#include "apps.hpp"
+int main(int argc, char **argv) try {
+  auto a = args(argc, argv);
+  string cmd = a.size() > 1 ? a[1] : "chat";
+    if (cmd=="selftest") {char *p=a[0].data();return nl_legacy(1, &p);}
+  if (cmd == "--version") {
+    puts(nl_version());
+    return 0;
+  }
+  if (cmd == "--help" || cmd == "help") {
+    puts("neulon-cli [chat | ask TEXT | generate TEXT | model-info]\n"
+         "  --model DIR --image BMP --audio WAV --limit N --temp T --top-k K "
+         "--top-p P --penalty R\n"
+         "chat: /reset /image PATH /audio PATH /clear /exit\n"
+         "engine: bench | omni-info FILE | omni-check FILE | eval MODEL DATA | "
+         "score MODEL DATA");
+    return 0;
+  }
+  if (cmd != "chat" && cmd != "ask" && cmd != "generate" &&
+      cmd != "model-info") {
+    std::vector<char *> ptr;
+    for (auto &v : a)
+      ptr.push_back(v.data());
+    ptr.push_back(nullptr);
+    return nl_legacy(int(a.size()), ptr.data());
+  }
+  bool single = cmd == "ask" || cmd == "generate";
+  need(!single || a.size() > 2, "Provide a prompt");
+  string folder = join(assets(), "joint-1m"), image, audio;
+  nl_options opt{48, 24, 0, .9f, 1.08f, cmd == "generate", 0};
+  for (size_t i = single ? 3 : 2; i < a.size(); i++) {
+    auto key = a[i], val = take(a, i);
+    if (key == "--model")
+      folder = val;
+    else if (key == "--image")
+      image = val;
+    else if (key == "--audio")
+      audio = val;
+    else if (key == "--limit")
+      opt.max_tokens = integer(val, 1, 2048);
+    else if (key == "--temp")
+      opt.temperature = real(val);
+    else if (key == "--top-k")
+      opt.top_k = integer(val, 1, 4096);
+    else if (key == "--top-p")
+      opt.top_p = real(val);
+    else if (key == "--penalty")
+      opt.penalty = real(val);
+    else
+      throw std::runtime_error("Unknown option " + key);
+  }
+  auto m = load_model(folder);
+  if (cmd == "model-info") {
+    puts(nl_info(m.get()));
+    return 0;
+  }
+  do {
+    string prompt;
+    if (single)
+      prompt = a[2];
+    else {
+      printf("you > ");
+      fflush(stdout);
+#ifdef _WIN32
+      DWORD mode;
+      HANDLE in = GetStdHandle(STD_INPUT_HANDLE);
+      if (GetConsoleMode(in, &mode)) {
+        wchar_t line[4096];
+        DWORD n = 0;
+        if (!ReadConsoleW(in, line, 4095, &n, nullptr) || !n)
+          break;
+        prompt = utf(std::wstring(line, n));
+      } else
+#endif
+      {
+        char buf[16384];
+        if (!fgets(buf, sizeof(buf), stdin))
+          break;
+        prompt = buf;
+      }
+      while (!prompt.empty() &&
+             (prompt.back() == '\n' || prompt.back() == '\r'))
+        prompt.pop_back();
+      if (prompt.empty())
+        continue;
+      if (prompt == "/exit")
+        break;
+      if (prompt == "/reset") {
+        nl_reset(m.get());
+        continue;
+      }
+      if (prompt == "/clear") {
+        image.clear();
+        audio.clear();
+        continue;
+      }
+      if (prompt.starts_with("/image ")) {
+        image = prompt.substr(7);
+        continue;
+      }
+      if (prompt.starts_with("/audio ")) {
+        audio = prompt.substr(7);
+        continue;
+      }
+    }
+    auto result = nl_generate(m.get(), prompt.c_str(), image.c_str(),
+                              audio.c_str(), &opt);
+    if (!result) {
+      fprintf(stderr, "%s\n", nl_error());
+      if (single)
+        return 1;
+      continue;
+    }
+    if (nl_uncertain(m.get()))
+      fprintf(stderr, "[low confidence; history unchanged]\n");
+    printf("%s%s\n", single ? "" : "neulon > ", result);
+  } while (!single);
+  return 0;
+} catch (const std::exception &e) {
+  fprintf(stderr, "neulon-cli: %s\n", e.what());
+  return 1;
+}

@@ -1,0 +1,466 @@
+{"prompt": "什么是张量", "answer": "张量是多维数组。", "image": "", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train80.bmp", "audio": "order/train80.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train92.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train33.bmp", "audio": "order/train33.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train37.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train101.bmp", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train56.bmp", "audio": "order/train56.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train110.bmp", "audio": "order/train110.wav"}
+{"turns": ["我喜欢蓝色", "我记下了。", "我喜欢什么颜色", "你喜欢蓝色。"]}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train51.bmp", "audio": "order/train51.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train109.bmp", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train19.bmp", "audio": "order/train19.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train81.bmp", "audio": "order/train81.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train90.bmp", "audio": "order/train90.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train126.bmp", "audio": "order/train126.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train39.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train71.bmp", "audio": "order/train71.wav"}
+{"prompt": "我喜欢猫", "answer": "猫很可爱。", "image": "", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train11.bmp", "audio": "order/train11.wav"}
+{"prompt": "我喜欢狗", "answer": "狗很可爱。", "image": "", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train120.bmp", "audio": "order/train120.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train17.bmp", "audio": "order/train17.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train20.bmp", "audio": "order/train20.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train118.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train113.bmp", "audio": "order/train113.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train52.bmp", "audio": "order/train52.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train35.bmp", "audio": "order/train35.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train105.bmp", "audio": "order/train105.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train3.bmp", "audio": "order/train3.wav"}
+{"turns": ["什么是张量", "张量是多维数组。"]}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train14.bmp", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train53.bmp", "audio": "order/train53.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train122.bmp", "audio": "order/train122.wav"}
+{"prompt": "下午好", "answer": "下午好！", "image": "", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train82.bmp", "audio": "order/train82.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train6.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train23.bmp", "audio": ""}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train47.bmp", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train54.wav"}
+{"turns": ["晚上好", "晚上好！今天过得怎么样？"]}
+{"prompt": "谢谢", "answer": "不客气！", "image": "", "audio": ""}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train43.bmp", "audio": "order/train43.wav"}
+{"prompt": "晚安", "answer": "晚安。", "image": "", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train26.bmp", "audio": "order/train26.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train83.bmp", "audio": "order/train83.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train9.bmp", "audio": "order/train9.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train98.bmp", "audio": "order/train98.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train50.bmp", "audio": "order/train50.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train97.bmp", "audio": "order/train97.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train47.bmp", "audio": "order/train47.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train59.bmp", "audio": "order/train59.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train3.bmp", "audio": "order/train3.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train62.bmp", "audio": "order/train62.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train57.bmp", "audio": "order/train57.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train95.bmp", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train101.bmp", "audio": "order/train101.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train45.bmp", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train101.wav"}
+{"turns": ["你好，世界", "你好，世界！"]}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train73.bmp", "audio": "order/train73.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train77.bmp", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train73.bmp", "audio": "order/train73.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train113.bmp", "audio": "order/train113.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train48.bmp", "audio": "order/train48.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train125.bmp", "audio": "order/train125.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train67.bmp", "audio": "order/train67.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train55.bmp", "audio": "order/train55.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train100.bmp", "audio": "order/train100.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train84.bmp", "audio": "order/train84.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train99.bmp", "audio": "order/train99.wav"}
+{"prompt": "你是谁", "answer": "我是 neulon。", "image": "", "audio": ""}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train22.bmp", "audio": ""}
+{"prompt": "hello", "answer": "Hello! I am neulon.", "image": "", "audio": ""}
+{"turns": ["什么是GPU", "GPU 是图形处理器。"]}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train36.bmp", "audio": ""}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train60.bmp", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train67.bmp", "audio": "order/train67.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train111.bmp", "audio": "order/train111.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train21.bmp", "audio": "order/train21.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train69.bmp", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train44.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train92.bmp", "audio": "order/train92.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train40.bmp", "audio": "order/train40.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train37.bmp", "audio": ""}
+{"prompt": "晚安", "answer": "晚安。", "image": "", "audio": ""}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train108.bmp", "audio": ""}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train63.bmp", "audio": ""}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train118.bmp", "audio": ""}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train100.bmp", "audio": ""}
+{"turns": ["我喜欢狗", "狗很可爱。", "我喜欢什么", "你喜欢狗。"]}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train20.bmp", "audio": ""}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train25.bmp", "audio": "order/train25.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train63.bmp", "audio": "order/train63.wav"}
+{"turns": ["你会说中文吗", "会，我正在学习中文。"]}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train116.bmp", "audio": "order/train116.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train15.bmp", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train75.bmp", "audio": "order/train75.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train106.bmp", "audio": "order/train106.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train61.wav"}
+{"turns": ["早上好", "早上好！今天有什么计划？"]}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train1.bmp", "audio": "order/train1.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train36.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train7.bmp", "audio": "order/train7.wav"}
+{"prompt": "早上好", "answer": "早上好！", "image": "", "audio": ""}
+{"prompt": "早上好", "answer": "早上好！", "image": "", "audio": ""}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train70.bmp", "audio": ""}
+{"turns": ["我喜欢狗", "狗很可爱。", "我喜欢什么", "你喜欢狗。"]}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train76.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train13.bmp", "audio": "order/train13.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train115.bmp", "audio": "order/train115.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train60.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train29.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train46.bmp", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train87.bmp", "audio": "order/train87.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train123.bmp", "audio": "order/train123.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train120.bmp", "audio": "order/train120.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train47.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train98.bmp", "audio": "order/train98.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train117.bmp", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train127.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train1.bmp", "audio": "order/train1.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train63.wav"}
+{"prompt": "谢谢", "answer": "不客气！", "image": "", "audio": ""}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train111.bmp", "audio": ""}
+{"turns": ["你叫什么名字", "我叫 neulon。"]}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train52.bmp", "audio": ""}
+{"turns": ["讲一个小故事", "小猫追着光跑，最后在窗台上睡着了。"]}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train9.bmp", "audio": "order/train9.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train99.bmp", "audio": "order/train99.wav"}
+{"turns": ["我喜欢猫", "猫很可爱。", "我喜欢什么", "你喜欢猫。"]}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train41.bmp", "audio": "order/train41.wav"}
+{"turns": ["我喜欢狗", "狗很可爱。", "我喜欢什么", "你喜欢狗。"]}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train11.bmp", "audio": "order/train11.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train90.bmp", "audio": "order/train90.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train27.bmp", "audio": "order/train27.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train46.bmp", "audio": "order/train46.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train29.bmp", "audio": "order/train29.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train58.bmp", "audio": "order/train58.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train72.bmp", "audio": "order/train72.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train114.bmp", "audio": "order/train114.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train56.bmp", "audio": "order/train56.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train4.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train109.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train38.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train113.bmp", "audio": "order/train113.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train94.bmp", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train104.bmp", "audio": "order/train104.wav"}
+{"turns": ["你好", "你好！我是 neulon。", "很高兴认识你", "我也很高兴认识你。"]}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train4.bmp", "audio": "order/train4.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train28.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train49.bmp", "audio": "order/train49.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train48.bmp", "audio": "order/train48.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train85.bmp", "audio": "order/train85.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train95.bmp", "audio": "order/train95.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train51.bmp", "audio": "order/train51.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train104.bmp", "audio": "order/train104.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train71.bmp", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train10.bmp", "audio": "order/train10.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train77.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train0.bmp", "audio": "order/train0.wav"}
+{"turns": ["我喜欢猫", "猫很可爱。", "我喜欢什么", "你喜欢猫。"]}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train89.bmp", "audio": "order/train89.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train19.bmp", "audio": "order/train19.wav"}
+{"turns": ["春天来了", "花开了，树也绿了。"]}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train97.bmp", "audio": "order/train97.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train26.bmp", "audio": "order/train26.wav"}
+{"turns": ["我喜欢猫", "猫很可爱。", "我喜欢什么", "你喜欢猫。"]}
+{"prompt": "下午好", "answer": "下午好！", "image": "", "audio": ""}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train68.bmp", "audio": ""}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train98.bmp", "audio": "order/train98.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train30.bmp", "audio": "order/train30.wav"}
+{"prompt": "hello", "answer": "Hello! I am neulon.", "image": "", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train64.bmp", "audio": "order/train64.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train23.bmp", "audio": "order/train23.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train87.bmp", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train38.bmp", "audio": "order/train38.wav"}
+{"prompt": "hello", "answer": "Hello! I am neulon.", "image": "", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train30.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train44.bmp", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train121.bmp", "audio": "order/train121.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train74.bmp", "audio": "order/train74.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train7.bmp", "audio": ""}
+{"prompt": "你好", "answer": "你好！我是 neulon。", "image": "", "audio": ""}
+{"turns": ["我喜欢红色", "我记下了。", "我喜欢什么颜色", "你喜欢红色。"]}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train50.bmp", "audio": "order/train50.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train65.bmp", "audio": "order/train65.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train68.bmp", "audio": "order/train68.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train30.bmp", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train22.bmp", "audio": "order/train22.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train10.bmp", "audio": "order/train10.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train65.bmp", "audio": "order/train65.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train74.bmp", "audio": "order/train74.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train60.bmp", "audio": "order/train60.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train52.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train112.bmp", "audio": "order/train112.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train88.bmp", "audio": "order/train88.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train66.bmp", "audio": "order/train66.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train1.bmp", "audio": "order/train1.wav"}
+{"prompt": "早上好", "answer": "早上好！", "image": "", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train117.bmp", "audio": "order/train117.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train107.bmp", "audio": "order/train107.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train62.bmp", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train96.bmp", "audio": "order/train96.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train14.bmp", "audio": "order/train14.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train117.wav"}
+{"prompt": "什么是张量", "answer": "张量是多维数组。", "image": "", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train16.bmp", "audio": "order/train16.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train34.bmp", "audio": "order/train34.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train31.bmp", "audio": "order/train31.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train32.bmp", "audio": "order/train32.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train126.bmp", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train36.bmp", "audio": "order/train36.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train14.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train18.bmp", "audio": "order/train18.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train22.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train91.bmp", "audio": "order/train91.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train106.bmp", "audio": "order/train106.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train59.bmp", "audio": "order/train59.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train20.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train54.bmp", "audio": ""}
+{"prompt": "你是谁", "answer": "我是 neulon。", "image": "", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train78.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train25.bmp", "audio": "order/train25.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train77.bmp", "audio": "order/train77.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train103.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train125.bmp", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train43.bmp", "audio": "order/train43.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train8.bmp", "audio": "order/train8.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train112.bmp", "audio": "order/train112.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train85.bmp", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train93.bmp", "audio": "order/train93.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train71.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train67.bmp", "audio": "order/train67.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train25.bmp", "audio": "order/train25.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train108.bmp", "audio": "order/train108.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train39.bmp", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train24.bmp", "audio": "order/train24.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train58.bmp", "audio": "order/train58.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train121.bmp", "audio": "order/train121.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train86.bmp", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train62.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train89.bmp", "audio": "order/train89.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train40.bmp", "audio": "order/train40.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train42.bmp", "audio": "order/train42.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train68.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train59.bmp", "audio": "order/train59.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train5.bmp", "audio": "order/train5.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train96.bmp", "audio": "order/train96.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train26.bmp", "audio": "order/train26.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train10.bmp", "audio": "order/train10.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train112.bmp", "audio": "order/train112.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train78.bmp", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train12.bmp", "audio": "order/train12.wav"}
+{"prompt": "我喜欢猫", "answer": "猫很可爱。", "image": "", "audio": ""}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train72.bmp", "audio": "order/train72.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train83.bmp", "audio": "order/train83.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train50.bmp", "audio": "order/train50.wav"}
+{"prompt": "下午好", "answer": "下午好！", "image": "", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train35.bmp", "audio": "order/train35.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train65.bmp", "audio": "order/train65.wav"}
+{"turns": ["天空是什么颜色", "晴天的天空通常是蓝色的。"]}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train102.bmp", "audio": "order/train102.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train70.bmp", "audio": "order/train70.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train91.bmp", "audio": "order/train91.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train124.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train15.bmp", "audio": "order/train15.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train84.bmp", "audio": ""}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train21.bmp", "audio": ""}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train6.bmp", "audio": ""}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train17.bmp", "audio": "order/train17.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train69.bmp", "audio": "order/train69.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train70.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train8.bmp", "audio": "order/train8.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train90.bmp", "audio": "order/train90.wav"}
+{"turns": ["你好！", "你好！今天想聊什么？"]}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train24.bmp", "audio": "order/train24.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train79.bmp", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train79.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train2.bmp", "audio": "order/train2.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train24.bmp", "audio": "order/train24.wav"}
+{"turns": ["我喜欢狗", "狗很可爱。", "我喜欢什么", "你喜欢狗。"]}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train127.bmp", "audio": "order/train127.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train86.bmp", "audio": "order/train86.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train7.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train9.bmp", "audio": "order/train9.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train13.wav"}
+{"turns": ["什么是梯度", "梯度表示函数变化最快的方向。"]}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train120.bmp", "audio": "order/train120.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train82.bmp", "audio": "order/train82.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train27.bmp", "audio": "order/train27.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train75.bmp", "audio": "order/train75.wav"}
+{"prompt": "什么是张量", "answer": "张量是多维数组。", "image": "", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train46.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train122.bmp", "audio": "order/train122.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train86.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train29.bmp", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train84.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train94.bmp", "audio": "order/train94.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train80.bmp", "audio": "order/train80.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train96.bmp", "audio": "order/train96.wav"}
+{"prompt": "你好", "answer": "你好！我是 neulon。", "image": "", "audio": ""}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train27.bmp", "audio": "order/train27.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train89.bmp", "audio": "order/train89.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train12.bmp", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train78.bmp", "audio": "order/train78.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train48.bmp", "audio": "order/train48.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train87.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train66.bmp", "audio": "order/train66.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train110.bmp", "audio": ""}
+{"prompt": "我喜欢猫", "answer": "猫很可爱。", "image": "", "audio": ""}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train83.bmp", "audio": "order/train83.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train107.bmp", "audio": "order/train107.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train3.bmp", "audio": "order/train3.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train53.wav"}
+{"turns": ["你好", "你好！我是 neulon。", "你叫什么名字", "我叫 neulon。"]}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train115.bmp", "audio": "order/train115.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train6.bmp", "audio": "order/train6.wav"}
+{"turns": ["什么是推理", "推理是用学到的参数计算输出。"]}
+{"turns": ["什么是CPU", "CPU 是中央处理器。"]}
+{"turns": ["What is your name?", "My name is neulon."]}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train54.bmp", "audio": "order/train54.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train55.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train34.bmp", "audio": "order/train34.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train73.bmp", "audio": "order/train73.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train33.bmp", "audio": "order/train33.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train55.bmp", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train35.bmp", "audio": "order/train35.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train116.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train42.bmp", "audio": "order/train42.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train53.bmp", "audio": ""}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train97.bmp", "audio": "order/train97.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train64.bmp", "audio": "order/train64.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train92.bmp", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train80.bmp", "audio": "order/train80.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train118.bmp", "audio": "order/train118.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train64.bmp", "audio": "order/train64.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train102.bmp", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train21.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train2.bmp", "audio": "order/train2.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train125.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train16.bmp", "audio": "order/train16.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train44.bmp", "audio": "order/train44.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train119.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train19.bmp", "audio": "order/train19.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train75.bmp", "audio": "order/train75.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train18.bmp", "audio": "order/train18.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train115.bmp", "audio": "order/train115.wav"}
+{"turns": ["你会做什么", "我能根据训练过的文字生成回答。"]}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train28.bmp", "audio": "order/train28.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train37.bmp", "audio": "order/train37.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train40.bmp", "audio": "order/train40.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train106.bmp", "audio": "order/train106.wav"}
+{"turns": ["你好", "你好！我是 neulon。"]}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train32.bmp", "audio": "order/train32.wav"}
+{"turns": ["谢谢", "不客气！"]}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train39.bmp", "audio": "order/train39.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train127.bmp", "audio": ""}
+{"prompt": "谢谢", "answer": "不客气！", "image": "", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train102.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train23.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train94.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train111.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train104.bmp", "audio": "order/train104.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train72.bmp", "audio": "order/train72.wav"}
+{"turns": ["我喜欢猫", "猫很可爱。", "我喜欢什么", "你喜欢猫。"]}
+{"turns": ["我喜欢狗", "狗很可爱。", "我喜欢什么", "你喜欢狗。"]}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train31.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train49.bmp", "audio": "order/train49.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train57.bmp", "audio": "order/train57.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train34.bmp", "audio": "order/train34.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train74.bmp", "audio": "order/train74.wav"}
+{"turns": ["再见", "再见！"]}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train0.bmp", "audio": "order/train0.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train16.bmp", "audio": "order/train16.wav"}
+{"prompt": "你好", "answer": "你好！我是 neulon。", "image": "", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train103.bmp", "audio": "order/train103.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train100.wav"}
+{"prompt": "什么是张量", "answer": "张量是多维数组。", "image": "", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train15.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train61.bmp", "audio": "order/train61.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train123.bmp", "audio": "order/train123.wav"}
+{"turns": ["什么是训练", "训练通过调整模型参数来降低损失。"]}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train95.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train18.bmp", "audio": "order/train18.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train76.bmp", "audio": ""}
+{"prompt": "早上好", "answer": "早上好！", "image": "", "audio": ""}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train107.bmp", "audio": "order/train107.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train93.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train69.wav"}
+{"prompt": "我喜欢狗", "answer": "狗很可爱。", "image": "", "audio": ""}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train93.bmp", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train85.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train105.bmp", "audio": "order/train105.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train12.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train51.bmp", "audio": "order/train51.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train105.bmp", "audio": "order/train105.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train119.bmp", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train124.bmp", "audio": "order/train124.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train4.bmp", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train33.bmp", "audio": "order/train33.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train45.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train99.bmp", "audio": "order/train99.wav"}
+{"prompt": "谢谢", "answer": "不客气！", "image": "", "audio": ""}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train114.bmp", "audio": "order/train114.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train58.bmp", "audio": "order/train58.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train28.bmp", "audio": ""}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train66.bmp", "audio": "order/train66.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train41.bmp", "audio": "order/train41.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train110.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train114.bmp", "audio": "order/train114.wav"}
+{"prompt": "我喜欢猫", "answer": "猫很可爱。", "image": "", "audio": ""}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train57.bmp", "audio": "order/train57.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train56.bmp", "audio": "order/train56.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train5.bmp", "audio": ""}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train0.bmp", "audio": "order/train0.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train79.bmp", "audio": "order/train79.wav"}
+{"turns": ["你是谁", "我是 neulon，一个小型语言模型。"]}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train103.bmp", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train81.bmp", "audio": "order/train81.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train109.bmp", "audio": "order/train109.wav"}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train76.bmp", "audio": "order/train76.wav"}
+{"prompt": "你是谁", "answer": "我是 neulon。", "image": "", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train119.bmp", "audio": "order/train119.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train43.bmp", "audio": "order/train43.wav"}
+{"prompt": "我喜欢狗", "answer": "狗很可爱。", "image": "", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train45.bmp", "audio": "order/train45.wav"}
+{"prompt": "下午好", "answer": "下午好！", "image": "", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "横条，先低后高。", "image": "order/train88.bmp", "audio": "order/train88.wav"}
+{"turns": ["Hello", "Hello! I am neulon."]}
+{"prompt": "你好", "answer": "你好！我是 neulon。", "image": "", "audio": ""}
+{"turns": ["一加一等于几", "一加一等于二。"]}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train91.bmp", "audio": "order/train91.wav"}
+{"turns": ["我喜欢猫", "猫很可爱。", "我喜欢什么", "你喜欢猫。"]}
+{"prompt": "晚安", "answer": "晚安。", "image": "", "audio": ""}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train61.bmp", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train108.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train123.bmp", "audio": "order/train123.wav"}
+{"turns": ["我喜欢狗", "狗很可爱。", "我喜欢什么", "你喜欢狗。"]}
+{"prompt": "晚安", "answer": "晚安。", "image": "", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "", "audio": "order/train126.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "", "audio": "order/train5.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train13.bmp", "audio": ""}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train116.bmp", "audio": ""}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train124.bmp", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train2.bmp", "audio": "order/train2.wav"}
+{"prompt": "你是谁", "answer": "我是 neulon。", "image": "", "audio": ""}
+{"prompt": "描述图像和声音", "answer": "竖条，先高后低。", "image": "order/train11.bmp", "audio": "order/train11.wav"}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train31.bmp", "audio": ""}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train49.bmp", "audio": "order/train49.wav"}
+{"turns": ["我喜欢猫", "猫很可爱。", "我喜欢什么", "你喜欢猫。"]}
+{"prompt": "图里是什么？", "answer": "竖条。", "image": "order/train38.bmp", "audio": ""}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train32.bmp", "audio": "order/train32.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train82.bmp", "audio": "order/train82.wav"}
+{"prompt": "我喜欢狗", "answer": "狗很可爱。", "image": "", "audio": ""}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train121.bmp", "audio": "order/train121.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train122.bmp", "audio": "order/train122.wav"}
+{"prompt": "声音怎么变？", "answer": "先高后低。", "image": "order/train81.bmp", "audio": "order/train81.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train41.bmp", "audio": "order/train41.wav"}
+{"prompt": "描述图像和声音", "answer": "竖条，先低后高。", "image": "order/train42.bmp", "audio": "order/train42.wav"}
+{"turns": ["我喜欢猫", "猫很可爱。", "我喜欢什么", "你喜欢猫。"]}
+{"prompt": "hello", "answer": "Hello! I am neulon.", "image": "", "audio": ""}
+{"turns": ["写一句诗", "风吹竹影动，月照小溪明。"]}
+{"turns": ["我喜欢狗", "狗很可爱。", "我喜欢什么", "你喜欢狗。"]}
+{"prompt": "描述图像和声音", "answer": "横条，先高后低。", "image": "order/train17.bmp", "audio": "order/train17.wav"}
+{"prompt": "声音怎么变？", "answer": "先低后高。", "image": "order/train8.bmp", "audio": "order/train8.wav"}
+{"prompt": "图里是什么？", "answer": "横条。", "image": "order/train88.bmp", "audio": "order/train88.wav"}

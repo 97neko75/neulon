@@ -1,0 +1,436 @@
+#ifndef UNICODE
+#define UNICODE
+#endif
+#include "apps.hpp"
+#include <commdlg.h>
+#include <mmsystem.h>
+#include <thread>
+using std::wstring;
+namespace {
+enum Control {
+  Edit = 101,
+  Send,
+  Model,
+  Open,
+  New,
+  Picture,
+  Sound,
+  Play,
+  Clear,
+  Demo,
+  Describe,
+  AskImage,
+  AskAudio,
+  Raw
+};
+constexpr UINT Finished = WM_APP + 5;
+constexpr COLORREF ink = RGB(22, 43, 57), panel = RGB(19, 39, 52),
+                   muted = RGB(164, 191, 205), accent = RGB(6, 112, 104),
+                   paper = RGB(240, 245, 247);
+HBRUSH dark, light, white;
+HFONT normal, heading, brand, small;
+float scale = 1;
+int px(int x) { return int(x * scale + .5f); }
+HWND win, logbox, input, modelbox;
+WNDPROC original;
+wstring status = L"就绪", pic, snd, custom;
+Handle model(nullptr, nl_close);
+std::thread job;
+bool busy = false, raw = false;
+int selected = 0;
+struct Answer {
+  wstring text;
+  bool error = false, uncertain = false;
+};
+HFONT makefont(int size, int weight,
+               const wchar_t *face = L"Microsoft YaHei UI") {
+  return CreateFontW(-px(size), 0, 0, 0, weight, 0, 0, 0, DEFAULT_CHARSET, 0, 0,
+                     CLEARTYPE_QUALITY, 0, face);
+}
+void label(HDC dc, const wstring &value, RECT area, COLORREF color, HFONT f,
+           UINT align = DT_LEFT) {
+  SelectObject(dc, f);
+  SetTextColor(dc, color);
+  SetBkMode(dc, TRANSPARENT);
+  DrawTextW(dc, value.c_str(), -1, &area,
+            align | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+}
+void append(const wstring &msg) {
+  SendMessageW(logbox, EM_SETSEL, -1, -1);
+  SendMessageW(logbox, EM_REPLACESEL, FALSE, (LPARAM)msg.c_str());
+  SendMessageW(logbox, EM_SCROLLCARET, 0, 0);
+}
+wstring basename(const wstring &path) {
+  return path.empty() ? L"未选择" : path.substr(path.find_last_of(L"/\\") + 1);
+}
+void refresh() { InvalidateRect(win, nullptr, FALSE); }
+void clear() {
+  if (model)
+    nl_reset(model.get());
+  SetWindowTextW(logbox, L"");
+  status = L"就绪";
+  refresh();
+  SetFocus(input);
+}
+string folder() {
+  if (selected == 2)
+    return utf(custom);
+  return join(assets(), selected == 0 ? "joint-1m" : "joint");
+}
+void submit() {
+  if (busy)
+    return;
+  std::vector<wchar_t> buffer(GetWindowTextLengthW(input) + 2);
+  GetWindowTextW(input, buffer.data(), int(buffer.size()));
+  wstring question = buffer.data();
+  if (question.find_first_not_of(L" \n\r\t") == wstring::npos)
+    return;
+  auto name = folder();
+  string q = utf(question), image = utf(pic), audio = utf(snd);
+  append(L"你    " + question + L"\r\n");
+  if (!pic.empty() || !snd.empty())
+    append(L"附件    " + basename(pic) + L"   /   " + basename(snd) + L"\r\n");
+  SetWindowTextW(input, L"");
+  status = L"正在本地生成…";
+  busy = true;
+  for (int id : {Model, Open, New, Send, Raw})
+    EnableWindow(GetDlgItem(win, id), FALSE);
+  refresh();
+  job = std::thread([name, q, image, audio] {
+    auto response = std::make_unique<Answer>();
+    try {
+      if (!model)
+        model = load_model(name);
+      nl_options opt{64, 24, 0, .9f, 1.08f, raw, 0};
+      auto answer = nl_generate(model.get(), q.c_str(), image.c_str(),
+                                audio.c_str(), &opt);
+      if (!answer)
+        throw std::runtime_error(nl_error());
+      response->text = wide(*answer ? answer : "（空输出）");
+      response->uncertain = nl_uncertain(model.get());
+    } catch (const std::exception &e) {
+      response->error = true;
+      try {
+        response->text = wide(e.what());
+      } catch (...) {
+        response->text = L"模型调用失败";
+      }
+    }
+    if (PostMessageW(win, Finished, 0, (LPARAM)response.get()))
+      response.release();
+  });
+}
+wstring choose(const wchar_t *filter) {
+  std::vector<wchar_t> file(32768);
+  OPENFILENAMEW dialog{};
+  dialog.lStructSize = sizeof(dialog);
+  dialog.hwndOwner = win;
+  dialog.lpstrFilter = filter;
+  dialog.lpstrFile = file.data();
+  dialog.nMaxFile = DWORD(file.size());
+  dialog.Flags =
+      OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_EXPLORER;
+  return GetOpenFileNameW(&dialog) ? file.data() : L"";
+}
+void fill(const wchar_t *text) {
+  SetWindowTextW(input, text);
+  SetFocus(input);
+  SendMessageW(input, EM_SETSEL, -1, -1);
+}
+void command(int id, int event) {
+  if (id == Send) {
+    submit();
+    return;
+  }
+  if (id == New && !busy) {
+    clear();
+    return;
+  }
+  if (id == Raw && !busy) {
+    raw = !raw;
+    SetWindowTextW(GetDlgItem(win, Raw),
+                   raw ? L"模式    文本续写" : L"模式    对话");
+    clear();
+  }
+  if (id == Model && !busy && event == CBN_SELCHANGE) {
+    selected = int(SendMessageW(modelbox, CB_GETCURSEL, 0, 0));
+    model.reset();
+    clear();
+  }
+  if (id == Open && !busy) {
+    auto p = choose(L"neulon model.bin\0model.bin\0\0");
+    if (p.empty())
+      return;
+    custom = fs::path(p).parent_path().wstring();
+    SendMessageW(modelbox, CB_DELETESTRING, 2, 0);
+    SendMessageW(modelbox, CB_ADDSTRING, 0, (LPARAM)L"自定义模型");
+    selected = 2;
+    SendMessageW(modelbox, CB_SETCURSEL, 2, 0);
+    model.reset();
+    clear();
+  }
+  if (id == Picture) {
+    auto p = choose(L"BMP\0*.bmp\0\0");
+    if (!p.empty())
+      pic = p;
+  }
+  if (id == Sound) {
+    auto p = choose(L"WAV\0*.wav\0\0");
+    if (!p.empty())
+      snd = p;
+  }
+  if (id == Play && !snd.empty())
+    PlaySoundW(snd.c_str(), nullptr, SND_FILENAME | SND_ASYNC | SND_NODEFAULT);
+  if (id == Clear) {
+    pic.clear();
+    snd.clear();
+    PlaySoundW(nullptr, nullptr, 0);
+  }
+  if (id == Demo) {
+    pic = wide(join(assets(), "order/test2.bmp"));
+    snd = wide(join(assets(), "order/test1.wav"));
+    fill(L"描述图像和声音");
+  }
+  if (id == Describe)
+    fill(L"描述图像和声音");
+  if (id == AskAudio)
+    fill(L"声音怎么变？");
+  if (id == AskImage)
+    fill(L"图里是什么？");
+  refresh();
+}
+void layout(int w, int h) {
+  auto place = [](HWND control, int x, int y, int width, int height) {
+    MoveWindow(control, px(x), px(y), px(width), px(height), TRUE);
+  };
+  auto item = [&](int id, int x, int y, int width, int height = 34) {
+    place(GetDlgItem(win, id), x, y, width, height);
+  };
+  item(Model, 20, 116, 190, 150);
+  item(Open, 20, 157, 190);
+  item(Raw, 20, 199, 190);
+  item(Picture, 20, 285, 190);
+  item(Sound, 20, 353, 118);
+  item(Play, 144, 353, 66);
+  item(Clear, 20, 422, 190);
+  item(Demo, 20, 466, 190);
+  item(New, w - 133, 20, 108);
+  place(logbox, 254, 79, w - 278, h - 244);
+  item(AskImage, 254, h - 148, 118);
+  item(AskAudio, 382, h - 148, 122);
+  item(Describe, 514, h - 148, 161);
+  place(input, 254, h - 97, w - 400, 72);
+  item(Send, w - 132, h - 97, 108, 72);
+}
+LRESULT CALLBACK editProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
+  if (msg == WM_KEYDOWN && w == VK_RETURN &&
+      !(GetKeyState(VK_SHIFT) & 0x8000)) {
+    submit();
+    return 0;
+  }
+  if (msg == WM_CHAR && w == VK_RETURN && !(GetKeyState(VK_SHIFT) & 0x8000))
+    return 0;
+  return CallWindowProcW(original, h, msg, w, l);
+}
+LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM w, LPARAM l) {
+  switch (msg) {
+  case WM_CREATE: {
+    win = h;
+    auto child = [&](const wchar_t *cls, const wchar_t *text, DWORD style,
+                     int id) {
+      HWND item = CreateWindowExW(
+          0, cls, text, WS_CHILD | WS_VISIBLE | WS_TABSTOP | style, 0, 0, 0, 0,
+          h, (HMENU)(INT_PTR)id, nullptr, nullptr);
+      SendMessageW(item, WM_SETFONT, (WPARAM)normal, 0);
+      return item;
+    };
+    modelbox = child(L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL, Model);
+    for (auto s : {L"joint-1m   /   1.25M", L"joint   /   71K"})
+      SendMessageW(modelbox, CB_ADDSTRING, 0, (LPARAM)s);
+    SendMessageW(modelbox, CB_SETCURSEL, 0, 0);
+    logbox = child(L"EDIT", L"",
+                   ES_READONLY | ES_MULTILINE | WS_VSCROLL | ES_AUTOVSCROLL, 0);
+    input =
+        child(L"EDIT", L"",
+              ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN | WS_VSCROLL, Edit);
+    for (auto box : {input, logbox})
+      SendMessageW(box, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN,
+                   MAKELPARAM(px(12), px(12)));
+    SendMessageW(logbox, EM_SETLIMITTEXT, 4000000, 0);
+    original =
+        (WNDPROC)SetWindowLongPtrW(input, GWLP_WNDPROC, (LONG_PTR)editProc);
+    auto button = [&](int id, const wchar_t *name) {
+      child(L"BUTTON", name, BS_OWNERDRAW, id);
+    };
+    button(Send, L"发送");
+    button(New, L"新对话");
+    button(Picture, L"选择图像    BMP");
+    button(Sound, L"音频 WAV");
+    button(Play, L"播放");
+    button(Open, L"打开模型文件");
+    button(Raw, L"模式    对话");
+    button(Clear, L"移除附件");
+    button(Demo, L"载入图文音示例");
+    button(AskAudio, L"声音怎么变？");
+    button(AskImage, L"图里是什么？");
+    button(Describe, L"描述图像和声音");
+    append(L"\r\n  欢迎使用 neulon。输入文字，或在左侧载入示例。\r\n\r\n  "
+           L"示例模型学习过横竖条纹与高低音，陌生输入可能产生无意义内容。\r\n\r"
+           L"\n");
+    return 0;
+  }
+  case WM_GETMINMAXINFO: {
+    auto m = (MINMAXINFO *)l;
+    m->ptMinTrackSize = {px(780), px(610)};
+    return 0;
+  }
+  case WM_SIZE:
+    if (logbox && w != SIZE_MINIMIZED)
+      layout(int(LOWORD(l) / scale), int(HIWORD(l) / scale));
+    return 0;
+  case WM_PAINT: {
+    PAINTSTRUCT ps;
+    auto dc = BeginPaint(h, &ps);
+    RECT area;
+    GetClientRect(h, &area);
+    FillRect(dc, &area, light);
+    RECT left{0, 0, px(230), area.bottom};
+    FillRect(dc, &left, dark);
+    label(dc, L"neulon", {px(20), px(15), px(212), px(64)}, RGB(134, 237, 209),
+          brand);
+    auto sub = [&](wstring s, int y) {
+      label(dc, s, {px(22), px(y), px(210), px(y + 24)}, muted, small);
+    };
+    sub(L"本地模型", 83);
+    sub(L"当前附件", 253);
+    sub(basename(pic), 322);
+    sub(basename(snd), 389);
+    label(dc, L"0.1.4-alpha    /    CPU",
+          {px(20), area.bottom - px(50), px(221), area.bottom - px(12)}, muted,
+          small);
+    label(dc, L"本地对话", {px(254), px(6), px(410), px(45)}, ink, heading);
+    label(dc, status + L"    ·    Enter 发送    Shift+Enter 换行",
+          {px(255), px(43), area.right - px(144), px(69)}, RGB(80, 100, 110),
+          small);
+    EndPaint(h, &ps);
+    return 0;
+  }
+  case WM_DRAWITEM: {
+    auto di = (DRAWITEMSTRUCT *)l;
+    if (di->CtlType != ODT_BUTTON)
+      break;
+    auto dc = di->hDC;
+    RECT r = di->rcItem;
+    auto id = di->CtlID;
+    bool sidebar = id == Open || id == Raw || (id >= Picture && id <= Demo);
+    bool primary = id == Send || id == Demo;
+    COLORREF bg = primary   ? accent
+                  : sidebar ? RGB(40, 63, 77)
+                            : RGB(218, 231, 235);
+    if (di->itemState & ODS_SELECTED)
+      bg = RGB(55, 125, 126);
+    auto brush = CreateSolidBrush(bg);
+    FillRect(dc, &r, brush);
+    DeleteObject(brush);
+    wchar_t text[96];
+    GetWindowTextW(di->hwndItem, text, 96);
+    label(dc, text, r,
+          di->itemState & ODS_DISABLED ? muted
+          : primary || sidebar         ? RGB(255, 255, 255)
+                                       : ink,
+          normal, DT_CENTER);
+    if (di->itemState & ODS_FOCUS) {
+      InflateRect(&r, -3, -3);
+      DrawFocusRect(dc, &r);
+    }
+    return TRUE;
+  }
+  case WM_CTLCOLOREDIT:
+  case WM_CTLCOLORSTATIC:
+    SetTextColor((HDC)w, ink);
+    SetBkColor((HDC)w, RGB(255, 255, 255));
+    return (LRESULT)white;
+  case WM_COMMAND:
+    if (LOWORD(w) != Edit && LOWORD(w) != 0)
+      command(LOWORD(w), HIWORD(w));
+    return 0;
+  case Finished: {
+    std::unique_ptr<Answer> answer((Answer *)l);
+    job.join();
+    busy = false;
+    append((answer->error ? L"错误    " : L"neulon    ") + answer->text +
+           L"\r\n\r\n");
+    status = answer->error       ? L"生成失败"
+             : answer->uncertain ? L"低置信度，未写入历史"
+                                 : L"完成";
+    for (int id : {Model, Open, New, Send, Raw})
+      EnableWindow(GetDlgItem(win, id), TRUE);
+    refresh();
+    SetFocus(input);
+    return 0;
+  }
+  case WM_CLOSE:
+    if (busy) {
+      status = L"正在完成本次生成";
+      refresh();
+      SetTimer(h, 1, 200, nullptr);
+      return 0;
+    }
+    DestroyWindow(h);
+    return 0;
+  case WM_TIMER:
+    if (!busy) {
+      KillTimer(h, 1);
+      DestroyWindow(h);
+    }
+    return 0;
+  case WM_DESTROY:
+    PostQuitMessage(0);
+    return 0;
+  }
+  return DefWindowProcW(h, msg, w, l);
+}
+} // namespace
+int WINAPI WinMain(HINSTANCE inst, HINSTANCE, LPSTR, int show) {
+  SetProcessDPIAware();
+  auto dc = GetDC(nullptr);
+  scale = GetDeviceCaps(dc, LOGPIXELSX) / 96.f;
+  ReleaseDC(nullptr, dc);
+  RECT work{};
+  SystemParametersInfoW(SPI_GETWORKAREA, 0, &work, 0);
+  scale = std::min({scale, (work.bottom - work.top) / 620.f,
+                    (work.right - work.left) / 800.f});
+  if (scale <= 0)
+    scale = 1;
+  normal = makefont(15, 400);
+  small = makefont(13, 400);
+  brand = makefont(31, 700, L"Segoe UI");
+  heading = makefont(21, 600);
+  dark = CreateSolidBrush(panel);
+  light = CreateSolidBrush(paper);
+  white = CreateSolidBrush(RGB(255, 255, 255));
+  WNDCLASSW wc{};
+  wc.lpfnWndProc = proc;
+  wc.hInstance = inst;
+  wc.lpszClassName = L"NeulonWindow";
+  wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+  wc.hIcon = LoadIconW(nullptr, IDI_APPLICATION);
+  if (!RegisterClassW(&wc))
+    return 1;
+  auto h = CreateWindowExW(0, wc.lpszClassName, L"neulon",
+                           WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, CW_USEDEFAULT,
+                           CW_USEDEFAULT,
+                           std::min(px(1050), int(work.right - work.left)),
+                           std::min(px(730), int(work.bottom - work.top)),
+                           nullptr, nullptr, inst, nullptr);
+  if (!h)
+    return 1;
+  ShowWindow(h, show);
+  SetFocus(input);
+  MSG msg;
+  while (GetMessageW(&msg, nullptr, 0, 0) > 0) {
+    TranslateMessage(&msg);
+    DispatchMessageW(&msg);
+  }
+  return 0;
+}

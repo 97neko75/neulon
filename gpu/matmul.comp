@@ -1,0 +1,19 @@
+#version 450
+layout(local_size_x=8, local_size_y=8) in;
+layout(push_constant) uniform Dimensions { uint n; uint k; uint d; } m;
+layout(std430,binding=0) buffer Packed { float value[]; };
+shared float a[8][8], b[8][8];
+void main(){
+ uint i=gl_GlobalInvocationID.y,j=gl_GlobalInvocationID.x;
+ uint r=gl_LocalInvocationID.y,c=gl_LocalInvocationID.x;
+ uint rhs=m.n*m.k;
+ float acc=0.0;
+ for(uint p=0;p<m.k;p+=8){
+   a[r][c]=(i<m.n && p+c<m.k)?value[i*m.k+p+c]:0.0;
+   b[r][c]=(j<m.d && p+r<m.k)?value[rhs+(p+r)*m.d+j]:0.0;
+   barrier();
+   for(uint u=0;u<8;u++)acc+=a[r][u]*b[u][c];
+   barrier();
+ }
+ if(i<m.n && j<m.d)value[rhs+m.k*m.d+i*m.d+j]=acc;
+}

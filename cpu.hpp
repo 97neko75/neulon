@@ -7,6 +7,10 @@
 #include <cpuid.h>
 #include <immintrin.h>
 #endif
+
+#ifdef NEULON_VK
+#include "gpu/vulkan.hpp"
+#endif
 namespace neulon::cpu {
 inline int threads = []() {
   auto env = std::getenv("NEULON_THREADS");
@@ -37,6 +41,33 @@ axpy8(float *out, const float *x, float a, int d) {
 #else
 inline bool simd = false;
 #endif
+#if defined(__x86_64__) && defined(__GNUC__)
+__attribute__((target("avx2,fma"))) inline float dot8(const float *x,
+                                                      const float *y, int n) {
+  __m256 sum = _mm256_setzero_ps();
+  int j = 0;
+  for (; j + 8 <= n; j += 8)
+    sum = _mm256_fmadd_ps(_mm256_loadu_ps(x + j), _mm256_loadu_ps(y + j), sum);
+  float lanes[8];
+  _mm256_storeu_ps(lanes, sum);
+  float z = 0;
+  for (float a : lanes)
+    z += a;
+  for (; j < n; j++)
+    z += x[j] * y[j];
+  return z;
+}
+#endif
+inline float dot(const float *x, const float *y, int n) {
+#if defined(__x86_64__) && defined(__GNUC__)
+  if (simd && n >= 16)
+    return dot8(x, y, n);
+#endif
+  float s = 0;
+  for (int i = 0; i < n; i++)
+    s += x[i] * y[i];
+  return s;
+}
 inline void axpy(float *out, const float *x, float a, int d) {
 #if defined(__x86_64__) && defined(__GNUC__)
   if (simd && d >= 8)
@@ -67,10 +98,15 @@ template <class F> void rows(int n, long long work, F f) {
 }
 inline void gemm(const float *a, const float *b, float *y, int n, int k,
                  int d) {
+#ifdef NEULON_VK
+  if (vk::compute(a, b, y, n, k, d))
+    return;
+#endif
   rows(n, 1LL * n * k * d, [=](int lo, int hi) {
     for (int i = lo; i < hi; i++)
       for (int p = 0; p < k; p++)
         axpy(y + i * d, b + p * d, a[i * k + p], d);
   });
 }
+
 } // namespace neulon::cpu
