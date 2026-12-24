@@ -1,0 +1,14 @@
+* text=auto
+*.cpp text eol=lf
+*.hpp text eol=lf
+*.py text eol=lf
+*.cmd text eol=crlf
+*.bin binary
+*.nlm binary
+*.model -text
+*.exe binary
+*.dll binary
+*.lib binary
+*.bmp binary
+*.wav binary
+*.zip binary
