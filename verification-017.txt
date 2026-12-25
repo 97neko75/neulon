@@ -1,0 +1,42 @@
+neulon 0.1.7-alpha verification
+
+Source
+  https://github.com/97neko75/neulon
+  Base 9e45149bfd71ed44b6b55822a6b2dee6a959be19
+
+Linux native
+  GCC 14.2.0, CMake 4.5.1, Ninja, Release
+  CTest 13/13 passed
+  Gradient checks, C ABI, legacy models, AV16 and AV17 integration,
+  train/resume equivalence, malformed files, no-overwrite checks,
+  PNG/WAV codecs and local HTTP rendering passed.
+  AddressSanitizer and UndefinedBehaviorSanitizer
+  synth_c_abi, test_synth17, demo17_generate 3/3 passed.
+
+Included NEULM017 model
+  101606 parameters, width 32, 2 layers, context 512, 64 codes per modality
+  16 x 16 RGB output, 16 kHz mono PCM16 audio output
+  80 training rows, 20 validation rows, 301 epochs, 3010 optimizer steps
+  First epoch: micro, side 16, codes 64, batch 8, learning rate 0.003
+  Remaining 300 epochs: resume, batch 8, learning rate 0.002
+  Full training log in demo17/training.txt
+  Validation image token loss 0.401077, accuracy 80.00%
+  Validation audio token loss 1.544886, accuracy 60.00%
+
+Synthetic generation evaluation
+  Text-to-image color and orientation 8/8
+  Text-to-audio frequency direction 2/2
+  Cross-modal color/orientation or frequency direction 4/4
+  Held-out yellow image reconstruction PSNR 42.93 dB
+  Held-out audio reconstruction frequency direction passed
+  Run python demo17/evaluate.py path/to/neulon-cli to repeat.
+  These are simple generated stripes and tones. They do not establish
+  general image synthesis, speech, music generation or open-domain chat.
+
+Windows x64
+  Zig 0.13.0 cross-compiled for x86_64-windows-gnu, C++23.
+  Produced PE32+ x86-64 DLL and four executables.
+  Windows GUI and console subsystem types and DLL imports inspected.
+  C synthesis SDK example cross-linked successfully.
+  Windows execution and the Win32 interface were not tested on Windows.
+  Run check.cmd and inspect the GUI on Windows 10/11 x64.

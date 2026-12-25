@@ -1,0 +1,160 @@
+{"messages": [{"role": "user", "content": "3+1等于多少？"}, {"role": "assistant", "content": "4。"}]}
+{"image": "../demo16/assets/3-0-0-4.png", "messages": [{"role": "user", "content": "图里是什么？"}, {"role": "assistant", "content": "黄色横条。"}]}
+{"messages": [{"role": "user", "content": "goodbye 的中文是什么？"}, {"role": "assistant", "content": "再见。"}]}
+{"messages": [{"role": "user", "content": "我喜欢红色。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "请问我喜欢哪种颜色？"}, {"role": "assistant", "content": "你喜欢红色。"}]}
+{"messages": [{"role": "user", "content": "我的名字是阿青。"}, {"role": "assistant", "content": "你好。"}, {"role": "user", "content": "请问我叫什么？"}, {"role": "assistant", "content": "你叫阿青。"}]}
+{"messages": [{"role": "user", "content": "4+8等于多少？"}, {"role": "assistant", "content": "12。"}]}
+{"messages": [{"role": "user", "content": "什么叫音频？"}, {"role": "assistant", "content": "音频记录声音的变化。"}]}
+{"prompt": "生成先高后低的声音", "output_audio": "../demo16/assets/3-0-1-4.wav"}
+{"image": "../demo16/assets/2-0-0-4.png", "messages": [{"role": "user", "content": "图里是什么？"}, {"role": "assistant", "content": "蓝色横条。"}]}
+{"messages": [{"role": "user", "content": "什么叫图像？"}, {"role": "assistant", "content": "图像由像素组成。"}]}
+{"prompt": "根据图像生成声音", "image": "../demo16/assets/2-1-1-4.png", "output_audio": "../demo16/assets/2-0-1-4.wav"}
+{"image": "../demo16/assets/3-0-0-4.png", "audio": "../demo16/assets/3-0-0-4.wav", "messages": [{"role": "user", "content": "描述图像和声音。"}, {"role": "assistant", "content": "黄色横条，声音先低后高。"}]}
+{"messages": [{"role": "user", "content": "我们下次见。"}, {"role": "assistant", "content": "再见！"}]}
+{"messages": [{"role": "user", "content": "0+0等于多少？"}, {"role": "assistant", "content": "0。"}]}
+{"prompt": "生成先高后低的声音", "output_audio": "../demo16/assets/0-0-1-4.wav"}
+{"prompt": "根据图像生成声音", "image": "../demo16/assets/0-0-0-4.png", "output_audio": "../demo16/assets/0-0-0-4.wav"}
+{"prompt": "生成先高后低的声音", "output_audio": "../demo16/assets/2-0-1-4.wav"}
+{"messages": [{"role": "user", "content": "请算8减7。"}, {"role": "assistant", "content": "1。"}]}
+{"messages": [{"role": "user", "content": "我叫南风，喜欢红色。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "我喜欢什么颜色？"}, {"role": "assistant", "content": "你喜欢红色。"}]}
+{"messages": [{"role": "user", "content": "我的名字是木木。"}, {"role": "assistant", "content": "你好。"}, {"role": "user", "content": "请问我叫什么？"}, {"role": "assistant", "content": "你叫木木。"}]}
+{"messages": [{"role": "user", "content": "请算9减1。"}, {"role": "assistant", "content": "8。"}]}
+{"prompt": "生成蓝色竖条", "output_image": "../demo16/assets/2-1-0-4.png"}
+{"messages": [{"role": "user", "content": "4+0等于多少？"}, {"role": "assistant", "content": "4。"}]}
+{"prompt": "生成先低后高的声音", "output_audio": "../demo16/assets/2-0-0-4.wav"}
+{"messages": [{"role": "user", "content": "我叫安宁，喜欢黄色。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "我喜欢什么颜色？"}, {"role": "assistant", "content": "你喜欢黄色。"}]}
+{"image": "../demo16/assets/0-0-0-4.png", "audio": "../demo16/assets/0-0-0-4.wav", "messages": [{"role": "user", "content": "描述图像和声音。"}, {"role": "assistant", "content": "红色横条，声音先低后高。"}]}
+{"messages": [{"role": "user", "content": "7+9等于多少？"}, {"role": "assistant", "content": "16。"}]}
+{"messages": [{"role": "user", "content": "狗是哪一类动物？"}, {"role": "assistant", "content": "狗是哺乳动物。"}]}
+{"image": "../demo16/assets/1-1-0-4.png", "audio": "../demo16/assets/1-0-1-4.wav", "messages": [{"role": "user", "content": "描述图像和声音。"}, {"role": "assistant", "content": "绿色竖条，声音先高后低。"}]}
+{"messages": [{"role": "user", "content": "水冻住后是什么？"}, {"role": "assistant", "content": "水结冰后变成冰。"}]}
+{"image": "../demo16/assets/0-1-0-4.png", "audio": "../demo16/assets/0-0-0-4.wav", "messages": [{"role": "user", "content": "描述图像和声音。"}, {"role": "assistant", "content": "红色竖条，声音先低后高。"}]}
+{"messages": [{"role": "user", "content": "8+0等于多少？"}, {"role": "assistant", "content": "8。"}]}
+{"messages": [{"role": "user", "content": "我叫白云，喜欢蓝色。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "我喜欢什么颜色？"}, {"role": "assistant", "content": "你喜欢蓝色。"}]}
+{"messages": [{"role": "user", "content": "7+5等于多少？"}, {"role": "assistant", "content": "12。"}]}
+{"audio": "../demo16/assets/3-0-0-4.wav", "messages": [{"role": "user", "content": "声音怎么变？"}, {"role": "assistant", "content": "先低后高。"}]}
+{"messages": [{"role": "user", "content": "blue 的中文是什么？"}, {"role": "assistant", "content": "蓝色。"}]}
+{"messages": [{"role": "user", "content": "请算6减4。"}, {"role": "assistant", "content": "2。"}]}
+{"messages": [{"role": "user", "content": "我的名字是晨光。"}, {"role": "assistant", "content": "你好。"}, {"role": "user", "content": "请问我叫什么？"}, {"role": "assistant", "content": "你叫晨光。"}]}
+{"audio": "../demo16/assets/3-0-1-4.wav", "messages": [{"role": "user", "content": "声音怎么变？"}, {"role": "assistant", "content": "先高后低。"}]}
+{"image": "../demo16/assets/3-1-0-4.png", "messages": [{"role": "user", "content": "描述图像。"}, {"role": "assistant", "content": "黄色竖条。"}]}
+{"messages": [{"role": "user", "content": "9+3等于多少？"}, {"role": "assistant", "content": "12。"}]}
+{"messages": [{"role": "user", "content": "请算5减5。"}, {"role": "assistant", "content": "0。"}]}
+{"messages": [{"role": "user", "content": "我叫星河，喜欢绿色。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "我喜欢什么颜色？"}, {"role": "assistant", "content": "你喜欢绿色。"}]}
+{"prompt": "生成绿色横条", "output_image": "../demo16/assets/1-0-0-4.png"}
+{"prompt": "根据声音生成图像", "audio": "../demo16/assets/2-0-1-4.wav", "output_image": "../demo16/assets/2-1-1-4.png"}
+{"image": "../demo16/assets/2-0-0-4.png", "audio": "../demo16/assets/2-0-0-4.wav", "messages": [{"role": "user", "content": "描述图像和声音。"}, {"role": "assistant", "content": "蓝色横条，声音先低后高。"}]}
+{"prompt": "生成黄色横条", "output_image": "../demo16/assets/3-0-0-4.png"}
+{"prompt": "生成先高后低的声音", "output_audio": "../demo16/assets/1-0-1-4.wav"}
+{"messages": [{"role": "user", "content": "我叫明月，喜欢蓝色。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "我喜欢什么颜色？"}, {"role": "assistant", "content": "你喜欢蓝色。"}]}
+{"messages": [{"role": "user", "content": "晴朗的天空一般是什么颜色？"}, {"role": "assistant", "content": "晴朗的天空通常是蓝色。"}]}
+{"messages": [{"role": "user", "content": "一星期有多少天？"}, {"role": "assistant", "content": "一周有七天。"}]}
+{"image": "../demo16/assets/2-1-0-4.png", "audio": "../demo16/assets/2-0-1-4.wav", "messages": [{"role": "user", "content": "描述图像和声音。"}, {"role": "assistant", "content": "蓝色竖条，声音先高后低。"}]}
+{"audio": "../demo16/assets/2-0-1-4.wav", "messages": [{"role": "user", "content": "描述声音。"}, {"role": "assistant", "content": "先高后低。"}]}
+{"messages": [{"role": "user", "content": "1+3等于多少？"}, {"role": "assistant", "content": "4。"}]}
+{"prompt": "生成黄色竖条", "output_image": "../demo16/assets/3-1-0-4.png"}
+{"image": "../demo16/assets/1-1-0-4.png", "messages": [{"role": "user", "content": "图里是什么？"}, {"role": "assistant", "content": "绿色竖条。"}]}
+{"messages": [{"role": "user", "content": "2+2等于多少？"}, {"role": "assistant", "content": "4。"}]}
+{"prompt": "生成红色横条", "output_image": "../demo16/assets/0-0-0-4.png"}
+{"messages": [{"role": "user", "content": "我的名字是白云。"}, {"role": "assistant", "content": "你好。"}, {"role": "user", "content": "请问我叫什么？"}, {"role": "assistant", "content": "你叫白云。"}]}
+{"messages": [{"role": "user", "content": "我叫小雨，喜欢黄色。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "我喜欢什么颜色？"}, {"role": "assistant", "content": "你喜欢黄色。"}]}
+{"messages": [{"role": "user", "content": "请算4减1。"}, {"role": "assistant", "content": "3。"}]}
+{"audio": "../demo16/assets/1-0-0-4.wav", "messages": [{"role": "user", "content": "描述声音。"}, {"role": "assistant", "content": "先低后高。"}]}
+{"image": "../demo16/assets/3-0-0-4.png", "audio": "../demo16/assets/3-0-1-4.wav", "messages": [{"role": "user", "content": "描述图像和声音。"}, {"role": "assistant", "content": "黄色横条，声音先高后低。"}]}
+{"image": "../demo16/assets/0-0-0-4.png", "audio": "../demo16/assets/0-0-1-4.wav", "messages": [{"role": "user", "content": "描述图像和声音。"}, {"role": "assistant", "content": "红色横条，声音先高后低。"}]}
+{"messages": [{"role": "user", "content": "我叫晨光，喜欢蓝色。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "我喜欢什么颜色？"}, {"role": "assistant", "content": "你喜欢蓝色。"}]}
+{"messages": [{"role": "user", "content": "电脑有什么用？"}, {"role": "assistant", "content": "电脑可以处理数据。"}]}
+{"messages": [{"role": "user", "content": "我的名字是小宁。"}, {"role": "assistant", "content": "你好。"}, {"role": "user", "content": "请问我叫什么？"}, {"role": "assistant", "content": "你叫小宁。"}]}
+{"prompt": "生成红色竖条", "output_image": "../demo16/assets/0-1-0-4.png"}
+{"image": "../demo16/assets/2-1-0-4.png", "messages": [{"role": "user", "content": "图里是什么？"}, {"role": "assistant", "content": "蓝色竖条。"}]}
+{"messages": [{"role": "user", "content": "请算3减2。"}, {"role": "assistant", "content": "1。"}]}
+{"messages": [{"role": "user", "content": "7+1等于多少？"}, {"role": "assistant", "content": "8。"}]}
+{"audio": "../demo16/assets/2-0-0-4.wav", "messages": [{"role": "user", "content": "描述声音。"}, {"role": "assistant", "content": "先低后高。"}]}
+{"messages": [{"role": "user", "content": "yellow 的中文是什么？"}, {"role": "assistant", "content": "黄色。"}]}
+{"messages": [{"role": "user", "content": "你可以处理哪些内容？"}, {"role": "assistant", "content": "我可以处理文字、图像和音频。"}]}
+{"messages": [{"role": "user", "content": "9+7等于多少？"}, {"role": "assistant", "content": "16。"}]}
+{"image": "../demo16/assets/3-1-0-4.png", "audio": "../demo16/assets/3-0-0-4.wav", "messages": [{"role": "user", "content": "描述图像和声音。"}, {"role": "assistant", "content": "黄色竖条，声音先低后高。"}]}
+{"image": "../demo16/assets/1-0-0-4.png", "messages": [{"role": "user", "content": "图里是什么？"}, {"role": "assistant", "content": "绿色横条。"}]}
+{"image": "../demo16/assets/1-0-0-4.png", "messages": [{"role": "user", "content": "描述图像。"}, {"role": "assistant", "content": "绿色横条。"}]}
+{"audio": "../demo16/assets/2-0-0-4.wav", "messages": [{"role": "user", "content": "声音怎么变？"}, {"role": "assistant", "content": "先低后高。"}]}
+{"messages": [{"role": "user", "content": "thank you 的中文是什么？"}, {"role": "assistant", "content": "谢谢。"}]}
+{"messages": [{"role": "user", "content": "dog 的中文是什么？"}, {"role": "assistant", "content": "狗。"}]}
+{"messages": [{"role": "user", "content": "我的名字是林舟。"}, {"role": "assistant", "content": "你好。"}, {"role": "user", "content": "请问我叫什么？"}, {"role": "assistant", "content": "你叫林舟。"}]}
+{"messages": [{"role": "user", "content": "5+7等于多少？"}, {"role": "assistant", "content": "12。"}]}
+{"messages": [{"role": "user", "content": "请算7减3。"}, {"role": "assistant", "content": "4。"}]}
+{"audio": "../demo16/assets/1-0-0-4.wav", "messages": [{"role": "user", "content": "声音怎么变？"}, {"role": "assistant", "content": "先低后高。"}]}
+{"image": "../demo16/assets/1-1-0-4.png", "audio": "../demo16/assets/1-0-0-4.wav", "messages": [{"role": "user", "content": "描述图像和声音。"}, {"role": "assistant", "content": "绿色竖条，声音先低后高。"}]}
+{"image": "../demo16/assets/0-1-0-4.png", "messages": [{"role": "user", "content": "图里是什么？"}, {"role": "assistant", "content": "红色竖条。"}]}
+{"messages": [{"role": "user", "content": "cat 的中文是什么？"}, {"role": "assistant", "content": "猫。"}]}
+{"audio": "../demo16/assets/0-0-1-4.wav", "messages": [{"role": "user", "content": "描述声音。"}, {"role": "assistant", "content": "先高后低。"}]}
+{"messages": [{"role": "user", "content": "我的名字是明月。"}, {"role": "assistant", "content": "你好。"}, {"role": "user", "content": "请问我叫什么？"}, {"role": "assistant", "content": "你叫明月。"}]}
+{"prompt": "生成先低后高的声音", "output_audio": "../demo16/assets/0-0-0-4.wav"}
+{"messages": [{"role": "user", "content": "0+8等于多少？"}, {"role": "assistant", "content": "8。"}]}
+{"messages": [{"role": "user", "content": "梯度是什么意思？"}, {"role": "assistant", "content": "梯度表示变化的方向和大小。"}]}
+{"messages": [{"role": "user", "content": "模型训练是做什么的？"}, {"role": "assistant", "content": "训练会根据数据调整模型参数。"}]}
+{"image": "../demo16/assets/2-1-0-4.png", "audio": "../demo16/assets/2-0-0-4.wav", "messages": [{"role": "user", "content": "描述图像和声音。"}, {"role": "assistant", "content": "蓝色竖条，声音先低后高。"}]}
+{"messages": [{"role": "user", "content": "一年有多少个月呢？"}, {"role": "assistant", "content": "一年有十二个月。"}]}
+{"messages": [{"role": "user", "content": "5+3等于多少？"}, {"role": "assistant", "content": "8。"}]}
+{"messages": [{"role": "user", "content": "green 的中文是什么？"}, {"role": "assistant", "content": "绿色。"}]}
+{"messages": [{"role": "user", "content": "请算5减0。"}, {"role": "assistant", "content": "5。"}]}
+{"messages": [{"role": "user", "content": "hello 的中文是什么？"}, {"role": "assistant", "content": "你好。"}]}
+{"messages": [{"role": "user", "content": "我叫阿青，喜欢绿色。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "我喜欢什么颜色？"}, {"role": "assistant", "content": "你喜欢绿色。"}]}
+{"messages": [{"role": "user", "content": "请算9减6。"}, {"role": "assistant", "content": "3。"}]}
+{"audio": "../demo16/assets/3-0-0-4.wav", "messages": [{"role": "user", "content": "描述声音。"}, {"role": "assistant", "content": "先低后高。"}]}
+{"messages": [{"role": "user", "content": "4+4等于多少？"}, {"role": "assistant", "content": "8。"}]}
+{"image": "../demo16/assets/3-1-0-4.png", "audio": "../demo16/assets/3-0-1-4.wav", "messages": [{"role": "user", "content": "描述图像和声音。"}, {"role": "assistant", "content": "黄色竖条，声音先高后低。"}]}
+{"messages": [{"role": "user", "content": "0+4等于多少？"}, {"role": "assistant", "content": "4。"}]}
+{"prompt": "根据声音生成图像", "audio": "../demo16/assets/0-0-0-4.wav", "output_image": "../demo16/assets/0-0-0-4.png"}
+{"messages": [{"role": "user", "content": "1+7等于多少？"}, {"role": "assistant", "content": "8。"}]}
+{"audio": "../demo16/assets/1-0-1-4.wav", "messages": [{"role": "user", "content": "声音怎么变？"}, {"role": "assistant", "content": "先高后低。"}]}
+{"prompt": "生成蓝色横条", "output_image": "../demo16/assets/2-0-0-4.png"}
+{"messages": [{"role": "user", "content": "我喜欢绿色。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "请问我喜欢哪种颜色？"}, {"role": "assistant", "content": "你喜欢绿色。"}]}
+{"messages": [{"role": "user", "content": "什么叫张量？"}, {"role": "assistant", "content": "张量是多维数组。"}]}
+{"messages": [{"role": "user", "content": "请介绍你自己。"}, {"role": "assistant", "content": "我是 neulon。"}]}
+{"messages": [{"role": "user", "content": "6+2等于多少？"}, {"role": "assistant", "content": "8。"}]}
+{"messages": [{"role": "user", "content": "多谢你。"}, {"role": "assistant", "content": "不客气。"}]}
+{"image": "../demo16/assets/0-1-0-4.png", "messages": [{"role": "user", "content": "描述图像。"}, {"role": "assistant", "content": "红色竖条。"}]}
+{"messages": [{"role": "user", "content": "6+6等于多少？"}, {"role": "assistant", "content": "12。"}]}
+{"image": "../demo16/assets/2-1-0-4.png", "messages": [{"role": "user", "content": "描述图像。"}, {"role": "assistant", "content": "蓝色竖条。"}]}
+{"image": "../demo16/assets/3-1-0-4.png", "messages": [{"role": "user", "content": "图里是什么？"}, {"role": "assistant", "content": "黄色竖条。"}]}
+{"audio": "../demo16/assets/0-0-0-4.wav", "messages": [{"role": "user", "content": "描述声音。"}, {"role": "assistant", "content": "先低后高。"}]}
+{"image": "../demo16/assets/1-0-0-4.png", "audio": "../demo16/assets/1-0-1-4.wav", "messages": [{"role": "user", "content": "描述图像和声音。"}, {"role": "assistant", "content": "绿色横条，声音先高后低。"}]}
+{"messages": [{"role": "user", "content": "我叫木木，喜欢绿色。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "我喜欢什么颜色？"}, {"role": "assistant", "content": "你喜欢绿色。"}]}
+{"messages": [{"role": "user", "content": "猫是哪一类动物？"}, {"role": "assistant", "content": "猫是哺乳动物。"}]}
+{"messages": [{"role": "user", "content": "我的名字是安宁。"}, {"role": "assistant", "content": "你好。"}, {"role": "user", "content": "请问我叫什么？"}, {"role": "assistant", "content": "你叫安宁。"}]}
+{"audio": "../demo16/assets/0-0-0-4.wav", "messages": [{"role": "user", "content": "声音怎么变？"}, {"role": "assistant", "content": "先低后高。"}]}
+{"messages": [{"role": "user", "content": "我的名字是小川。"}, {"role": "assistant", "content": "你好。"}, {"role": "user", "content": "请问我叫什么？"}, {"role": "assistant", "content": "你叫小川。"}]}
+{"image": "../demo16/assets/3-0-0-4.png", "messages": [{"role": "user", "content": "描述图像。"}, {"role": "assistant", "content": "黄色横条。"}]}
+{"messages": [{"role": "user", "content": "我的名字是星河。"}, {"role": "assistant", "content": "你好。"}, {"role": "user", "content": "请问我叫什么？"}, {"role": "assistant", "content": "你叫星河。"}]}
+{"messages": [{"role": "user", "content": "我的名字是小雨。"}, {"role": "assistant", "content": "你好。"}, {"role": "user", "content": "请问我叫什么？"}, {"role": "assistant", "content": "你叫小雨。"}]}
+{"messages": [{"role": "user", "content": "3+5等于多少？"}, {"role": "assistant", "content": "8。"}]}
+{"prompt": "生成先低后高的声音", "output_audio": "../demo16/assets/1-0-0-4.wav"}
+{"prompt": "生成绿色竖条", "output_image": "../demo16/assets/1-1-0-4.png"}
+{"messages": [{"role": "user", "content": "red 的中文是什么？"}, {"role": "assistant", "content": "红色。"}]}
+{"messages": [{"role": "user", "content": "我叫林舟，喜欢红色。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "我喜欢什么颜色？"}, {"role": "assistant", "content": "你喜欢红色。"}]}
+{"image": "../demo16/assets/0-0-0-4.png", "messages": [{"role": "user", "content": "图里是什么？"}, {"role": "assistant", "content": "红色横条。"}]}
+{"messages": [{"role": "user", "content": "请算8减2。"}, {"role": "assistant", "content": "6。"}]}
+{"messages": [{"role": "user", "content": "3+9等于多少？"}, {"role": "assistant", "content": "12。"}]}
+{"image": "../demo16/assets/1-1-0-4.png", "messages": [{"role": "user", "content": "描述图像。"}, {"role": "assistant", "content": "绿色竖条。"}]}
+{"audio": "../demo16/assets/0-0-1-4.wav", "messages": [{"role": "user", "content": "声音怎么变？"}, {"role": "assistant", "content": "先高后低。"}]}
+{"audio": "../demo16/assets/3-0-1-4.wav", "messages": [{"role": "user", "content": "描述声音。"}, {"role": "assistant", "content": "先高后低。"}]}
+{"image": "../demo16/assets/1-0-0-4.png", "audio": "../demo16/assets/1-0-0-4.wav", "messages": [{"role": "user", "content": "描述图像和声音。"}, {"role": "assistant", "content": "绿色横条，声音先低后高。"}]}
+{"audio": "../demo16/assets/2-0-1-4.wav", "messages": [{"role": "user", "content": "声音怎么变？"}, {"role": "assistant", "content": "先高后低。"}]}
+{"messages": [{"role": "user", "content": "2+6等于多少？"}, {"role": "assistant", "content": "8。"}]}
+{"messages": [{"role": "user", "content": "太阳通常在哪里升起？"}, {"role": "assistant", "content": "太阳通常从东方升起。"}]}
+{"messages": [{"role": "user", "content": "8+8等于多少？"}, {"role": "assistant", "content": "16。"}]}
+{"messages": [{"role": "user", "content": "8+4等于多少？"}, {"role": "assistant", "content": "12。"}]}
+{"messages": [{"role": "user", "content": "你有个人喜好吗？"}, {"role": "assistant", "content": "我没有个人喜好。"}]}
+{"image": "../demo16/assets/2-0-0-4.png", "audio": "../demo16/assets/2-0-1-4.wav", "messages": [{"role": "user", "content": "描述图像和声音。"}, {"role": "assistant", "content": "蓝色横条，声音先高后低。"}]}
+{"messages": [{"role": "user", "content": "我叫小川，喜欢红色。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "我喜欢什么颜色？"}, {"role": "assistant", "content": "你喜欢红色。"}]}
+{"messages": [{"role": "user", "content": "我喜欢蓝色。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "请问我喜欢哪种颜色？"}, {"role": "assistant", "content": "你喜欢蓝色。"}]}
+{"messages": [{"role": "user", "content": "我叫小宁，喜欢黄色。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "我喜欢什么颜色？"}, {"role": "assistant", "content": "你喜欢黄色。"}]}
+{"messages": [{"role": "user", "content": "你好呀！"}, {"role": "assistant", "content": "你好！我是 neulon。"}]}
+{"image": "../demo16/assets/0-1-0-4.png", "audio": "../demo16/assets/0-0-1-4.wav", "messages": [{"role": "user", "content": "描述图像和声音。"}, {"role": "assistant", "content": "红色竖条，声音先高后低。"}]}
+{"image": "../demo16/assets/2-0-0-4.png", "messages": [{"role": "user", "content": "描述图像。"}, {"role": "assistant", "content": "蓝色横条。"}]}
+{"image": "../demo16/assets/0-0-0-4.png", "messages": [{"role": "user", "content": "描述图像。"}, {"role": "assistant", "content": "红色横条。"}]}
+{"messages": [{"role": "user", "content": "像素是什么意思？"}, {"role": "assistant", "content": "像素是图像中的小点。"}]}
+{"messages": [{"role": "user", "content": "我的名字是南风。"}, {"role": "assistant", "content": "你好。"}, {"role": "user", "content": "请问我叫什么？"}, {"role": "assistant", "content": "你叫南风。"}]}
+{"messages": [{"role": "user", "content": "我喜欢黄色。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "请问我喜欢哪种颜色？"}, {"role": "assistant", "content": "你喜欢黄色。"}]}
+{"audio": "../demo16/assets/1-0-1-4.wav", "messages": [{"role": "user", "content": "描述声音。"}, {"role": "assistant", "content": "先高后低。"}]}
+{"prompt": "生成先低后高的声音", "output_audio": "../demo16/assets/3-0-0-4.wav"}

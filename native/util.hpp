@@ -282,10 +282,21 @@ struct Parser {
       v.val = quoted();
     else {
       size_t a = pos;
-      while (pos < s.size() && s[pos] >= '0' && s[pos] <= '9')
-        pos++;
-      need(pos > a && (pos - a == 1 || s[a] != '0'),
-           "Expected unsigned integer");
+      auto digit = [&] { return pos < s.size() && s[pos] >= '0' && s[pos] <= '9'; };
+      if (s[pos] == '-') ++pos;
+      need(digit(), "Expected JSON number");
+      if (s[pos] == '0') ++pos;
+      else while (digit()) ++pos;
+      if (pos < s.size() && s[pos] == '.') {
+        ++pos; need(digit(), "Invalid fraction");
+        while (digit()) ++pos;
+      }
+      if (pos < s.size() && (s[pos] == 'e' || s[pos] == 'E')) {
+        ++pos;
+        if (pos < s.size() && (s[pos] == '+' || s[pos] == '-')) ++pos;
+        need(digit(), "Invalid exponent");
+        while (digit()) ++pos;
+      }
       v.val = s.substr(a, pos - a);
       v.type = 'n';
     }

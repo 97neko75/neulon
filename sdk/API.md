@@ -1,4 +1,4 @@
-# neulon C ABI 0.1.7-alpha
+# neulon C ABI 0.2.0-alpha
 
 接口使用 UTF-8 字符串、C 调用约定和 32 位 int、float。DLL 与程序置于同目录。句柄不可跨线程并发调用，也不可在执行期间关闭。失败时检查空指针或负值，然后读取同线程的 `nl_error()`。DLL 返回的字符串由 DLL 管理。
 
@@ -40,3 +40,18 @@ gcc -std=c11 sdk/synth_example.c ./neulon.dll -o synth-example.exe
 | nl_synth_train | 模式为 synth、synth-resume 或 synth-eval。同步执行并打印进度，成功返回 0 |
 
 `nl_synth_options` 包含 max_tokens、top_k、temperature、seed。NULL 参数使用贪心生成。输出文件须尚不存在。生成失败时返回 -1。训练参数 side 和 codes 只在首次训练时使用。更多语料格式见根目录说明。
+
+## NEULM020 统一接口
+
+`nl20_open` 加载包含 model.bin 的目录，`nl20_close` 释放句柄。`nl20_info` 返回 JSON 信息。一个句柄不能并发调用。字符串均为 UTF-8。
+
+`nl20_complete` 接受完整消息数组，最后一条须为 user。可在开头提供 system，其余角色交替。可选 image 和 audio 是当前请求的文件路径。该函数无隐藏历史。 `nl20_chat` 接受单条用户消息，完整结束后保存文字历史，`nl20_reset` 清除历史。
+
+两个函数返回 0 表示正常结束，1 表示达到长度或上下文上限，2 表示回调取消，-1 表示错误。可选回调逐块接收完整 UTF-8 字符串，返回非零可取消。回调内不要再次调用同一句柄。调用后可通过 `nl20_text` 读取本次输出。指针由句柄管理，下次调用前自行复制。
+
+`nl20_render` 的 kind 为 0 时输出 PNG，为 1 时输出 WAV。成功返回编码块数，失败返回 -1。输出路径必须尚不存在。 `nl20_train` 接受 train20、resume20 或 eval20，使用 `nl20_train_options` 配置预设、验证文件、码本、分词合并数和优化器参数。reset_best 非零时重置验证最佳值，需要提供验证文件。
+
+```powershell
+gcc -std=c11 sdk/unified_example.c ./neulon.dll -o unified-example.exe
+.\unified-example.exe demo20/model/best
+```

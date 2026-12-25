@@ -57,6 +57,39 @@ NL int nl_synth_reconstruct(nl_synth *model, int kind, const char *input,
 NL int nl_synth_train(const char *mode, const char *corpus, const char *directory,
                       const char *profile, int side, int codes, int epochs,
                       int batch, int accumulation, float lr);
+/* NEULM020 unified model. All strings are UTF-8. Handles are not thread-safe. */
+typedef struct nl20 nl20;
+typedef struct nl20_message { const char *role, *content; } nl20_message;
+typedef struct nl20_options {
+  int max_tokens, top_k;
+  float temperature, top_p, penalty;
+  uint32_t seed;
+} nl20_options;
+typedef struct nl20_train_options {
+  const char *profile, *validation;
+  int side, codes, merges, epochs, batch, accumulation;
+  float lr;
+  int reset_best;
+} nl20_train_options;
+/* The callback receives complete UTF-8 chunks. Return nonzero to cancel.
+ * Do not reenter the same handle from a callback. */
+typedef int (*nl20_callback)(const char *chunk, void *user);
+NL nl20 *nl20_open(const char *directory);
+NL void nl20_close(nl20 *model);
+NL void nl20_reset(nl20 *model);
+NL const char *nl20_info(nl20 *model);
+NL const char *nl20_text(nl20 *model);
+/* Return 0 when ended, 1 when truncated, 2 when cancelled, -1 on error. */
+NL int nl20_complete(nl20 *model, const nl20_message *messages, int count,
+                     const char *image, const char *audio, const nl20_options *options,
+                     nl20_callback callback, void *user);
+NL int nl20_chat(nl20 *model, const char *prompt, const char *image, const char *audio,
+                 const nl20_options *options, nl20_callback callback, void *user);
+/* kind 0 is image, 1 is audio. Output must be a new PNG or WAV file. */
+NL int nl20_render(nl20 *model, int kind, const char *prompt, const char *image,
+                   const char *audio, const char *output, const nl20_options *options);
+NL int nl20_train(const char *mode, const char *corpus, const char *directory,
+                  const nl20_train_options *options);
 NL int nl_legacy(int argc, char **argv);
 #ifdef __cplusplus
 }

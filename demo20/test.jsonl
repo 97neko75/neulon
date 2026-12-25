@@ -1,0 +1,120 @@
+{"messages": [{"role": "user", "content": "请问你叫什么名字？"}, {"role": "assistant", "content": "我是 neulon。"}]}
+{"messages": [{"role": "user", "content": "请介绍一下你的能力。"}, {"role": "assistant", "content": "我可以处理文字、图像和音频。"}]}
+{"messages": [{"role": "user", "content": "张量究竟是什么？"}, {"role": "assistant", "content": "张量是多维数组。"}]}
+{"messages": [{"role": "user", "content": "图像由什么组成？"}, {"role": "assistant", "content": "图像由像素组成。"}]}
+{"messages": [{"role": "user", "content": "音频指的是什么？"}, {"role": "assistant", "content": "音频记录声音的变化。"}]}
+{"messages": [{"role": "user", "content": "训练模型会改变什么？"}, {"role": "assistant", "content": "训练会根据数据调整模型参数。"}]}
+{"messages": [{"role": "user", "content": "梯度有什么含义？"}, {"role": "assistant", "content": "梯度表示变化的方向和大小。"}]}
+{"messages": [{"role": "user", "content": "一周总共有多少天？"}, {"role": "assistant", "content": "一周有七天。"}]}
+{"messages": [{"role": "user", "content": "一年的月份数是多少？"}, {"role": "assistant", "content": "一年有十二个月。"}]}
+{"messages": [{"role": "user", "content": "水冻结以后会怎样？"}, {"role": "assistant", "content": "水结冰后变成冰。"}]}
+{"messages": [{"role": "user", "content": "请说说像素是什么。"}, {"role": "assistant", "content": "像素是图像中的小点。"}]}
+{"messages": [{"role": "user", "content": "猫属于哪一类动物？"}, {"role": "assistant", "content": "猫是哺乳动物。"}]}
+{"messages": [{"role": "user", "content": "你好，见到你很高兴。"}, {"role": "assistant", "content": "你好！我是 neulon。"}]}
+{"messages": [{"role": "user", "content": "非常感谢你。"}, {"role": "assistant", "content": "不客气。"}]}
+{"messages": [{"role": "user", "content": "你有自己的喜好吗？"}, {"role": "assistant", "content": "我没有个人喜好。"}]}
+{"messages": [{"role": "user", "content": "请计算2+4的结果。"}, {"role": "assistant", "content": "6。"}]}
+{"messages": [{"role": "user", "content": "请计算6+3的结果。"}, {"role": "assistant", "content": "9。"}]}
+{"messages": [{"role": "user", "content": "请计算9+2的结果。"}, {"role": "assistant", "content": "11。"}]}
+{"messages": [{"role": "user", "content": "请计算4+7的结果。"}, {"role": "assistant", "content": "11。"}]}
+{"messages": [{"role": "user", "content": "请计算8+1的结果。"}, {"role": "assistant", "content": "9。"}]}
+{"messages": [{"role": "user", "content": "请计算0+5的结果。"}, {"role": "assistant", "content": "5。"}]}
+{"messages": [{"role": "user", "content": "请计算7+8的结果。"}, {"role": "assistant", "content": "15。"}]}
+{"messages": [{"role": "user", "content": "请计算3+6的结果。"}, {"role": "assistant", "content": "9。"}]}
+{"messages": [{"role": "user", "content": "请计算5+5的结果。"}, {"role": "assistant", "content": "10。"}]}
+{"messages": [{"role": "user", "content": "请计算9+9的结果。"}, {"role": "assistant", "content": "18。"}]}
+{"messages": [{"role": "user", "content": "请计算9-4的结果。"}, {"role": "assistant", "content": "5。"}]}
+{"messages": [{"role": "user", "content": "请计算7-2的结果。"}, {"role": "assistant", "content": "5。"}]}
+{"messages": [{"role": "user", "content": "请计算6-1的结果。"}, {"role": "assistant", "content": "5。"}]}
+{"messages": [{"role": "user", "content": "请计算8-6的结果。"}, {"role": "assistant", "content": "2。"}]}
+{"messages": [{"role": "user", "content": "请计算5-3的结果。"}, {"role": "assistant", "content": "2。"}]}
+{"messages": [{"role": "user", "content": "我叫林舟。"}, {"role": "assistant", "content": "你好。"}, {"role": "user", "content": "你记得我的名字吗？"}, {"role": "assistant", "content": "你叫林舟。"}]}
+{"messages": [{"role": "user", "content": "我叫小雨。"}, {"role": "assistant", "content": "你好。"}, {"role": "user", "content": "你记得我的名字吗？"}, {"role": "assistant", "content": "你叫小雨。"}]}
+{"messages": [{"role": "user", "content": "我叫明月。"}, {"role": "assistant", "content": "你好。"}, {"role": "user", "content": "你记得我的名字吗？"}, {"role": "assistant", "content": "你叫明月。"}]}
+{"messages": [{"role": "user", "content": "我叫阿青。"}, {"role": "assistant", "content": "你好。"}, {"role": "user", "content": "你记得我的名字吗？"}, {"role": "assistant", "content": "你叫阿青。"}]}
+{"messages": [{"role": "user", "content": "我叫青禾。"}, {"role": "assistant", "content": "你好。"}, {"role": "user", "content": "你记得我的名字吗？"}, {"role": "assistant", "content": "你叫青禾。"}]}
+{"messages": [{"role": "user", "content": "我叫远山。"}, {"role": "assistant", "content": "你好。"}, {"role": "user", "content": "你记得我的名字吗？"}, {"role": "assistant", "content": "你叫远山。"}]}
+{"messages": [{"role": "user", "content": "我最喜欢红色。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "我喜欢哪种颜色？"}, {"role": "assistant", "content": "你喜欢红色。"}]}
+{"messages": [{"role": "user", "content": "我最喜欢绿色。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "我喜欢哪种颜色？"}, {"role": "assistant", "content": "你喜欢绿色。"}]}
+{"messages": [{"role": "user", "content": "我最喜欢蓝色。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "我喜欢哪种颜色？"}, {"role": "assistant", "content": "你喜欢蓝色。"}]}
+{"messages": [{"role": "user", "content": "我最喜欢黄色。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "我喜欢哪种颜色？"}, {"role": "assistant", "content": "你喜欢黄色。"}]}
+{"messages": [{"role": "user", "content": "图里是什么？"}, {"role": "assistant", "content": "红色横条。"}], "image": "test-assets/0-0-0-7.png"}
+{"messages": [{"role": "user", "content": "声音怎么变？"}, {"role": "assistant", "content": "先低后高。"}], "audio": "test-assets/0-0-0-7.wav"}
+{"messages": [{"role": "user", "content": "描述图像和声音"}, {"role": "assistant", "content": "红色横条，声音先低后高。"}], "image": "test-assets/0-0-0-7.png", "audio": "test-assets/0-0-0-7.wav"}
+{"prompt": "根据图像生成声音", "image": "test-assets/0-0-0-7.png", "output_audio": "test-assets/0-0-0-7.wav"}
+{"prompt": "根据声音生成图像", "audio": "test-assets/0-0-0-7.wav", "output_image": "test-assets/0-0-0-7.png"}
+{"messages": [{"role": "user", "content": "图里是什么？"}, {"role": "assistant", "content": "红色横条。"}], "image": "test-assets/0-0-1-7.png"}
+{"messages": [{"role": "user", "content": "声音怎么变？"}, {"role": "assistant", "content": "先高后低。"}], "audio": "test-assets/0-0-1-7.wav"}
+{"messages": [{"role": "user", "content": "描述图像和声音"}, {"role": "assistant", "content": "红色横条，声音先高后低。"}], "image": "test-assets/0-0-1-7.png", "audio": "test-assets/0-0-1-7.wav"}
+{"prompt": "根据图像生成声音", "image": "test-assets/0-0-1-7.png", "output_audio": "test-assets/0-0-1-7.wav"}
+{"prompt": "根据声音生成图像", "audio": "test-assets/0-0-1-7.wav", "output_image": "test-assets/0-0-1-7.png"}
+{"messages": [{"role": "user", "content": "图里是什么？"}, {"role": "assistant", "content": "红色竖条。"}], "image": "test-assets/0-1-0-7.png"}
+{"messages": [{"role": "user", "content": "声音怎么变？"}, {"role": "assistant", "content": "先低后高。"}], "audio": "test-assets/0-0-0-7.wav"}
+{"messages": [{"role": "user", "content": "描述图像和声音"}, {"role": "assistant", "content": "红色竖条，声音先低后高。"}], "image": "test-assets/0-1-0-7.png", "audio": "test-assets/0-0-0-7.wav"}
+{"prompt": "根据图像生成声音", "image": "test-assets/0-1-0-7.png", "output_audio": "test-assets/0-0-0-7.wav"}
+{"prompt": "根据声音生成图像", "audio": "test-assets/0-0-0-7.wav", "output_image": "test-assets/0-1-0-7.png"}
+{"messages": [{"role": "user", "content": "图里是什么？"}, {"role": "assistant", "content": "红色竖条。"}], "image": "test-assets/0-1-1-7.png"}
+{"messages": [{"role": "user", "content": "声音怎么变？"}, {"role": "assistant", "content": "先高后低。"}], "audio": "test-assets/0-0-1-7.wav"}
+{"messages": [{"role": "user", "content": "描述图像和声音"}, {"role": "assistant", "content": "红色竖条，声音先高后低。"}], "image": "test-assets/0-1-1-7.png", "audio": "test-assets/0-0-1-7.wav"}
+{"prompt": "根据图像生成声音", "image": "test-assets/0-1-1-7.png", "output_audio": "test-assets/0-0-1-7.wav"}
+{"prompt": "根据声音生成图像", "audio": "test-assets/0-0-1-7.wav", "output_image": "test-assets/0-1-1-7.png"}
+{"messages": [{"role": "user", "content": "图里是什么？"}, {"role": "assistant", "content": "绿色横条。"}], "image": "test-assets/1-0-0-7.png"}
+{"messages": [{"role": "user", "content": "声音怎么变？"}, {"role": "assistant", "content": "先低后高。"}], "audio": "test-assets/1-0-0-7.wav"}
+{"messages": [{"role": "user", "content": "描述图像和声音"}, {"role": "assistant", "content": "绿色横条，声音先低后高。"}], "image": "test-assets/1-0-0-7.png", "audio": "test-assets/1-0-0-7.wav"}
+{"prompt": "根据图像生成声音", "image": "test-assets/1-0-0-7.png", "output_audio": "test-assets/1-0-0-7.wav"}
+{"prompt": "根据声音生成图像", "audio": "test-assets/1-0-0-7.wav", "output_image": "test-assets/1-0-0-7.png"}
+{"messages": [{"role": "user", "content": "图里是什么？"}, {"role": "assistant", "content": "绿色横条。"}], "image": "test-assets/1-0-1-7.png"}
+{"messages": [{"role": "user", "content": "声音怎么变？"}, {"role": "assistant", "content": "先高后低。"}], "audio": "test-assets/1-0-1-7.wav"}
+{"messages": [{"role": "user", "content": "描述图像和声音"}, {"role": "assistant", "content": "绿色横条，声音先高后低。"}], "image": "test-assets/1-0-1-7.png", "audio": "test-assets/1-0-1-7.wav"}
+{"prompt": "根据图像生成声音", "image": "test-assets/1-0-1-7.png", "output_audio": "test-assets/1-0-1-7.wav"}
+{"prompt": "根据声音生成图像", "audio": "test-assets/1-0-1-7.wav", "output_image": "test-assets/1-0-1-7.png"}
+{"messages": [{"role": "user", "content": "图里是什么？"}, {"role": "assistant", "content": "绿色竖条。"}], "image": "test-assets/1-1-0-7.png"}
+{"messages": [{"role": "user", "content": "声音怎么变？"}, {"role": "assistant", "content": "先低后高。"}], "audio": "test-assets/1-0-0-7.wav"}
+{"messages": [{"role": "user", "content": "描述图像和声音"}, {"role": "assistant", "content": "绿色竖条，声音先低后高。"}], "image": "test-assets/1-1-0-7.png", "audio": "test-assets/1-0-0-7.wav"}
+{"prompt": "根据图像生成声音", "image": "test-assets/1-1-0-7.png", "output_audio": "test-assets/1-0-0-7.wav"}
+{"prompt": "根据声音生成图像", "audio": "test-assets/1-0-0-7.wav", "output_image": "test-assets/1-1-0-7.png"}
+{"messages": [{"role": "user", "content": "图里是什么？"}, {"role": "assistant", "content": "绿色竖条。"}], "image": "test-assets/1-1-1-7.png"}
+{"messages": [{"role": "user", "content": "声音怎么变？"}, {"role": "assistant", "content": "先高后低。"}], "audio": "test-assets/1-0-1-7.wav"}
+{"messages": [{"role": "user", "content": "描述图像和声音"}, {"role": "assistant", "content": "绿色竖条，声音先高后低。"}], "image": "test-assets/1-1-1-7.png", "audio": "test-assets/1-0-1-7.wav"}
+{"prompt": "根据图像生成声音", "image": "test-assets/1-1-1-7.png", "output_audio": "test-assets/1-0-1-7.wav"}
+{"prompt": "根据声音生成图像", "audio": "test-assets/1-0-1-7.wav", "output_image": "test-assets/1-1-1-7.png"}
+{"messages": [{"role": "user", "content": "图里是什么？"}, {"role": "assistant", "content": "蓝色横条。"}], "image": "test-assets/2-0-0-7.png"}
+{"messages": [{"role": "user", "content": "声音怎么变？"}, {"role": "assistant", "content": "先低后高。"}], "audio": "test-assets/2-0-0-7.wav"}
+{"messages": [{"role": "user", "content": "描述图像和声音"}, {"role": "assistant", "content": "蓝色横条，声音先低后高。"}], "image": "test-assets/2-0-0-7.png", "audio": "test-assets/2-0-0-7.wav"}
+{"prompt": "根据图像生成声音", "image": "test-assets/2-0-0-7.png", "output_audio": "test-assets/2-0-0-7.wav"}
+{"prompt": "根据声音生成图像", "audio": "test-assets/2-0-0-7.wav", "output_image": "test-assets/2-0-0-7.png"}
+{"messages": [{"role": "user", "content": "图里是什么？"}, {"role": "assistant", "content": "蓝色横条。"}], "image": "test-assets/2-0-1-7.png"}
+{"messages": [{"role": "user", "content": "声音怎么变？"}, {"role": "assistant", "content": "先高后低。"}], "audio": "test-assets/2-0-1-7.wav"}
+{"messages": [{"role": "user", "content": "描述图像和声音"}, {"role": "assistant", "content": "蓝色横条，声音先高后低。"}], "image": "test-assets/2-0-1-7.png", "audio": "test-assets/2-0-1-7.wav"}
+{"prompt": "根据图像生成声音", "image": "test-assets/2-0-1-7.png", "output_audio": "test-assets/2-0-1-7.wav"}
+{"prompt": "根据声音生成图像", "audio": "test-assets/2-0-1-7.wav", "output_image": "test-assets/2-0-1-7.png"}
+{"messages": [{"role": "user", "content": "图里是什么？"}, {"role": "assistant", "content": "蓝色竖条。"}], "image": "test-assets/2-1-0-7.png"}
+{"messages": [{"role": "user", "content": "声音怎么变？"}, {"role": "assistant", "content": "先低后高。"}], "audio": "test-assets/2-0-0-7.wav"}
+{"messages": [{"role": "user", "content": "描述图像和声音"}, {"role": "assistant", "content": "蓝色竖条，声音先低后高。"}], "image": "test-assets/2-1-0-7.png", "audio": "test-assets/2-0-0-7.wav"}
+{"prompt": "根据图像生成声音", "image": "test-assets/2-1-0-7.png", "output_audio": "test-assets/2-0-0-7.wav"}
+{"prompt": "根据声音生成图像", "audio": "test-assets/2-0-0-7.wav", "output_image": "test-assets/2-1-0-7.png"}
+{"messages": [{"role": "user", "content": "图里是什么？"}, {"role": "assistant", "content": "蓝色竖条。"}], "image": "test-assets/2-1-1-7.png"}
+{"messages": [{"role": "user", "content": "声音怎么变？"}, {"role": "assistant", "content": "先高后低。"}], "audio": "test-assets/2-0-1-7.wav"}
+{"messages": [{"role": "user", "content": "描述图像和声音"}, {"role": "assistant", "content": "蓝色竖条，声音先高后低。"}], "image": "test-assets/2-1-1-7.png", "audio": "test-assets/2-0-1-7.wav"}
+{"prompt": "根据图像生成声音", "image": "test-assets/2-1-1-7.png", "output_audio": "test-assets/2-0-1-7.wav"}
+{"prompt": "根据声音生成图像", "audio": "test-assets/2-0-1-7.wav", "output_image": "test-assets/2-1-1-7.png"}
+{"messages": [{"role": "user", "content": "图里是什么？"}, {"role": "assistant", "content": "黄色横条。"}], "image": "test-assets/3-0-0-7.png"}
+{"messages": [{"role": "user", "content": "声音怎么变？"}, {"role": "assistant", "content": "先低后高。"}], "audio": "test-assets/3-0-0-7.wav"}
+{"messages": [{"role": "user", "content": "描述图像和声音"}, {"role": "assistant", "content": "黄色横条，声音先低后高。"}], "image": "test-assets/3-0-0-7.png", "audio": "test-assets/3-0-0-7.wav"}
+{"prompt": "根据图像生成声音", "image": "test-assets/3-0-0-7.png", "output_audio": "test-assets/3-0-0-7.wav"}
+{"prompt": "根据声音生成图像", "audio": "test-assets/3-0-0-7.wav", "output_image": "test-assets/3-0-0-7.png"}
+{"messages": [{"role": "user", "content": "图里是什么？"}, {"role": "assistant", "content": "黄色横条。"}], "image": "test-assets/3-0-1-7.png"}
+{"messages": [{"role": "user", "content": "声音怎么变？"}, {"role": "assistant", "content": "先高后低。"}], "audio": "test-assets/3-0-1-7.wav"}
+{"messages": [{"role": "user", "content": "描述图像和声音"}, {"role": "assistant", "content": "黄色横条，声音先高后低。"}], "image": "test-assets/3-0-1-7.png", "audio": "test-assets/3-0-1-7.wav"}
+{"prompt": "根据图像生成声音", "image": "test-assets/3-0-1-7.png", "output_audio": "test-assets/3-0-1-7.wav"}
+{"prompt": "根据声音生成图像", "audio": "test-assets/3-0-1-7.wav", "output_image": "test-assets/3-0-1-7.png"}
+{"messages": [{"role": "user", "content": "图里是什么？"}, {"role": "assistant", "content": "黄色竖条。"}], "image": "test-assets/3-1-0-7.png"}
+{"messages": [{"role": "user", "content": "声音怎么变？"}, {"role": "assistant", "content": "先低后高。"}], "audio": "test-assets/3-0-0-7.wav"}
+{"messages": [{"role": "user", "content": "描述图像和声音"}, {"role": "assistant", "content": "黄色竖条，声音先低后高。"}], "image": "test-assets/3-1-0-7.png", "audio": "test-assets/3-0-0-7.wav"}
+{"prompt": "根据图像生成声音", "image": "test-assets/3-1-0-7.png", "output_audio": "test-assets/3-0-0-7.wav"}
+{"prompt": "根据声音生成图像", "audio": "test-assets/3-0-0-7.wav", "output_image": "test-assets/3-1-0-7.png"}
+{"messages": [{"role": "user", "content": "图里是什么？"}, {"role": "assistant", "content": "黄色竖条。"}], "image": "test-assets/3-1-1-7.png"}
+{"messages": [{"role": "user", "content": "声音怎么变？"}, {"role": "assistant", "content": "先高后低。"}], "audio": "test-assets/3-0-1-7.wav"}
+{"messages": [{"role": "user", "content": "描述图像和声音"}, {"role": "assistant", "content": "黄色竖条，声音先高后低。"}], "image": "test-assets/3-1-1-7.png", "audio": "test-assets/3-0-1-7.wav"}
+{"prompt": "根据图像生成声音", "image": "test-assets/3-1-1-7.png", "output_audio": "test-assets/3-0-1-7.wav"}
+{"prompt": "根据声音生成图像", "audio": "test-assets/3-0-1-7.wav", "output_image": "test-assets/3-1-1-7.png"}

@@ -42,6 +42,20 @@ struct TempDir {
   ~TempDir() {if(!dir.empty()) {std::error_code ec; fs::remove_all(dir,ec);}}
 };
 using SynthHandle=std::unique_ptr<nl_synth,decltype(&nl_synth_close)>;
+using UnifiedHandle=std::unique_ptr<nl20,decltype(&nl20_close)>;
+static nl20_options options20(const Json &body) {
+  nl20_options o{64,24,0,.9f,1.08f,97};
+  auto num=[&](const string &k) -> string {
+    auto &v=body.at(k);need(v.type=='n',"Expected numeric option");return v.val;
+  };
+  if(body.obj.count("max_tokens")) o.max_tokens=integer(num("max_tokens"),1,512);
+  if(body.obj.count("top_k")) o.top_k=integer(num("top_k"),1,4096);
+  if(body.obj.count("temperature")) o.temperature=real(num("temperature"));
+  if(body.obj.count("top_p")) o.top_p=real(num("top_p"));
+  if(body.obj.count("penalty")) o.penalty=real(num("penalty"));
+  if(body.obj.count("seed")) o.seed=uint32_t(integer(num("seed"),0,INT_MAX));
+  return o;
+}
 struct Connection {
   Sock fd;
   ~Connection() { CLOSE(fd); }
@@ -58,7 +72,8 @@ struct Connection {
       sent += n;
     }
   }
-  void handle(nl_model *m, int port, SynthHandle &synth, const string &synth_dir) {
+  void handle(nl_model *m, int port, SynthHandle &synth, const string &synth_dir,
+              UnifiedHandle &unified,const string &dir20) {
     string data;
     auto receive = [&]() {
       char buf[4096];
@@ -102,6 +117,13 @@ struct Connection {
             string("{\"ok\":true,\"version\":") + quote(nl_version()) + "}");
       return;
     }
+    auto get20=[&] {
+      if(!unified) unified.reset(nl20_open(dir20.c_str()));
+      if(!unified) throw std::runtime_error(nl_error());
+    };
+    if(line=="GET /v2/model HTTP/1.1") {
+      get20();reply(200,nl20_info(unified.get()));return;
+    }
     if (line == "GET /v1/model HTTP/1.1") {
       reply(200, nl_info(m));
       return;
@@ -112,7 +134,8 @@ struct Connection {
       reply(200,nl_synth_info(synth.get())); return;
     }
     bool render=line=="POST /v1/render HTTP/1.1";
-    if (line != "POST /v1/chat HTTP/1.1" && !render) {
+    bool chat20=line=="POST /v2/chat HTTP/1.1", render20=line=="POST /v2/render HTTP/1.1";
+    if (line != "POST /v1/chat HTTP/1.1" && !render && !chat20 && !render20) {
       reply(404, R"({"error":"Unknown route"})");
       return;
     }
@@ -122,6 +145,44 @@ struct Connection {
     while (data.size() < end + 4 + n)
       receive();
     auto body = Parser{data.substr(end + 4, n)}.parse();
+    if(chat20 || render20) {
+      for(auto &[key,_]:body.obj) {
+        bool common=key=="image" || key=="audio" || key=="max_tokens" ||
+          key=="top_k" || key=="temperature" || key=="top_p" || key=="penalty" || key=="seed";
+        need(common || (chat20 && key=="messages") || (render20 && (key=="kind" || key=="prompt")),
+             "Unsupported v2 field");
+      }
+      auto opt=options20(body);
+      string image=body.get("image"),audio=body.get("audio");
+      get20();
+      if(chat20) {
+        auto &items=body.at("messages");need(items.type=='[' && !items.list.empty() &&
+          items.list.size()<=128,"Expected messages array");
+        std::vector<nl20_message> messages;
+        for(auto &item:items.list) {
+          need(item.type=='{' && item.obj.size()==2,"Invalid message");
+          item.at("role").str(); item.at("content").str();
+        }
+        // Json::str returns a copy, so retain owned strings for the C ABI.
+        std::vector<string> roles,contents;
+        for(auto &item:items.list) {roles.push_back(item.at("role").str());contents.push_back(item.at("content").str());}
+        messages.clear();
+        for(size_t i=0;i<roles.size();i++) messages.push_back({roles[i].c_str(),contents[i].c_str()});
+        int rc=nl20_complete(unified.get(),messages.data(),int(messages.size()),image.c_str(),audio.c_str(),
+                             &opt,nullptr,nullptr);
+        if(rc<0) throw std::runtime_error(nl_error());
+        reply(200,"{\"text\":"+quote(nl20_text(unified.get()))+",\"status\":"+std::to_string(rc)+"}");
+      } else {
+        string kind=body.at("kind").str();need(kind=="image" || kind=="audio","Invalid kind");
+        TempDir tmp;string file=path(tmp.dir/(kind=="image"?"output.png":"output.wav"));
+        int n=nl20_render(unified.get(),kind=="audio",body.at("prompt").str().c_str(),
+                          image.c_str(),audio.c_str(),file.c_str(),&opt);
+        if(n<0) throw std::runtime_error(nl_error());
+        reply(200,"{\"mime\":"+quote(kind=="image"?"image/png":"audio/wav")+
+          ",\"codes\":"+std::to_string(n)+",\"data_base64\":"+quote(base64(read(file)))+"}");
+      }
+      return;
+    }
     if(render) {
       for(auto &[key,_]:body.obj)
         need(key=="kind" || key=="prompt" || key=="image" || key=="audio" ||
@@ -167,10 +228,11 @@ struct Connection {
 int main(int argc, char **argv) try {
   auto a = args(argc, argv);
   int port = 8713;
-  string dir = join(assets(), "demo16/model"), synth_dir=join(assets(),"demo17/model");
+  string dir = join(assets(), "demo16/model"), synth_dir=join(assets(),"demo17/model"),
+         dir20=join(assets(),"demo20/model");
   for (size_t i = 1; i < a.size(); i++) {
     if (a[i] == "--help") {
-      puts("neulon-server [--port 8713] [--model DIR] [--synth-model DIR]");
+      puts("neulon-server [--port 8713] [--model DIR] [--synth-model DIR] [--model20 DIR]");
       return 0;
     }
     auto key = a[i], val = take(a, i);
@@ -179,11 +241,13 @@ int main(int argc, char **argv) try {
     else if (key == "--model")
       dir = val;
     else if(key=="--synth-model") synth_dir=val;
+    else if(key=="--model20") dir20=val;
     else
       throw std::runtime_error("Unknown option");
   }
   auto m = load_model(dir);
   SynthHandle synth(nullptr,nl_synth_close);
+  UnifiedHandle unified(nullptr,nl20_close);
 #ifdef _WIN32
   WSADATA ws;
   need(WSAStartup(MAKEWORD(2, 2), &ws) == 0, "Winsock initialization failed");
@@ -212,7 +276,7 @@ int main(int argc, char **argv) try {
     setsockopt(c.fd, SOL_SOCKET, SO_SNDTIMEO, (const char *)&timeout,
                sizeof timeout);
     try {
-      c.handle(m.get(), port, synth, synth_dir);
+      c.handle(m.get(), port, synth, synth_dir,unified,dir20);
     } catch (const std::exception &e) {
       c.reply(400, "{\"error\":" + quote(e.what()) + "}");
     }

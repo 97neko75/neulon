@@ -1,10 +1,13 @@
 #include "apps.hpp"
+#include "train20_cli.hpp"
 int main(int argc, char **argv) try {
   auto a = args(argc, argv);
+  if(a.size()>1 && (a[1]=="train20" || a[1]=="resume20" || a[1]=="eval20")) return train20_cli(a);
   if (a.size() == 1 || a[1] == "--help") {
     puts("neulon-train train|resume|eval CORPUS MODEL_DIR [--profile av16-micro|av16-small|av16-1m|av16-3m]\n"
          "neulon-train synth|synth-resume|synth-eval CORPUS MODEL_DIR [--profile micro|small|1m] [--side N] [--codes N]\n"
-         "Options for both --epochs N --batch N --accum N --lr RATE");
+         "train20|resume20|eval20 CORPUS MODEL_DIR [--validation FILE] [--profile micro|small|1m|3m]\n"
+         "Options --epochs N --batch N --accum N --lr RATE --side N --codes N --merges N");
     return 0;
   }
   need(a.size() >= 4, "Expected command, data file and model directory");
