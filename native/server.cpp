@@ -14,6 +14,34 @@ using Sock = int;
 #define CLOSE close
 #endif
 #include "apps.hpp"
+#include <random>
+#include <climits>
+static string base64(const string &bytes) {
+  static constexpr char alphabet[]="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  string out; out.reserve((bytes.size()+2)/3*4);
+  for(size_t i=0;i<bytes.size();i+=3) {
+    unsigned a=(unsigned char)bytes[i], b=i+1<bytes.size()?(unsigned char)bytes[i+1]:0;
+    unsigned c=i+2<bytes.size()?(unsigned char)bytes[i+2]:0, n=(a<<16)|(b<<8)|c;
+    out+=alphabet[(n>>18)&63]; out+=alphabet[(n>>12)&63];
+    out+=i+1<bytes.size()?alphabet[(n>>6)&63]:'=';
+    out+=i+2<bytes.size()?alphabet[n&63]:'=';
+  }
+  return out;
+}
+struct TempDir {
+  fs::path dir;
+  TempDir() {
+    std::random_device rng;
+    for(int i=0;i<32;i++) {
+      auto p=fs::temp_directory_path()/("neulon-"+std::to_string(rng())+"-"+std::to_string(rng()));
+      std::error_code ec;
+      if(fs::create_directory(p,ec)) {dir=p; return;}
+    }
+    throw std::runtime_error("Cannot create temporary directory");
+  }
+  ~TempDir() {if(!dir.empty()) {std::error_code ec; fs::remove_all(dir,ec);}}
+};
+using SynthHandle=std::unique_ptr<nl_synth,decltype(&nl_synth_close)>;
 struct Connection {
   Sock fd;
   ~Connection() { CLOSE(fd); }
@@ -30,7 +58,7 @@ struct Connection {
       sent += n;
     }
   }
-  void handle(nl_model *m, int port) {
+  void handle(nl_model *m, int port, SynthHandle &synth, const string &synth_dir) {
     string data;
     auto receive = [&]() {
       char buf[4096];
@@ -78,7 +106,13 @@ struct Connection {
       reply(200, nl_info(m));
       return;
     }
-    if (line != "POST /v1/chat HTTP/1.1") {
+    if(line=="GET /v1/synth-model HTTP/1.1") {
+      if(!synth) synth.reset(nl_synth_open(synth_dir.c_str()));
+      if(!synth) throw std::runtime_error(nl_error());
+      reply(200,nl_synth_info(synth.get())); return;
+    }
+    bool render=line=="POST /v1/render HTTP/1.1";
+    if (line != "POST /v1/chat HTTP/1.1" && !render) {
       reply(404, R"({"error":"Unknown route"})");
       return;
     }
@@ -88,6 +122,30 @@ struct Connection {
     while (data.size() < end + 4 + n)
       receive();
     auto body = Parser{data.substr(end + 4, n)}.parse();
+    if(render) {
+      for(auto &[key,_]:body.obj)
+        need(key=="kind" || key=="prompt" || key=="image" || key=="audio" ||
+             key=="max_tokens" || key=="temperature" || key=="top_k" || key=="seed",
+             "Unsupported render field");
+      string kind=body.at("kind").str(), prompt=body.at("prompt").str();
+      need(kind=="image" || kind=="audio","Expected image or audio kind");
+      string image=body.get("image"), audio=body.get("audio");
+      nl_synth_options opt{64,24,0,97};
+      if(body.obj.count("max_tokens")) opt.max_tokens=integer(body.at("max_tokens").val,1,125);
+      if(body.obj.count("top_k")) opt.top_k=integer(body.at("top_k").val,1,256);
+      if(body.obj.count("temperature")) opt.temperature=real(body.at("temperature").val);
+      if(body.obj.count("seed")) opt.seed=uint32_t(integer(body.at("seed").val,0,INT_MAX));
+      if(!synth) synth.reset(nl_synth_open(synth_dir.c_str()));
+      if(!synth) throw std::runtime_error(nl_error());
+      TempDir tmp; string file=path(tmp.dir/(kind=="image"?"output.png":"output.wav"));
+      int codes=nl_synth_render(synth.get(),kind=="audio",prompt.c_str(),image.c_str(),
+                                audio.c_str(),file.c_str(),&opt);
+      if(codes<0) throw std::runtime_error(nl_error());
+      auto data64=base64(read(file));
+      reply(200,"{\"mime\":"+quote(kind=="image"?"image/png":"audio/wav")+
+                ",\"codes\":"+std::to_string(codes)+",\"data_base64\":"+quote(data64)+"}");
+      return;
+    }
     for (auto &[key, _] : body.obj)
       need(key == "prompt" || key == "max_tokens" || key == "image" || key == "audio",
            "Unsupported request field");
@@ -109,10 +167,10 @@ struct Connection {
 int main(int argc, char **argv) try {
   auto a = args(argc, argv);
   int port = 8713;
-  string dir = join(assets(), "demo16/model");
+  string dir = join(assets(), "demo16/model"), synth_dir=join(assets(),"demo17/model");
   for (size_t i = 1; i < a.size(); i++) {
     if (a[i] == "--help") {
-      puts("neulon-server [--port 8713] [--model DIR]");
+      puts("neulon-server [--port 8713] [--model DIR] [--synth-model DIR]");
       return 0;
     }
     auto key = a[i], val = take(a, i);
@@ -120,10 +178,12 @@ int main(int argc, char **argv) try {
       port = integer(val, 1024, 65535);
     else if (key == "--model")
       dir = val;
+    else if(key=="--synth-model") synth_dir=val;
     else
       throw std::runtime_error("Unknown option");
   }
   auto m = load_model(dir);
+  SynthHandle synth(nullptr,nl_synth_close);
 #ifdef _WIN32
   WSADATA ws;
   need(WSAStartup(MAKEWORD(2, 2), &ws) == 0, "Winsock initialization failed");
@@ -152,7 +212,7 @@ int main(int argc, char **argv) try {
     setsockopt(c.fd, SOL_SOCKET, SO_SNDTIMEO, (const char *)&timeout,
                sizeof timeout);
     try {
-      c.handle(m.get(), port);
+      c.handle(m.get(), port, synth, synth_dir);
     } catch (const std::exception &e) {
       c.reply(400, "{\"error\":" + quote(e.what()) + "}");
     }

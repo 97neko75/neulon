@@ -1,91 +1,105 @@
-# neulon 0.1.6-alpha
+# neulon 0.1.7-alpha
 
-neulon 是原生 C++ 深度学习框架和本地图文音客户端。此版增加 NEULM016 模型、彩色图像编码器、音频编码器及可变长度融合。既有 NEULM013 模型仍可加载。
+neulon 是原生 C++ 深度学习框架，支持语言、图像和音频。本版增加 NEULM017 条件图像与音频生成、媒体编解码、训练和本地 API。NEULM016 图文音问答与 NEULM013 旧模型仍可使用。
 
 ## Windows 快速开始
 
-完整解压 Windows x64 包，双击 `neulon.exe`。保留同目录 DLL、`demo16`、`joint`、`joint-1m` 和 `order`。默认加载 AV16 示例。点击“载入图文音示例”后发送，可换选 PNG、JPEG、BMP 图像及 PCM16 WAV。也可以在模型下拉框选择旧版模型，或打开自定义目录中的 model.bin。
+完整解压 Windows x64 包，双击 `neulon.exe`。保留同目录的 `neulon.dll`、`demo16`、`demo17`、`joint` 和 `joint-1m`。默认进入图文音问答。点击模式按钮可切换对话、文本续写、生成图像和生成音频。生成模式选择 AV17 示例或打开自定义模型目录中的 `model.bin`，输入提示词并选择一个尚不存在的输出文件。图像支持 PNG、JPEG、BMP，音频输入支持 PCM16 WAV。
 
-| 文件 | 用途 |
+| 程序 | 用途 |
 |---|---|
 | neulon.exe | Win32 图形客户端 |
-| neulon-cli.exe | 本地推理和检查 |
-| neulon-train.exe | 训练、续训、评估 |
+| neulon-cli.exe | 问答、续写、媒体生成和检查 |
+| neulon-train.exe | 训练、续训和评估 |
 | neulon-server.exe | 本机 HTTP API |
-| neulon.dll | C ABI 推理、训练及矩阵运算 |
+| neulon.dll | C ABI 框架接口 |
 
-默认使用 CPU。x86-64 支持时启用 AVX2/FMA，否则使用标量实现。可设置 `NEULON_THREADS` 控制矩阵计算线程数。便携包无需安装 Visual Studio 或 Python。Windows 原生运行和界面仍需在 Windows 机器上验证，见 verification.txt。
+便携包使用 CPU，无需安装 Python 或 Visual Studio。Windows 10/11 x64 需要系统 Universal CRT。支持 AVX2/FMA 的 CPU 可使用相应优化路径。可设置 `NEULON_THREADS` 控制矩阵计算线程数。
 
-## 命令行
+## 生成图像和音频
 
-在解压目录打开 PowerShell。
+在解压目录打开 PowerShell。输出文件必须尚不存在。
 
-    .\neulon-cli.exe model-info --model demo16/model
-    .\neulon-cli.exe ask "描述图像和声音" --image demo16/assets/example.png --audio demo16/assets/example.wav
-    .\neulon-cli.exe ask "图里是什么？" --image demo16/assets/example.png
-    .\neulon-cli.exe ask "声音怎么变？" --audio demo16/assets/example.wav
-    .\neulon-cli.exe chat
-    .\neulon-cli.exe generate "春天来了" --model my-model --limit 40 --temp 0.6
+```powershell
+.\neulon-cli.exe synth-info --model demo17/model
+.\neulon-cli.exe render-image "生成红色横条" --model demo17/model --output red.png
+.\neulon-cli.exe render-audio "生成先低后高的声音" --model demo17/model --limit 2 --output rising.wav
+.\neulon-cli.exe render-audio "根据图像生成声音" --model demo17/model --image demo16/assets/0-0-0-4.png --limit 2 --output image-audio.wav
+.\neulon-cli.exe render-image "根据声音生成图像" --model demo17/model --audio demo16/assets/0-0-0-4.wav --output audio-image.png
+.\neulon-cli.exe codec-image demo16/assets/3-0-0-4.png --model demo17/model --output reconstructed.png
+.\neulon-cli.exe codec-audio demo16/assets/0-0-0-4.wav --model demo17/model --output reconstructed.wav
+```
 
-对话命令支持 /reset、/image 路径、/audio 路径、/clear、/exit。生成支持 --limit、--temp、--top-k、--top-p 和 --penalty。结束且非空的对话轮次可保存到上下文，截断的输出不保存。低置信度为词元概率提示，无法衡量事实正确性。
+默认使用贪心生成。设置 `--temp` 大于 0 可使用温度采样，`--top-k` 和 `--seed` 控制候选数及随机种子。音频的 `--limit` 是最多生成的编码块数，每块约 80 毫秒，模型可提前结束。图像输出尺寸由模型配置决定。
 
-## 模型与限制
+## 训练生成模型
 
-| 项目 | NEULM016 |
+语料为 UTF-8 JSONL。每行包含 `prompt` 和恰好一个目标 `image` 或 `audio`。可选 `input_image` 和 `input_audio` 用于条件生成。相对路径以语料文件所在目录为起点。
+
+```json
+{"prompt":"生成红色横条","image":"assets/red.png"}
+{"prompt":"生成先低后高的声音","audio":"assets/rising.wav"}
+{"prompt":"根据图像生成声音","input_image":"assets/red.png","audio":"assets/rising.wav"}
+{"prompt":"根据声音生成图像","input_audio":"assets/rising.wav","image":"assets/red.png"}
+```
+
+首次训练需同时提供图像和音频目标，各自至少包含所设码本大小数量的编码块。模型目录须为新目录。续训复用已有码本和优化器状态。
+
+```powershell
+.\neulon-train.exe synth demo17/train.jsonl my-synth --profile micro --side 16 --codes 64 --epochs 1 --batch 8 --lr 0.003
+.\neulon-train.exe synth-resume demo17/train.jsonl my-synth --epochs 20 --batch 8 --lr 0.002
+.\neulon-train.exe synth-eval demo17/valid.jsonl my-synth
+.\neulon-cli.exe render-image "生成蓝色竖条" --model my-synth --output blue.png
+```
+
+`micro`、`small`、`1m` 分别使用宽度 32、64、96 和 2、3、5 个解码层。`--side` 范围为 16 至 128，须为 8 的倍数。`--codes` 范围为 2 至 256。`--accum` 控制梯度累积。每轮结束保存 `model.bin`。评估分别输出图像和音频的词元损失与准确率。
+
+图像使用 RGB 8×8 块及学习得到的向量码本，输出为正方形 PNG。音频使用 40 维 log-Mel 特征，每 8 帧组成一个编码块。解码通过近似逆 Mel 和 Griffin-Lim 重建 16 kHz 单声道 PCM16 WAV。音频输入最长 10 秒。文本、输入媒体和目标共用 512 词元上下文，超出时需缩短样本。语料单行上限为 4 MiB。
+
+随包 `demo17/model` 是 101,606 参数的合成示例，训练 301 轮、3,010 步。它学习四种颜色、横竖条、两种频率变化及少量跨模态配对。生成的 PNG 和 WAV 示例保存在 `demo17/outputs`。独立合成样本结果见 `verification.txt`。该模型尚不具备通用照片、自然语音或音乐生成能力。真实任务需要相应的训练数据、模型规模和独立评估。
+
+## 对话与旧版模型
+
+```powershell
+.\neulon-cli.exe model-info --model demo16/model
+.\neulon-cli.exe ask "描述图像和声音" --image demo16/assets/example.png --audio demo16/assets/example.wav
+.\neulon-cli.exe chat
+.\neulon-train.exe train demo16/train.jsonl my-chat --profile av16-micro --epochs 20 --batch 8 --lr 0.002
+.\neulon-train.exe resume demo16/train.jsonl my-chat --epochs 5 --batch 8 --lr 0.002
+.\neulon-train.exe eval demo16/valid.jsonl my-chat
+```
+
+对话支持 `/reset`、`/image 路径`、`/audio 路径`、`/clear` 和 `/exit`。对话模型的训练格式和旧版说明见 `legacy-016.md`。示例问答模型只学习了有限合成任务，开放式聊天需要单独训练。
+
+## 本机 API
+
+```powershell
+.\neulon-server.exe --model demo16/model --synth-model demo17/model --port 8713
+Invoke-RestMethod http://127.0.0.1:8713/v1/synth-model
+$body = @{kind="image"; prompt="生成红色横条"} | ConvertTo-Json -Compress
+$r = Invoke-RestMethod http://127.0.0.1:8713/v1/render -Method Post -ContentType "application/json; charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($body))
+[IO.File]::WriteAllBytes((Join-Path $PWD "api-red.png"), [Convert]::FromBase64String($r.data_base64))
+```
+
+| 路由 | 用途 |
 |---|---|
-| 图像 | PNG/JPEG/BMP，RGB 8×8 patch，最长边缩至 128 像素，保留宽高比 |
-| 音频 | 单/双声道 PCM16 WAV，8–192 kHz，最长 10 秒，重采样到 16 kHz |
-| 音频特征 | 40 维 log-Mel，25 ms 窗，10 ms 帧移，每 8 帧组成一个 token |
-| 编码 | 图像和音频各有双向注意力编码器，独立位置编码和模态标记 |
-| 语言 | 因果 Transformer、RoPE、RMSNorm、SwiGLU、KV 缓存 |
-| 训练 | 自动微分、Adam、梯度累积、全局梯度裁剪、优化器检查点 |
-| 输入 | 每次最多一张图和一段音频，可省略任一模态 |
+| GET /health | 服务版本 |
+| GET /v1/model | 问答模型信息 |
+| POST /v1/chat | 无历史问答，接受 prompt、image、audio、max_tokens |
+| GET /v1/synth-model | 生成模型信息 |
+| POST /v1/render | 接受 kind、prompt 及可选 image、audio、max_tokens、temperature、top_k、seed，返回 mime、codes、data_base64 |
 
-图像解码限制为 8192 像素单边、3200 万像素总量，单个文件最大 64 MiB。图像和音频 token 与文字共用上下文。超出模型上下文时需缩小图像或缩短音频。视频、语音转写、图像生成和音频生成尚未实现。现有实验性 Vulkan 路径仅覆盖矩阵运算，未在本次 Windows 包验证 GPU 加速。
+`kind` 为 `image` 或 `audio`。媒体参数是服务所在机器上的文件路径。服务只监听 IPv4 回环，拒绝带 Origin 的请求。服务无鉴权，仅供可信本机程序访问，请勿转发到公网。
 
-随包 demo16/model 是 99,916 参数的合成示例，学习了四种颜色、横竖条及两段频率变化，并含少量固定文字问答。独立合成样本验证结果见 verification.txt。真实照片、人声和开放式聊天需要对应的高质量数据、更大的模型及独立评测。示例结果不能代表通用识别能力。
+## 编译和验证
 
-## 训练
+源码构建需要 MinGW-w64 GCC/G++、CMake 3.20 以上、Ninja 和 Windows PowerShell 或命令提示符。无需 Visual Studio。Python 3 可选，用于额外的端到端测试。运行 `build.cmd` 会构建、测试并安装到 `portable-017`。也可手动执行以下命令。
 
-    .\neulon-train.exe train demo16/train.jsonl my-model --profile av16-micro --epochs 20 --batch 8 --lr 0.002
-    .\neulon-train.exe resume demo16/train.jsonl my-model --epochs 5 --batch 8 --lr 0.002
-    .\neulon-train.exe eval demo16/valid.jsonl my-model
-    .\neulon-cli.exe ask "描述图像和声音" --model my-model --image demo16/assets/example.png --audio demo16/assets/example.wav
+```powershell
+cmake -S . -B build-017 -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
+cmake --build build-017 -j 3
+ctest --test-dir build-017 --output-on-failure
+cmake --install build-017 --prefix portable-017
+```
 
-UTF-8 TXT 每行是续写样本。TSV 每行以制表符分隔交替的提问和回答。JSONL 每行可使用以下一种结构，媒体路径相对语料所在目录。
-
-    {"prompt":"图里是什么？","image":"assets/example.png","answer":"红色横条。"}
-    {"prompt":"描述图像和声音","image":"assets/example.png","audio":"assets/example.wav","answer":"红色横条，声音先低后高。"}
-    {"turns":["你好","你好！","你是谁？","我是 neulon。"]}
-    {"text":"春天来了，树也绿了。"}
-
-只对助手回答计算对话损失。长文本分窗，保留部分前文。训练会在临时目录写入特征和样本索引，需预留磁盘空间。单行上限 4 MiB。训练目录须为新目录。每轮结束写入检查点，续训恢复 Adam 状态。评估不更新权重。批量表示样本数，--accum 增加每次更新累计的批次数。
-
-| 预设 | 宽度 | 解码层 | 头数 | 上下文 |
-|---|---:|---:|---:|---:|
-| av16-micro | 32 | 2 | 4 | 256 |
-| av16-small | 64 | 3 | 4 | 512 |
-| av16-1m | 96 | 5 | 8 | 512 |
-| av16-3m | 160 | 6 | 8 | 512 |
-
-预设名称表示大致参数规模，实际参数量随词表和编码器变化。旧版预设 micro、small、1m、3m 仍训练 NEULM013。新预设训练 NEULM016，两种格式均可推理和续训。示例模型先在 demo16/train.jsonl 上训练 120 轮，再在 demo16/train-long.jsonl 上续训 25 轮。两阶段批量均为 8，学习率分别为 0.002 和 0.001。浮点运算和标准库实现可能造成跨平台差异。
-
-## 本地服务
-
-    .\neulon-server.exe --model demo16/model --port 8713
-    Invoke-RestMethod http://127.0.0.1:8713/health
-    $body = @{prompt="描述图像和声音"; image=(Resolve-Path .\demo16\assets\example.png).Path; audio=(Resolve-Path .\demo16\assets\example.wav).Path} | ConvertTo-Json -Compress
-    Invoke-RestMethod http://127.0.0.1:8713/v1/chat -Method Post -ContentType "application/json; charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($body))
-
-GET /v1/model 返回模型信息。POST /v1/chat 接受 prompt、可选 image、audio 本地路径和 max_tokens。请求为无历史的独立会话。服务仅监听 IPv4 回环，无鉴权，只供可信本机程序使用。带 Origin 的请求被拒绝。附件路径由服务进程读取，勿将服务转发到公网。
-
-## 构建与验证
-
-源码包在 Windows 安装 MinGW-w64 GCC/G++、CMake 3.20+、Ninja 后运行 build.cmd，无需 Visual Studio。构建后生成 portable-016。Python 3 可选，安装后会运行额外的端到端测试。手动构建可使用以下命令。
-
-    cmake -S . -B build-016 -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
-    cmake --build build-016 -j 3
-    ctest --test-dir build-016 --output-on-failure
-    cmake --install build-016 --prefix portable-016
-
-运行 check.cmd 可检查便携包。C ABI 使用说明见 sdk/API.md。第三方图像解码器许可证见 third_party/stb/LICENSE。可通过 -DNEULON_VULKAN=ON 选用需要 Vulkan SDK 的实验性矩阵后端。项目许可证见 LICENSE。
+在便携包目录运行 `check.cmd`。C ABI 示例和说明见 `sdk`。项目许可证见 `LICENSE`，图像解码器许可证见 `third_party/stb/LICENSE`。实验性 Vulkan 矩阵路径需通过 `-DNEULON_VULKAN=ON` 启用并安装 Vulkan SDK。随包生成模型使用 CPU。Windows 包的验证范围见 `verification.txt`。

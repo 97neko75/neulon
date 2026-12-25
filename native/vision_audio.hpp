@@ -90,7 +90,7 @@ inline void fft(std::complex<double> *f, int n) {
   }
 }
 
-inline void audio_features(const std::string &path, Media &m) {
+inline void audio_features(const std::string &path, Media &m, bool floor_padding=false) {
   if (path.empty())
     return;
   auto b = util::read(path);
@@ -137,7 +137,7 @@ inline void audio_features(const std::string &path, Media &m) {
   }
   int nf = (count + audio_hop - 1) / audio_hop;
   int nt = (nf + frame_pack - 1) / frame_pack;
-  m.audio.assign(size_t(nt) * audio_dim, 0);
+  m.audio.assign(size_t(nt) * audio_dim, floor_padding ? float(std::log(1e-8)/10.) : 0.f);
   double edge[mel_bins + 2];
   for (int k = 0; k < mel_bins + 2; k++)
     edge[k] = 700 * (std::pow(1 + 8000. / 700, double(k) / (mel_bins + 1)) - 1);

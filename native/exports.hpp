@@ -1,5 +1,7 @@
 #include "training.hpp"
 #include "train16.hpp"
+#include "synth17.hpp"
+#include "train17.hpp"
 static thread_local std::string last_error;
 template <class F, class R> static R guard(F fn, R failure) noexcept {
   try {
@@ -12,7 +14,7 @@ template <class F, class R> static R guard(F fn, R failure) noexcept {
   }
   return failure;
 }
-const char *nl_version() { return "0.1.6-alpha"; }
+const char *nl_version() { return "0.1.7-alpha"; }
 const char *nl_error() { return last_error.c_str(); }
 nl_model *nl_open(const char *path) {
   return guard(
@@ -77,4 +79,48 @@ int nl_legacy(int argc, char **argv) {
         return legacy_main(argc, argv);
       },
       -1);
+}
+
+struct nl_synth {
+  std::unique_ptr<syn17::Session> session;
+  std::string info;
+  explicit nl_synth(const std::string &dir)
+      : session(syn17::Session::load(util::join(dir,"model.bin"))) {
+    auto c=session->weights.model.c; size_t count=0;
+    for(auto p:session->weights.model.params) count+=p->x.size();
+    info="{\"format\":\"NEULM017\",\"params\":"+std::to_string(count)+
+      ",\"side\":"+std::to_string(session->book.side)+",\"codes\":"+std::to_string(session->book.k)+
+      ",\"width\":"+std::to_string(c.d)+",\"layers\":"+std::to_string(c.layers)+
+      ",\"context\":"+std::to_string(c.context)+",\"epochs\":"+std::to_string(session->weights.epoch)+
+      ",\"steps\":"+std::to_string(session->weights.opt.t)+"}";
+  }
+};
+nl_synth *nl_synth_open(const char *dir) {
+  return guard([&] { util::need(dir && *dir,"Missing synthesis directory"); return new nl_synth(dir); },
+               (nl_synth *)nullptr);
+}
+void nl_synth_close(nl_synth *s) { delete s; }
+const char *nl_synth_info(nl_synth *s) { return s?s->info.c_str():nullptr; }
+int nl_synth_render(nl_synth *s,int kind,const char *prompt,const char *image,
+                    const char *audio,const char *out,const nl_synth_options *opt) {
+  return guard([&] {
+    util::need(s && prompt && out && (kind==0 || kind==1),"Invalid synthesis arguments");
+    auto o=opt?*opt:nl_synth_options{64,24,0,97};
+    return syn17::render(*s->session,kind==1,prompt,image?image:"",audio?audio:"",out,
+                         o.max_tokens,o.temperature,o.top_k,o.seed);
+  },-1);
+}
+int nl_synth_reconstruct(nl_synth *s,int kind,const char *input,const char *out) {
+  return guard([&] {
+    util::need(s && input && out && (kind==0 || kind==1),"Invalid codec arguments");
+    return syn17::reconstruct(*s->session,kind==1,input,out);
+  },-1);
+}
+int nl_synth_train(const char *mode,const char *corpus,const char *dir,const char *profile,
+                   int side,int codes,int epochs,int batch,int accumulation,float lr) {
+  return guard([&] {
+    util::need(mode && corpus && dir,"Missing synthesis training argument");
+    syn17::train(mode,corpus,dir,profile?profile:"micro",side,codes,epochs,batch,accumulation,lr);
+    return 0;
+  },-1);
 }

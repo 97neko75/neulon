@@ -1,0 +1,20 @@
+{"prompt": "生成红色横条", "image": "../demo16/assets/0-0-0-4.png"}
+{"prompt": "生成红色竖条", "image": "../demo16/assets/0-1-0-4.png"}
+{"prompt": "生成绿色横条", "image": "../demo16/assets/1-0-0-4.png"}
+{"prompt": "生成绿色竖条", "image": "../demo16/assets/1-1-0-4.png"}
+{"prompt": "生成蓝色横条", "image": "../demo16/assets/2-0-0-4.png"}
+{"prompt": "生成蓝色竖条", "image": "../demo16/assets/2-1-0-4.png"}
+{"prompt": "生成黄色横条", "image": "../demo16/assets/3-0-0-4.png"}
+{"prompt": "生成黄色竖条", "image": "../demo16/assets/3-1-0-4.png"}
+{"prompt": "生成先低后高的声音", "audio": "../demo16/assets/0-0-0-4.wav"}
+{"prompt": "生成先低后高的声音", "audio": "../demo16/assets/1-0-0-4.wav"}
+{"prompt": "生成先低后高的声音", "audio": "../demo16/assets/2-0-0-4.wav"}
+{"prompt": "生成先低后高的声音", "audio": "../demo16/assets/3-0-0-4.wav"}
+{"prompt": "生成先高后低的声音", "audio": "../demo16/assets/0-0-1-4.wav"}
+{"prompt": "生成先高后低的声音", "audio": "../demo16/assets/1-0-1-4.wav"}
+{"prompt": "生成先高后低的声音", "audio": "../demo16/assets/2-0-1-4.wav"}
+{"prompt": "生成先高后低的声音", "audio": "../demo16/assets/3-0-1-4.wav"}
+{"prompt": "根据图像生成声音", "input_image": "../demo16/assets/0-0-0-4.png", "audio": "../demo16/assets/0-0-0-4.wav"}
+{"prompt": "根据声音生成图像", "input_audio": "../demo16/assets/0-0-0-4.wav", "image": "../demo16/assets/0-0-0-4.png"}
+{"prompt": "根据图像生成声音", "input_image": "../demo16/assets/2-1-1-4.png", "audio": "../demo16/assets/2-0-1-4.wav"}
+{"prompt": "根据声音生成图像", "input_audio": "../demo16/assets/2-0-1-4.wav", "image": "../demo16/assets/2-1-1-4.png"}

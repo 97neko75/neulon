@@ -1,0 +1,42 @@
+neulon 0.1.6-alpha verification
+
+Base snapshot
+  https://github.com/97neko75/neulon
+  d7dedd34ab5859e75fd6ca90c16acc8e3753784a
+
+Linux native build
+  GCC 14.2, CMake, Ninja, Release
+  CTest 10/10 passed
+  gradients, omni_grad, av16_grad, c_abi
+  verify, test_lm, test_omni, test_native, test_av16, demo16_exact
+
+AV16 checks
+  Multimodal finite differences passed for image/audio projections
+  and encoder attention weights. KV/full-forward parity and causal
+  masking passed.
+  PNG/JPEG/BMP, PCM16 WAV, invalid media, truncated checkpoints,
+  context validation, training/resume equivalence, evaluation and
+  loopback HTTP requests passed.
+  One-epoch smoke training for av16-1m and av16-3m passed.
+  Test vocabulary 262 produced 961414 and 2868582 parameters.
+  Legacy NEULM013 inference and tests passed.
+
+Included model
+  NEULM016, 99916 parameters, vocab 364, width 32, 2 decoder layers,
+  4 heads, context 256. Training 120 epochs plus 25 resume epochs,
+  11295 optimizer steps. Two modality encoders are included.
+  Separate synthetic validation: joint 16/16, image 16/16, audio 16/16.
+  Crossed image/audio combinations 16/16.
+  Five-turn in-domain chat smoke 5/5.
+  Validation uses generated colored stripes and frequency signals.
+  These results do not establish real-world image recognition,
+  speech recognition, or open-domain chat capability.
+
+Windows x64 build
+  Zig 0.13.0 cross-compiled x86_64-windows-gnu, C++23.
+  DLL and all four executables produced as PE32+ x86-64.
+  GUI subsystem verified as Windows GUI, CLI programs as Windows CUI.
+  Imported dependencies inspected. C SDK example cross-linked successfully.
+  Windows execution and the Win32 interface were not tested on a
+  Windows host. Run check.cmd on Windows and inspect the GUI there.
+  Runtime target Windows 10/11 x64 with system Universal CRT.

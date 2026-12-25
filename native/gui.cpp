@@ -36,7 +36,8 @@ WNDPROC original;
 wstring status = L"就绪", pic, snd, custom;
 Handle model(nullptr, nl_close);
 std::thread job;
-bool busy = false, raw = false;
+bool busy = false;
+int mode = 0;
 int selected = 0;
 struct Answer {
   wstring text;
@@ -73,9 +74,26 @@ void clear() {
   SetFocus(input);
 }
 string folder() {
-  if (selected == 3)
-    return utf(custom);
-  return join(assets(), selected == 0 ? "demo16/model" : selected == 1 ? "joint-1m" : "joint");
+  if (selected == 4) return utf(custom);
+  return join(assets(), selected == 0 ? "demo16/model" : selected == 1 ? "joint-1m" :
+                        selected == 2 ? "joint" : "demo17/model");
+}
+void mode_label() {
+  const wchar_t *labels[]={L"模式    对话",L"模式    文本续写",L"模式    生成图像",L"模式    生成音频"};
+  SetWindowTextW(GetDlgItem(win,Raw),labels[mode]);
+}
+wstring save_media(bool audio) {
+  std::vector<wchar_t> file(32768);
+  OPENFILENAMEW d{}; d.lStructSize=sizeof(d); d.hwndOwner=win;
+  d.lpstrFilter=audio?L"WAV\0*.wav\0\0":L"PNG\0*.png\0\0";
+  d.lpstrDefExt=audio?L"wav":L"png"; d.lpstrFile=file.data(); d.nMaxFile=DWORD(file.size());
+  d.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR|OFN_EXPLORER;
+  if(!GetSaveFileNameW(&d)) return L"";
+  if(fs::exists(fs::path(file.data()))) {
+    MessageBoxW(win,L"请选择一个尚不存在的文件名。",L"neulon",MB_OK|MB_ICONWARNING);
+    return L"";
+  }
+  return file.data();
 }
 void submit() {
   if (busy)
@@ -86,7 +104,13 @@ void submit() {
   if (question.find_first_not_of(L" \n\r\t") == wstring::npos)
     return;
   auto name = folder();
-  string q = utf(question), image = utf(pic), audio = utf(snd);
+  int current_mode=mode;
+  wstring destination;
+  if(current_mode>=2) {
+    destination=save_media(current_mode==3);
+    if(destination.empty()) return;
+  }
+  string q = utf(question), image = utf(pic), audio = utf(snd), out=utf(destination);
   append(L"你    " + question + L"\r\n");
   if (!pic.empty() || !snd.empty())
     append(L"附件    " + basename(pic) + L"   /   " + basename(snd) + L"\r\n");
@@ -96,12 +120,19 @@ void submit() {
   for (int id : {Model, Open, New, Send, Raw})
     EnableWindow(GetDlgItem(win, id), FALSE);
   refresh();
-  job = std::thread([name, q, image, audio] {
+  job = std::thread([name, q, image, audio, out, current_mode] {
     auto response = std::make_unique<Answer>();
     try {
+      if(current_mode>=2) {
+        std::unique_ptr<nl_synth,decltype(&nl_synth_close)> synth(nl_synth_open(name.c_str()),nl_synth_close);
+        if(!synth) throw std::runtime_error(nl_error());
+        int n=nl_synth_render(synth.get(),current_mode==3,q.c_str(),image.c_str(),audio.c_str(),out.c_str(),nullptr);
+        if(n<0) throw std::runtime_error(nl_error());
+        response->text=L"已保存 "+wide(out); response->saved=true;
+      } else {
       if (!model)
         model = load_model(name);
-      nl_options opt{64, 24, 0, .9f, 1.08f, raw, 0};
+      nl_options opt{64, 24, 0, .9f, 1.08f, current_mode==1, 0};
       auto answer = nl_generate(model.get(), q.c_str(), image.c_str(),
                                 audio.c_str(), &opt);
       if (!answer)
@@ -109,6 +140,7 @@ void submit() {
       response->text = wide(*answer ? answer : "（空输出）");
       response->uncertain = nl_uncertain(model.get());
       response->saved = nl_history_saved(model.get());
+      }
     } catch (const std::exception &e) {
       response->error = true;
       try {
@@ -148,14 +180,19 @@ void command(int id, int event) {
     return;
   }
   if (id == Raw && !busy) {
-    raw = !raw;
-    SetWindowTextW(GetDlgItem(win, Raw),
-                   raw ? L"模式    文本续写" : L"模式    对话");
-    clear();
+    mode=(mode+1)%4;
+    if(selected!=4) {
+      if(mode>=2) selected=3;
+      else if(selected==3) selected=0;
+      SendMessageW(modelbox,CB_SETCURSEL,selected,0);
+    }
+    model.reset(); mode_label(); clear();
   }
   if (id == Model && !busy && event == CBN_SELCHANGE) {
     selected = int(SendMessageW(modelbox, CB_GETCURSEL, 0, 0));
-    model.reset();
+    if(selected==3 && mode<2) mode=2;
+    if(selected<3 && mode>=2) mode=0;
+    mode_label(); model.reset();
     clear();
   }
   if (id == Open && !busy) {
@@ -163,10 +200,10 @@ void command(int id, int event) {
     if (p.empty())
       return;
     custom = fs::path(p).parent_path().wstring();
-    SendMessageW(modelbox, CB_DELETESTRING, 3, 0);
+    SendMessageW(modelbox, CB_DELETESTRING, 4, 0);
     SendMessageW(modelbox, CB_ADDSTRING, 0, (LPARAM)L"自定义模型");
-    selected = 3;
-    SendMessageW(modelbox, CB_SETCURSEL, 3, 0);
+    selected = 4;
+    SendMessageW(modelbox, CB_SETCURSEL, 4, 0);
     model.reset();
     clear();
   }
@@ -188,6 +225,11 @@ void command(int id, int event) {
     PlaySoundW(nullptr, nullptr, 0);
   }
   if (id == Demo) {
+    if(mode>=2) {
+      pic.clear(); snd.clear();
+      fill(mode==2?L"生成红色横条":L"生成先低后高的声音");
+      refresh(); return;
+    }
     pic = wide(join(assets(), selected == 0 || selected == 3 ? "demo16/assets/example.png" : "order/test2.bmp"));
     snd = wide(join(assets(), selected == 0 || selected == 3 ? "demo16/assets/example.wav" : "order/test1.wav"));
     fill(L"描述图像和声音");
@@ -246,7 +288,7 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM w, LPARAM l) {
       return item;
     };
     modelbox = child(L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL, Model);
-    for (auto s : {L"AV16 示例", L"joint-1m 旧版", L"joint 旧版"})
+    for (auto s : {L"AV16 示例", L"joint-1m 旧版", L"joint 旧版", L"AV17 生成示例"})
       SendMessageW(modelbox, CB_ADDSTRING, 0, (LPARAM)s);
     SendMessageW(modelbox, CB_SETCURSEL, 0, 0);
     logbox = child(L"EDIT", L"",
@@ -276,7 +318,7 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM w, LPARAM l) {
     button(AskImage, L"图里是什么？");
     button(Describe, L"描述图像和声音");
     append(L"\r\n  欢迎使用 neulon。输入文字，或在左侧载入示例。\r\n\r\n  "
-           L"AV16 示例只学习过彩色条纹与高低音，陌生输入可能产生无意义内容。\r\n\r"
+           L"点击模式可切换图像和音频生成。示例仅学习简单合成样本。\r\n\r"
            L"\n");
     return 0;
   }
@@ -306,7 +348,7 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM w, LPARAM l) {
     sub(L"当前附件", 253);
     sub(basename(pic), 322);
     sub(basename(snd), 389);
-    label(dc, L"0.1.4-alpha    /    CPU",
+    label(dc, L"0.1.7-alpha    /    CPU",
           {px(20), area.bottom - px(50), px(221), area.bottom - px(12)}, muted,
           small);
     label(dc, L"本地对话", {px(254), px(6), px(410), px(45)}, ink, heading);

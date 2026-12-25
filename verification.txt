@@ -1,42 +1,42 @@
-neulon 0.1.6-alpha verification
+neulon 0.1.7-alpha verification
 
-Base snapshot
+Source
   https://github.com/97neko75/neulon
-  d7dedd34ab5859e75fd6ca90c16acc8e3753784a
+  Base 9e45149bfd71ed44b6b55822a6b2dee6a959be19
 
-Linux native build
-  GCC 14.2, CMake, Ninja, Release
-  CTest 10/10 passed
-  gradients, omni_grad, av16_grad, c_abi
-  verify, test_lm, test_omni, test_native, test_av16, demo16_exact
+Linux native
+  GCC 14.2.0, CMake 4.5.1, Ninja, Release
+  CTest 13/13 passed
+  Gradient checks, C ABI, legacy models, AV16 and AV17 integration,
+  train/resume equivalence, malformed files, no-overwrite checks,
+  PNG/WAV codecs and local HTTP rendering passed.
+  AddressSanitizer and UndefinedBehaviorSanitizer
+  synth_c_abi, test_synth17, demo17_generate 3/3 passed.
 
-AV16 checks
-  Multimodal finite differences passed for image/audio projections
-  and encoder attention weights. KV/full-forward parity and causal
-  masking passed.
-  PNG/JPEG/BMP, PCM16 WAV, invalid media, truncated checkpoints,
-  context validation, training/resume equivalence, evaluation and
-  loopback HTTP requests passed.
-  One-epoch smoke training for av16-1m and av16-3m passed.
-  Test vocabulary 262 produced 961414 and 2868582 parameters.
-  Legacy NEULM013 inference and tests passed.
+Included NEULM017 model
+  101606 parameters, width 32, 2 layers, context 512, 64 codes per modality
+  16 x 16 RGB output, 16 kHz mono PCM16 audio output
+  80 training rows, 20 validation rows, 301 epochs, 3010 optimizer steps
+  First epoch: micro, side 16, codes 64, batch 8, learning rate 0.003
+  Remaining 300 epochs: resume, batch 8, learning rate 0.002
+  Full training log in demo17/training.txt
+  Validation image token loss 0.401077, accuracy 80.00%
+  Validation audio token loss 1.544886, accuracy 60.00%
 
-Included model
-  NEULM016, 99916 parameters, vocab 364, width 32, 2 decoder layers,
-  4 heads, context 256. Training 120 epochs plus 25 resume epochs,
-  11295 optimizer steps. Two modality encoders are included.
-  Separate synthetic validation: joint 16/16, image 16/16, audio 16/16.
-  Crossed image/audio combinations 16/16.
-  Five-turn in-domain chat smoke 5/5.
-  Validation uses generated colored stripes and frequency signals.
-  These results do not establish real-world image recognition,
-  speech recognition, or open-domain chat capability.
+Synthetic generation evaluation
+  Text-to-image color and orientation 8/8
+  Text-to-audio frequency direction 2/2
+  Cross-modal color/orientation or frequency direction 4/4
+  Held-out yellow image reconstruction PSNR 42.93 dB
+  Held-out audio reconstruction frequency direction passed
+  Run python demo17/evaluate.py path/to/neulon-cli to repeat.
+  These are simple generated stripes and tones. They do not establish
+  general image synthesis, speech, music generation or open-domain chat.
 
-Windows x64 build
-  Zig 0.13.0 cross-compiled x86_64-windows-gnu, C++23.
-  DLL and all four executables produced as PE32+ x86-64.
-  GUI subsystem verified as Windows GUI, CLI programs as Windows CUI.
-  Imported dependencies inspected. C SDK example cross-linked successfully.
-  Windows execution and the Win32 interface were not tested on a
-  Windows host. Run check.cmd on Windows and inspect the GUI there.
-  Runtime target Windows 10/11 x64 with system Universal CRT.
+Windows x64
+  Zig 0.13.0 cross-compiled for x86_64-windows-gnu, C++23.
+  Produced PE32+ x86-64 DLL and four executables.
+  Windows GUI and console subsystem types and DLL imports inspected.
+  C synthesis SDK example cross-linked successfully.
+  Windows execution and the Win32 interface were not tested on Windows.
+  Run check.cmd and inspect the GUI on Windows 10/11 x64.

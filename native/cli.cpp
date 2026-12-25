@@ -1,8 +1,12 @@
 #include "apps.hpp"
+#include <climits>
+#include "synth_cli.hpp"
 int main(int argc, char **argv) try {
   auto a = args(argc, argv);
   string cmd = a.size() > 1 ? a[1] : "chat";
     if (cmd=="selftest") {char *p=a[0].data();return nl_legacy(1, &p);}
+  if(cmd=="render-image" || cmd=="render-audio" || cmd=="codec-image" ||
+     cmd=="codec-audio" || cmd=="synth-info") return synth_cli(a);
   if (cmd == "--version") {
     puts(nl_version());
     return 0;
@@ -12,6 +16,8 @@ int main(int argc, char **argv) try {
          "  --model DIR --image PNG/JPEG/BMP --audio WAV --limit N --temp T --top-k K "
          "--top-p P --penalty R\n"
          "chat: /reset /image PATH /audio PATH /clear /exit\n"
+         "synthesis: synth-info | render-image TEXT | render-audio TEXT | codec-image FILE | codec-audio FILE\n"
+         "  --model DIR --output NEW_FILE --image INPUT --audio INPUT --limit N --temp T --top-k K --seed N\n"
          "engine: bench | omni-info FILE | omni-check FILE | eval MODEL DATA | "
          "score MODEL DATA");
     return 0;
