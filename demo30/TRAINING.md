@@ -39,7 +39,7 @@ batch 为每批样本数，范围 2 到 16。生成样本逐条前反向传播�
 demo30/train.jsonl、valid.jsonl、test.jsonl 使用不同变体的合成色条与音调。replay 文件为少量对话回放。样本生成脚本为 make_pairs.py。以下命令复现训练，输出目录须不存在。
 
 ```powershell
-.\neulon-train.exe train30 demo30/replay.jsonl run-030 --init demo20/model/best --pairs demo30/train.jsonl --validation demo30/replay-valid.jsonl --pair-validation demo30/valid.jsonl --epochs 20 --batch 4 --lr 0.0003 --warmup 10 --align-weight 0.5 --patience 5
+.\neulon-train.exe train30 demo30/replay.jsonl run-030 --init demo20/model --pairs demo30/train.jsonl --validation demo30/replay-valid.jsonl --pair-validation demo30/valid.jsonl --epochs 20 --batch 4 --lr 0.0003 --warmup 10 --align-weight 0.5 --patience 5
 .\neulon-train.exe eval30 - run-030/best --pairs demo30/test.jsonl
 ```
 

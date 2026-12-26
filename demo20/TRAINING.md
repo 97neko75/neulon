@@ -38,5 +38,5 @@ Copy-Item run-base/best/model.bin run-tuned/best/model.bin
 随包模型从上述验证集最佳检查点中选出。训练摘要、独立测试结果和测试环境见项目根目录 verification.txt。要重新测量精确回答和合成媒体类别，使用 Python 和编译出的共享库。
 
 ```powershell
-python demo20/evaluate.py .\neulon.dll demo20/model/best demo20/final-test.jsonl
+python demo20/evaluate.py .\neulon.dll demo20/model demo20/final-test.jsonl
 ```

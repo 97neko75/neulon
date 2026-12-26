@@ -28,7 +28,7 @@ neulon 是原生 C++ 多模态深度学习框架，提供语言、图像、音�
 ```powershell
 $env:NEULON_BACKEND = "vulkan"
 $env:NEULON_GPU_STATS = "1"
-.\neulon-train.exe train30 demo30/replay.jsonl my-run --init demo20/model/best --pairs demo30/train.jsonl --validation demo30/replay-valid.jsonl --pair-validation demo30/valid.jsonl --epochs 2 --batch 4
+.\neulon-train.exe train30 demo30/replay.jsonl my-run --init demo20/model --pairs demo30/train.jsonl --validation demo30/replay-valid.jsonl --pair-validation demo30/valid.jsonl --epochs 2 --batch 4
 Remove-Item Env:NEULON_BACKEND, Env:NEULON_GPU_STATS
 ```
 
@@ -37,9 +37,9 @@ Remove-Item Env:NEULON_BACKEND, Env:NEULON_GPU_STATS
 ## 模型与服务
 
 ```powershell
-.\neulon-cli.exe chat20 demo30/model/best
-.\neulon-cli.exe search30 demo30/model/best text "红色横条" image demo16/assets/0-0-0-0.png demo16/assets/1-0-0-0.png
-.\neulon-server.exe --model20 demo30/model/best --port 8713
+.\neulon-cli.exe chat20 demo30/model
+.\neulon-cli.exe search30 demo30/model text "红色横条" image demo16/assets/0-0-0-0.png demo16/assets/1-0-0-0.png
+.\neulon-server.exe --model20 demo30/model --port 8713
 ```
 
 服务仅监听 IPv4 回环。GET /v3/model 返回模型信息，POST /v3/embed 支持 text、image、audio，原有 /v2/chat、/v2/render、/v2/model 继续可用。训练数据、参数与断点恢复见 [demo30/TRAINING.md](demo30/TRAINING.md)。SDK 文档见 [sdk/API.md](sdk/API.md)。

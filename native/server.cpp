@@ -280,7 +280,7 @@ int main(int argc, char **argv) try {
   int port = 8713;
   string dir = join(assets(), "demo16/model"), synth_dir=join(assets(),"demo17/model"),
          dir20=join(assets(),"demo20/model"),dir50;
-  auto preferred=join(assets(),"demo30/model/best");
+  auto preferred=join(assets(),"demo30/model");
   if(fs::exists(util::u8(join(preferred,"model.bin")))) dir20=preferred;
   for (size_t i = 1; i < a.size(); i++) {
     if (a[i] == "--help") {

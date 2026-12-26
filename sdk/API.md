@@ -55,7 +55,7 @@ gcc -std=c11 sdk/synth_example.c ./neulon.dll -o synth-example.exe
 
 ```powershell
 gcc -std=c11 sdk/unified_example.c ./neulon.dll -o unified-example.exe
-.\unified-example.exe demo20/model/best
+.\unified-example.exe demo20/model
 ```
 
 
@@ -69,7 +69,7 @@ nl30_default_options 初始化 nl30_options。修改所需字段后调用 nl30_t
 
 ```powershell
 gcc -std=c11 sdk/train030_example.c ./neulon.dll -o embed-example.exe
-.\embed-example.exe demo30/model/best
+.\embed-example.exe demo30/model
 ```
 
 ## 0.4 后端接口

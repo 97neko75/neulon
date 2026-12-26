@@ -17,7 +17,7 @@ GPU 版动态加载 Windows 的 vulkan-1.dll，或 Linux 的 libvulkan.so.1。�
 .\neulon-cli.exe vk-check
 .\neulon-cli.exe vk-bench 256 5
 $env:NEULON_BACKEND = "vulkan"
-.\neulon-cli.exe chat20 demo30/model/best
+.\neulon-cli.exe chat20 demo30/model
 Remove-Item Env:NEULON_BACKEND
 ```
 

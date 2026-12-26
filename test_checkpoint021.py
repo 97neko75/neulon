@@ -83,5 +83,5 @@ with tempfile.TemporaryDirectory(prefix="neulon-021-测试-") as tmp:
     check_file(target.read_bytes())
     assert "CRC32 verified" in run(cli, "verify20", bad).stdout
     # The shipped 020 checkpoint is unchanged and can still be opened.
-    assert "legacy-unverified" in run(cli, "verify20", root / "demo20/model/best").stdout
+    assert "legacy-unverified" in run(cli, "verify20", root / "demo20/model").stdout
 print("NEULM021 CRC32, corruption rejection, legacy loading and migration passed")

@@ -89,10 +89,10 @@ string folder() {
   if(selected==5) return utf(custom);
   if(selected==6) return join(assets(),"demo50/model-example");
   if(selected==0) {
-    auto preferred=join(assets(),"demo30/model/best");
+    auto preferred=join(assets(),"demo30/model");
     if(fs::exists(util::u8(join(preferred,"model.bin")))) return preferred;
   }
-  const char *paths[]={"demo20/model/best","demo16/model","joint-1m","joint","demo17/model"};
+  const char *paths[]={"demo20/model","demo16/model","joint-1m","joint","demo17/model"};
   return join(assets(),paths[selected]);
 }
 int stream20(const char *chunk,void *) {

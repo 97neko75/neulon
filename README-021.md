@@ -21,8 +21,8 @@ neulon 是原生 C++ 深度学习框架，面向语言、图像和音频。NEULM
 新训练、续训和导出使用 NEULM021 检查点，写入 CRC32 校验。加载时先验证校验值，再分配模型张量。0.2.0 的 NEULM020 仍可加载和续训，旧文件没有校验值。0.2.0 程序无法读取 NEULM021。CRC32 用于发现意外损坏，不提供防篡改或身份认证。
 
 ```powershell
-.\neulon-cli.exe verify20 demo20/model/best
-.\neulon-cli.exe convert20 demo20/model/best upgraded-model
+.\neulon-cli.exe verify20 demo20/model
+.\neulon-cli.exe convert20 demo20/model upgraded-model
 .\neulon-cli.exe verify20 upgraded-model
 .\neulon-cli.exe chat20 upgraded-model
 .\check.cmd
@@ -35,14 +35,14 @@ neulon 是原生 C++ 深度学习框架，面向语言、图像和音频。NEULM
 在解压目录打开 PowerShell。
 
 ```powershell
-.\neulon-cli.exe info20 demo20/model/best
-.\neulon-cli.exe chat20 demo20/model/best
-.\neulon-cli.exe ask20 demo20/model/best "什么是张量？"
-.\neulon-cli.exe ask20 demo20/model/best "图里是什么？" --image demo16/assets/2-1-0-4.png
-.\neulon-cli.exe ask20 demo20/model/best "声音怎么变？" --audio demo16/assets/0-0-0-4.wav
-.\neulon-cli.exe render20 demo20/model/best image "生成红色横条" --output red.png
-.\neulon-cli.exe render20 demo20/model/best audio "生成先低后高的声音" --max-tokens 2 --output rising.wav
-.\neulon-cli.exe render20 demo20/model/best image "根据声音生成图像" --audio demo16/assets/0-0-0-4.wav --output from-audio.png
+.\neulon-cli.exe info20 demo20/model
+.\neulon-cli.exe chat20 demo20/model
+.\neulon-cli.exe ask20 demo20/model "什么是张量？"
+.\neulon-cli.exe ask20 demo20/model "图里是什么？" --image demo16/assets/2-1-0-4.png
+.\neulon-cli.exe ask20 demo20/model "声音怎么变？" --audio demo16/assets/0-0-0-4.wav
+.\neulon-cli.exe render20 demo20/model image "生成红色横条" --output red.png
+.\neulon-cli.exe render20 demo20/model audio "生成先低后高的声音" --max-tokens 2 --output rising.wav
+.\neulon-cli.exe render20 demo20/model image "根据声音生成图像" --audio demo16/assets/0-0-0-4.wav --output from-audio.png
 ```
 
 交互命令支持 `/reset`、`/image 路径`、`/audio 路径`、`/clear` 和 `/exit`。媒体附件会用于后续请求，直到清除。对话历史只保存文字，附件需在当前请求提供。生成结束后才保存完整轮次。达到长度上限时保留已显示文字，当前轮不写入历史。
@@ -77,7 +77,7 @@ neulon 是原生 C++ 深度学习框架，面向语言、图像和音频。NEULM
 ## 本机 HTTP API
 
 ```powershell
-.\neulon-server.exe --model20 demo20/model/best --port 8713
+.\neulon-server.exe --model20 demo20/model --port 8713
 Invoke-RestMethod http://127.0.0.1:8713/v2/model
 $body = @{messages=@(@{role="user";content="你好"});max_tokens=64} | ConvertTo-Json -Depth 5 -Compress
 Invoke-RestMethod http://127.0.0.1:8713/v2/chat -Method Post -ContentType "application/json; charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($body))

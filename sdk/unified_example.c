@@ -7,7 +7,7 @@ static int stream(const char *chunk, void *user) {
     return 0;
 }
 int main(int argc, char **argv) {
-    nl20 *m = nl20_open(argc > 1 ? argv[1] : "demo20/model/best");
+    nl20 *m = nl20_open(argc > 1 ? argv[1] : "demo20/model");
     if (!m) { fprintf(stderr, "%s\n", nl_error()); return 1; }
     puts(nl20_info(m));
     nl20_message messages[] = {{"user", "你好"}};

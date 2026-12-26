@@ -7,7 +7,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from binding import Library, Options
 root=Path(__file__).resolve().parent
 lib=Library(sys.argv[1]);l=lib.lib
-model=lib.open(Path(sys.argv[2]) if len(sys.argv)>2 else root/"model/best")
+model=lib.open(Path(sys.argv[2]) if len(sys.argv)>2 else root/"model")
 dataset=Path(sys.argv[3]).resolve() if len(sys.argv)>3 else root/"valid.jsonl"
 rows=[json.loads(s) for s in dataset.read_text(encoding="utf8").splitlines()]
 def norm(s):

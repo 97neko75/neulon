@@ -22,11 +22,11 @@ neulon 是原生 C++ 多模态深度学习框架，提供语言、图像、音�
 | neulon.dll | C ABI 框架接口 |
 
 ```powershell
-.\neulon-cli.exe info20 demo30/model/best
-.\neulon-cli.exe chat20 demo30/model/best
-.\neulon-cli.exe search30 demo30/model/best text "红色横条" image demo16/assets/0-0-0-0.png demo16/assets/1-0-0-0.png
-.\neulon-cli.exe embed30 demo30/model/best audio demo30/assets/tone-0-0-0.wav
-.\neulon-train.exe eval30 - demo30/model/best --pairs demo30/test.jsonl
+.\neulon-cli.exe info20 demo30/model
+.\neulon-cli.exe chat20 demo30/model
+.\neulon-cli.exe search30 demo30/model text "红色横条" image demo16/assets/0-0-0-0.png demo16/assets/1-0-0-0.png
+.\neulon-cli.exe embed30 demo30/model audio demo30/assets/tone-0-0-0.wav
+.\neulon-train.exe eval30 - demo30/model --pairs demo30/test.jsonl
 ```
 
 检索按归一化向量的余弦相似度从高到低排序。文本、图像和音频均可作为查询或候选。图片支持 PNG、JPEG、BMP，音频支持最长 10 秒的 PCM16 WAV。编码器会缩放图像并提取音频频谱。模型是否学会对应关系取决于训练数据。
@@ -36,7 +36,7 @@ neulon 是原生 C++ 多模态深度学习框架，提供语言、图像、音�
 详细格式和参数见 [demo30/TRAINING.md](demo30/TRAINING.md)。从已有模型启动一轮新训练
 
 ```powershell
-.\neulon-train.exe train30 demo30/replay.jsonl my-run --init demo20/model/best --pairs demo30/train.jsonl --validation demo30/replay-valid.jsonl --pair-validation demo30/valid.jsonl --epochs 20 --batch 4 --lr 0.0003 --warmup 10 --align-weight 0.5 --patience 5
+.\neulon-train.exe train30 demo30/replay.jsonl my-run --init demo20/model --pairs demo30/train.jsonl --validation demo30/replay-valid.jsonl --pair-validation demo30/valid.jsonl --epochs 20 --batch 4 --lr 0.0003 --warmup 10 --align-weight 0.5 --patience 5
 .\neulon-train.exe resume30 demo30/replay.jsonl my-run --pairs demo30/train.jsonl --validation demo30/replay-valid.jsonl --pair-validation demo30/valid.jsonl
 ```
 
@@ -45,7 +45,7 @@ neulon 是原生 C++ 多模态深度学习框架，提供语言、图像、音�
 ## 本地 API
 
 ```powershell
-.\neulon-server.exe --model20 demo30/model/best --port 8713
+.\neulon-server.exe --model20 demo30/model --port 8713
 $body = @{kind="text";input="红色横条"} | ConvertTo-Json -Compress
 Invoke-RestMethod http://127.0.0.1:8713/v3/embed -Method Post -ContentType "application/json; charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($body))
 ```

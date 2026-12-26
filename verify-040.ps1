@@ -33,21 +33,21 @@ try {
         if ($version -ne "0.4.0-alpha") { throw "Unexpected version: $version" }
         Invoke-NeulonTool $cli @("selftest") | Out-Host
         Write-Host "[2/5] Model loading and validation"
-        Invoke-NeulonTool $cli @("verify20","demo20/model/best") | Out-Host
+        Invoke-NeulonTool $cli @("verify20","demo20/model") | Out-Host
         $converted = Join-Path $tmp "converted"
-        Invoke-NeulonTool $cli @("convert20","demo20/model/best",$converted) | Out-Host
+        Invoke-NeulonTool $cli @("convert20","demo20/model",$converted) | Out-Host
         Invoke-NeulonTool $cli @("verify20",$converted) | Out-Host
-        Invoke-NeulonTool $cli @("verify20","demo30/model/best") | Out-Host
-        Invoke-NeulonTool $cli @("embed30","demo30/model/best","text","红色横条") | Out-Host
-        Invoke-NeulonTool $train @("eval30","-","demo30/model/best","--pairs","demo30/test.jsonl") | Out-Host
-        Invoke-NeulonTool $cli @("ask20","demo20/model/best","你好") | Out-Host
-        Invoke-NeulonTool $train @("eval20","demo20/valid.jsonl","demo20/model/best") | Out-Host
+        Invoke-NeulonTool $cli @("verify20","demo30/model") | Out-Host
+        Invoke-NeulonTool $cli @("embed30","demo30/model","text","红色横条") | Out-Host
+        Invoke-NeulonTool $train @("eval30","-","demo30/model","--pairs","demo30/test.jsonl") | Out-Host
+        Invoke-NeulonTool $cli @("ask20","demo20/model","你好") | Out-Host
+        Invoke-NeulonTool $train @("eval20","demo20/valid.jsonl","demo20/model") | Out-Host
         Invoke-NeulonTool $cli @("model-info","--model","demo16/model") | Out-Host
         Write-Host "[3/5] PNG and WAV output"
         $image = Join-Path $tmp "image.png"
         $audio = Join-Path $tmp "audio.wav"
-        Invoke-NeulonTool $cli @("render20","demo20/model/best","image","生成红色横条","--output",$image) | Out-Host
-        Invoke-NeulonTool $cli @("render20","demo20/model/best","audio","生成先低后高的声音","--max-tokens","2","--output",$audio) | Out-Host
+        Invoke-NeulonTool $cli @("render20","demo20/model","image","生成红色横条","--output",$image) | Out-Host
+        Invoke-NeulonTool $cli @("render20","demo20/model","audio","生成先低后高的声音","--max-tokens","2","--output",$audio) | Out-Host
         Assert-FileMagic $image "89-50-4E-47-0D-0A-1A-0A"
         Assert-FileMagic $audio "52-49-46-46"
         $wave = [IO.File]::ReadAllBytes($audio)
@@ -57,7 +57,7 @@ try {
         $listener.Start()
         $port = $listener.LocalEndpoint.Port
         $listener.Stop()
-        $server = Start-Process -FilePath (Join-Path $root "neulon-server.exe") -ArgumentList @("--port",$port,"--model20","demo30/model/best") -WorkingDirectory $root -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $tmp "server.out") -RedirectStandardError (Join-Path $tmp "server.err")
+        $server = Start-Process -FilePath (Join-Path $root "neulon-server.exe") -ArgumentList @("--port",$port,"--model20","demo30/model") -WorkingDirectory $root -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $tmp "server.out") -RedirectStandardError (Join-Path $tmp "server.err")
         $ready = $false
         $uri = "http://127.0.0.1:$port"
         for ($i = 0; $i -lt 50; $i++) {

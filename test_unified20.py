@@ -83,7 +83,7 @@ with tempfile.TemporaryDirectory(prefix="neulon20-测试-") as tmp:
         else: raise AssertionError("Origin accepted")
     finally: proc.terminate();proc.wait(timeout=10)
 # The shipped checkpoint provides a deterministic nonempty response for cancellation tests.
-pre=lib.open(root/"demo20/model/best")
+pre=lib.open(root/"demo20/model")
 try:
     chunks=[]
     @Callback
