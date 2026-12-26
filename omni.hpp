@@ -15,30 +15,27 @@ inline T rms(T a) {
   int d = a->d;
   auto y = tensor(a->n, d);
   y->inputs = {a};
-  V inv(a->n);
-  for (int i = 0; i < a->n; i++) {
-    int p = i * d;
-    float s = 0;
-    for (int j = 0; j < d; j++)
-      s += a->x[p + j] * a->x[p + j];
-    inv[i] = 1 / std::sqrt(s / d + 1e-5f);
-    for (int j = 0; j < d; j++)
-      y->x[p + j] = a->x[p + j] * inv[i];
-  }
-  y->grad = [a, d, inv, z = y->x](const V &g) {
-    for (int i = 0; i < a->n; i++) {
-      int p = i * d;
-      float dot = 0;
-      for (int j = 0; j < d; j++)
-        dot += g[p + j] * z[p + j];
-      for (int j = 0; j < d; j++)
-        a->g[p + j] += inv[i] * (g[p + j] - z[p + j] * (dot / d));
+  auto inverse=[a,d](int p) {
+    float s=0;for(int j=0;j<d;j++) s+=a->x[p+j]*a->x[p+j];
+    return 1/std::sqrt(s/d+1e-5f);
+  };
+  if(!gpu::run(9,a->n,{gpu::input(a->x),gpu::output(y->x)},{uint32_t(d)}))
+    for(int i=0;i<a->n;i++) {
+      int p=i*d;float inv=inverse(p);
+      for(int j=0;j<d;j++) y->x[p+j]=a->x[p+j]*inv;
+    }
+  y->grad=[a,d,inverse,z=y->x](const V &g) {
+    if(gpu::run(10,a->n,{gpu::input(a->x),gpu::input(g),gpu::inout(a->g)},{uint32_t(d)})) return;
+    for(int i=0;i<a->n;i++) {
+      int p=i*d;float dot=0,inv=inverse(p);
+      for(int j=0;j<d;j++) dot+=g[p+j]*z[p+j];
+      for(int j=0;j<d;j++) a->g[p+j]+=inv*(g[p+j]-z[p+j]*(dot/d));
     }
   };
   return y;
 }
 inline T rotate(T a, int len, int heads, int offset = 0) {
-  check(len > 0 && a->d % (2 * heads) == 0);
+  check(len > 0 && heads > 0 && a->d % (2 * heads) == 0 && offset>=0);
   auto y = tensor(a->n, a->d);
   y->inputs = {a};
   int h = a->d / heads;
@@ -54,11 +51,15 @@ inline T rotate(T a, int len, int heads, int offset = 0) {
       }
     }
   };
+  if(!gpu::run(13,a->x.size()/2,{gpu::input(a->x),gpu::output(y->x)},
+               {uint32_t(a->d),uint32_t(heads),uint32_t(len),uint32_t(offset)}))
   each([&](int p, float c, float s) {
     y->x[p] = c * a->x[p] - s * a->x[p + 1];
     y->x[p + 1] = s * a->x[p] + c * a->x[p + 1];
   });
   y->grad = [=](const V &g) {
+    if(gpu::run(14,g.size()/2,{gpu::input(g),gpu::inout(a->g)},
+                {uint32_t(a->d),uint32_t(heads),uint32_t(len),uint32_t(offset)})) return;
     each([&](int p, float c, float s) {
       a->g[p] += c * g[p] + s * g[p + 1];
       a->g[p + 1] += c * g[p + 1] - s * g[p];
@@ -70,15 +71,18 @@ inline T swiglu(T a, T b) {
   check(a->n == b->n && a->d == b->d);
   auto y = tensor(a->n, a->d);
   y->inputs = {a, b};
-  V sig(a->x.size());
-  for (size_t i = 0; i < sig.size(); i++) {
-    sig[i] = 1 / (1 + std::exp(-a->x[i]));
-    y->x[i] = a->x[i] * sig[i] * b->x[i];
-  }
-  y->grad = [a, b, sig](const V &g) {
-    for (size_t i = 0; i < g.size(); i++) {
-      a->g[i] += g[i] * b->x[i] * sig[i] * (1 + a->x[i] * (1 - sig[i]));
-      b->g[i] += g[i] * a->x[i] * sig[i];
+  if(!gpu::run(6,a->x.size(),{gpu::input(a->x),gpu::input(b->x),gpu::output(y->x)}))
+    for(size_t i=0;i<a->x.size();i++) {
+      float sig=1/(1+std::exp(-a->x[i]));y->x[i]=a->x[i]*sig*b->x[i];
+    }
+  y->grad=[a,b](const V &g) {
+    bool da=gpu::run(7,g.size(),{gpu::input(a->x),gpu::input(b->x),gpu::input(g),gpu::inout(a->g)});
+    bool db=gpu::run(8,g.size(),{gpu::input(a->x),gpu::input(b->x),gpu::input(g),gpu::inout(b->g)});
+    if(da && db) return;
+    for(size_t i=0;i<g.size();i++) {
+      float sig=1/(1+std::exp(-a->x[i]));
+      if(!da) a->g[i]+=g[i]*b->x[i]*sig*(1+a->x[i]*(1-sig));
+      if(!db) b->g[i]+=g[i]*a->x[i]*sig;
     }
   };
   return y;
@@ -91,6 +95,8 @@ struct KV {
     values.insert(values.end(), v->x.begin(), v->x.end());
     int n = keys.size() / d;
     auto y = tensor(1, d);
+    if(gpu::run(39,heads,{gpu::input(q->x),gpu::input(keys),gpu::input(values),gpu::output(y->x)},
+                {uint32_t(d),uint32_t(heads),uint32_t(n)})) return y;
     V scores(n);
     for (int start = 0; start < d; start += h) {
       float mx = -INFINITY, total = 0;

@@ -28,6 +28,17 @@ typedef struct nl_options {
 /* UTF-8, caller owns all input buffers. One handle per session.
  * On failure returns NULL or -1. nl_error is per thread. */
 NL const char *nl_version(void);
+/* Mode is thread-local: auto, cpu or vulkan. Vulkan mode fails on GPU errors.
+ * JSON pointers belong to the calling thread and are replaced by the next
+ * backend info/stats call. CPU-only builds reject vulkan mode. */
+NL int nl_backend_set(const char *mode);
+/* Release process-wide GPU resources before unloading the DLL. No calls may
+ * be in flight. The next GPU operation initializes the backend again. */
+NL int nl_backend_release(void);
+NL const char *nl_backend_info(void);
+NL const char *nl_backend_stats(int reset);
+NL const char *nl_backend_check(void);
+NL const char *nl_backend_bench(int size,int iterations);
 NL const char *nl_error(void);
 NL nl_model *nl_open(const char *directory);
 NL void nl_close(nl_model *model);

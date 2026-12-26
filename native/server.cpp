@@ -241,6 +241,7 @@ struct Connection {
   }
 };
 int main(int argc, char **argv) try {
+  BackendScope backend_scope;
   auto a = args(argc, argv);
   int port = 8713;
   string dir = join(assets(), "demo16/model"), synth_dir=join(assets(),"demo17/model"),

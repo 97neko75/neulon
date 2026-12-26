@@ -1,0 +1,26 @@
+#version 450
+layout(local_size_x=8,local_size_y=8) in;
+layout(set=0,binding=0,std430) buffer Arena { uint w[]; };
+layout(push_constant) uniform Args { uint op; uint count; uint b[12]; uint p[12]; } a;
+shared float left[8][8], right[8][8];
+float F(uint b,uint i) { return uintBitsToFloat(w[b+i]); }
+void main() {
+  uint n=a.p[0], k=a.p[1], d=a.p[2], ta=a.p[3], tb=a.p[4], accum=a.p[5];
+  uint row=gl_WorkGroupID.y*8+gl_LocalInvocationID.y;
+  uint col=gl_WorkGroupID.x*8+gl_LocalInvocationID.x;
+  uint r=gl_LocalInvocationID.y, c=gl_LocalInvocationID.x;
+  float sum=0.0;
+  for(uint t=0;t<k;t+=8) {
+    uint x=t+c, y=t+r;
+    left[r][c]=(row<n && x<k)?F(a.b[0],ta!=0?x*n+row:row*k+x):0.0;
+    right[r][c]=(col<d && y<k)?F(a.b[1],tb!=0?col*k+y:y*d+col):0.0;
+    barrier();
+    for(uint j=0;j<8;j++) sum+=left[r][j]*right[j][c];
+    barrier();
+  }
+  if(row<n && col<d) {
+    uint i=row*d+col;
+    if(accum!=0) sum+=F(a.b[2],i);
+    w[a.b[2]+i]=floatBitsToUint(sum);
+  }
+}

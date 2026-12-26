@@ -8,9 +8,7 @@
 #include <immintrin.h>
 #endif
 
-#ifdef NEULON_VK
-#include "gpu/vulkan.hpp"
-#endif
+#include "gpu/backend.hpp"
 namespace neulon::cpu {
 inline int threads = []() {
   auto env = std::getenv("NEULON_THREADS");
@@ -98,10 +96,7 @@ template <class F> void rows(int n, long long work, F f) {
 }
 inline void gemm(const float *a, const float *b, float *y, int n, int k,
                  int d) {
-#ifdef NEULON_VK
-  if (vk::compute(a, b, y, n, k, d))
-    return;
-#endif
+if (gpu::matrix(a,b,y,n,k,d)) return;
   rows(n, 1LL * n * k * d, [=](int lo, int hi) {
     for (int i = lo; i < hi; i++)
       for (int p = 0; p < k; p++)

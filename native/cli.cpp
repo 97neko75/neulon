@@ -4,8 +4,23 @@
 #include "cli20.hpp"
 #include "search030_cli.hpp"
 int main(int argc, char **argv) try {
+  BackendScope backend_scope;
   auto a = args(argc, argv);
   string cmd = a.size() > 1 ? a[1] : "chat";
+  if(cmd=="vk-info" || cmd=="vk-check" || cmd=="vk-bench" || cmd=="vk-stats") {
+    const char *result=nullptr;
+    if(cmd=="vk-info") result=nl_backend_info();
+    else if(cmd=="vk-check") result=nl_backend_check();
+    else if(cmd=="vk-stats") result=nl_backend_stats(0);
+    else {
+      need(a.size()<=4,"vk-bench [size] [iterations]");
+      int size=a.size()>2?integer(a[2],16,1024):256;
+      int iterations=a.size()>3?integer(a[3],1,30):5;
+      result=nl_backend_bench(size,iterations);
+    }
+    if(!result) throw std::runtime_error(nl_error());
+    puts(result);return 0;
+  }
   if(cmd=="embed30" || cmd=="search30") return search030_cli(a);
   if(cmd=="info20" || cmd=="verify20" || cmd=="convert20" || cmd=="chat20" || cmd=="ask20" || cmd=="render20") return cli20(a);
   if (cmd=="selftest") {char *p=a[0].data();return nl_legacy(1, &p);}
@@ -24,6 +39,7 @@ int main(int argc, char **argv) try {
          "  --model DIR --output NEW_FILE --image INPUT --audio INPUT --limit N --temp T --top-k K --seed N\n"
          "unified: info20 MODEL | verify20 MODEL | convert20 MODEL NEW_DIR | chat20 MODEL | ask20 MODEL TEXT | render20 MODEL image|audio TEXT\n"
          "alignment: embed30 MODEL text|image|audio INPUT | search30 MODEL QUERY_KIND QUERY CANDIDATE_KIND CANDIDATES...\n"
+         "Vulkan: vk-info | vk-check | vk-bench [size] [iterations] | vk-stats\n"
          "engine: bench | omni-info FILE | omni-check FILE | eval MODEL DATA | "
          "score MODEL DATA");
     return 0;

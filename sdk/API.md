@@ -71,3 +71,13 @@ nl30_default_options 初始化 nl30_options。修改所需字段后调用 nl30_t
 gcc -std=c11 sdk/train030_example.c ./neulon.dll -o embed-example.exe
 .\embed-example.exe demo30/model/best
 ```
+
+## 0.4 后端接口
+
+`nl_backend_set` 接受 auto、cpu、vulkan，设置当前线程的计算后端，成功返回 0，失败返回 -1。CPU 构建拒绝 vulkan。auto 允许算子失败后回退 CPU。严格模式会将错误传给调用方。
+
+`nl_backend_info` 返回设备、模式、预算等 JSON。`nl_backend_stats(reset)` 返回进程级调度次数、传输字节、峰值分配、调度耗时和回退次数，reset 非零时清零累计计数，保留峰值。两者的字符串归当前线程所有，下次调用前复制。
+
+`nl_backend_check` 执行 CPU 和 Vulkan 数值对照。`nl_backend_bench(size, iterations)` 比较端到端矩阵乘法，size 为 16 至 1024，iterations 为 1 至 30。失败返回 NULL 并设置 nl_error。调用期间临时切换后端，结束后恢复当前线程原模式。
+
+Windows SDK 调用方在所有调用结束、卸载 neulon.dll 之前调用 nl_backend_release()，释放进程级 Vulkan 资源。释放时不得有其他线程正在调用框架。后续计算可重新初始化后端。随包程序退出时自动释放。

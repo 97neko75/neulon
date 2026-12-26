@@ -2,8 +2,16 @@
 #include "train20_cli.hpp"
 #include "train030_cli.hpp"
 int main(int argc, char **argv) try {
+  BackendScope backend_scope;
   auto a = args(argc, argv);
-  if(a.size()>1 && (a[1]=="train30" || a[1]=="resume30" || a[1]=="eval30")) return train030_cli(a);
+  if(a.size()>1 && (a[1]=="train30" || a[1]=="resume30" || a[1]=="eval30")) {
+    int rc=train030_cli(a);
+    if(std::getenv("NEULON_GPU_STATS")) {
+      auto info=nl_backend_info();if(info) fprintf(stderr,"backend_info=%s\n",info);
+      auto stats=nl_backend_stats(0);if(stats) fprintf(stderr,"backend_stats=%s\n",stats);
+    }
+    return rc;
+  }
   if(a.size()>1 && (a[1]=="train20" || a[1]=="resume20" || a[1]=="eval20")) return train20_cli(a);
   if (a.size() == 1 || a[1] == "--help") {
     puts("neulon-train train|resume|eval CORPUS MODEL_DIR [--profile av16-micro|av16-small|av16-1m|av16-3m]\n"

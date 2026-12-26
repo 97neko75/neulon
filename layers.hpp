@@ -57,13 +57,23 @@ inline T broadcast(T a, T b, bool product = false) {
       f(i, p, q);
     }
   };
+  std::vector<uint32_t> layout;
+  for(size_t j=0;j<rank;j++) {layout.push_back(dims[j]);layout.push_back(A[j]);layout.push_back(B[j]);}
+  if(!gpu::run(26,y->x.size(),{gpu::input(a->x),gpu::input(b->x),gpu::output(y->x),gpu::input(layout)},
+               {uint32_t(rank),uint32_t(product)}))
   each([&](int i, int p, int q) {
     y->x[i] = product ? a->x[p] * b->x[q] : a->x[p] + b->x[q];
   });
   y->grad = [=](const V &g) {
+    bool da=gpu::run(27,a->g.size(),{gpu::input(g),gpu::input(b->x),gpu::inout(a->g),gpu::input(layout)},
+      {uint32_t(rank),uint32_t(product),uint32_t(g.size())});
+    // For the B gradient the shader needs A in b[1].
+    bool db=gpu::run(28,b->g.size(),{gpu::input(g),gpu::input(a->x),gpu::inout(b->g),gpu::input(layout)},
+      {uint32_t(rank),uint32_t(product),uint32_t(g.size())});
+    if(da && db) return;
     each([&](int i, int p, int q) {
-      a->g[p] += g[i] * (product ? b->x[q] : 1);
-      b->g[q] += g[i] * (product ? a->x[p] : 1);
+      if(!da) a->g[p] += g[i] * (product ? b->x[q] : 1);
+      if(!db) b->g[q] += g[i] * (product ? a->x[p] : 1);
     });
   };
   return y;
@@ -89,11 +99,19 @@ inline T conv2d(T a, T w, int stride = 1) {
                     ((n * C + c) * H + i * stride + r) * W + j * stride + k,
                     ((o * C + c) * R + r) * S + k);
   };
-  each([&](int i, int p, int q) { y->x[i] += a->x[p] * w->x[q]; });
+  auto conv_gpu=[=](uint32_t op,size_t count,std::initializer_list<gpu::Buffer> bufs) {
+    return gpu::run(op,count,bufs,{uint32_t(N),uint32_t(C),uint32_t(H),uint32_t(W),
+      uint32_t(O),uint32_t(R),uint32_t(S),uint32_t(stride)});
+  };
+  if(!conv_gpu(21,y->x.size(),{gpu::input(a->x),gpu::input(w->x),gpu::output(y->x)}))
+    each([&](int i, int p, int q) { y->x[i] += a->x[p] * w->x[q]; });
   y->grad = [=](const V &g) {
+    bool da=conv_gpu(22,a->g.size(),{gpu::input(g),gpu::input(w->x),gpu::inout(a->g)});
+    bool dw=conv_gpu(23,w->g.size(),{gpu::input(g),gpu::input(a->x),gpu::inout(w->g)});
+    if(da && dw) return;
     each([&](int i, int p, int q) {
-      a->g[p] += g[i] * w->x[q];
-      w->g[q] += g[i] * a->x[p];
+      if(!da) a->g[p] += g[i] * w->x[q];
+      if(!dw) w->g[q] += g[i] * a->x[p];
     });
   };
   return y;
@@ -104,35 +122,32 @@ inline T pool2d(T a, bool maximum = false) {
   int H = s[2], W = s[3];
   auto y = tensor({s[0], s[1], H / 2, W / 2});
   y->inputs = {a};
-  std::vector<int> idx;
-  int i = 0;
-  for (int n = 0; n < s[0] * s[1]; n++)
-    for (int r = 0; r + 1 < H; r += 2)
-      for (int c = 0; c + 1 < W; c += 2) {
-        int p = (n * H + r) * W + c, best = p;
-        for (int q : {p, p + 1, p + W, p + W + 1}) {
-          if (a->x[q] > a->x[best])
-            best = q;
-          y->x[i] += a->x[q] * .25f;
-        }
-        if (maximum)
-          y->x[i] = a->x[best];
-        idx.push_back(maximum ? best : p);
-        i++;
-      }
-  y->grad = [=](const V &g) {
-    for (size_t j = 0; j < g.size(); j++) {
-      int p = idx[j];
-      if (maximum)
-        a->g[p] += g[j];
-      else
-        for (int q : {p, p + 1, p + W, p + W + 1})
-          a->g[q] += .25f * g[j];
+  bool device=gpu::run(24,y->x.size(),{gpu::input(a->x),gpu::output(y->x)},
+                       {uint32_t(H),uint32_t(W),uint32_t(maximum)});
+  auto each=[=](auto f) {
+    int i=0;
+    for(int n=0;n<s[0]*s[1];n++) for(int r=0;r+1<H;r+=2) for(int c=0;c+1<W;c+=2) {
+      int p=(n*H+r)*W+c,best=p;
+      for(int q:{p,p+1,p+W,p+W+1}) if(a->x[q]>a->x[best]) best=q;
+      f(i++,p,best);
     }
+  };
+  if(!device) each([&](int i,int p,int best) {
+    if(maximum) y->x[i]=a->x[best];
+    else for(int q:{p,p+1,p+W,p+W+1}) y->x[i]+=a->x[q]*.25f;
+  });
+  y->grad=[=](const V &g) {
+    if(gpu::run(25,g.size(),{gpu::input(a->x),gpu::input(g),gpu::inout(a->g)},
+                {uint32_t(H),uint32_t(W),uint32_t(maximum)})) return;
+    each([&](int i,int p,int best) {
+      if(maximum) a->g[best]+=g[i];
+      else for(int q:{p,p+1,p+W,p+W+1}) a->g[q]+=.25f*g[i];
+    });
   };
   return y;
 }
 inline T embedding(T table, std::vector<int> ids) {
+  for(int id:ids) check(id>=0 && id<table->n);
   auto y = tensor(int(ids.size()), table->d);
   y->inputs = {table};
   auto each = [ids, table](auto f) {
@@ -143,8 +158,18 @@ inline T embedding(T table, std::vector<int> ids) {
         f(i++, id * table->d + j);
     }
   };
-  each([&](int i, int p) { y->x[i] = table->x[p]; });
+  if(!gpu::run(15,y->x.size(),{gpu::input(table->x),gpu::input(ids),gpu::output(y->x)},{uint32_t(table->d)}))
+    each([&](int i, int p) { y->x[i] = table->x[p]; });
   y->grad = [=](const V &g) {
+    if(gpu::requested()) {
+      std::vector<uint32_t> offsets(size_t(table->n)+1),positions(ids.size());
+      for(int id:ids) ++offsets[size_t(id)+1];
+      for(size_t j=1;j<offsets.size();j++) offsets[j]+=offsets[j-1];
+      auto cursor=offsets;
+      for(size_t j=0;j<ids.size();j++) positions[cursor[ids[j]]++]=uint32_t(j);
+      if(gpu::run(16,table->g.size(),{gpu::input(offsets),gpu::input(positions),gpu::input(g),gpu::inout(table->g)},
+                  {uint32_t(table->d)})) return;
+    }
     each([&](int i, int p) { table->g[p] += g[i]; });
   };
   return y;
@@ -153,30 +178,24 @@ inline T norm(T a) {
   int d = a->d;
   auto y = tensor(a->n, d);
   y->inputs = {a};
-  V inv(a->n);
-  for (int i = 0; i < a->n; i++) {
-    float m = 0, s = 0;
-    int p = i * d;
-    for (int j = 0; j < d; j++)
-      m += a->x[p + j] / d;
-    for (int j = 0; j < d; j++) {
-      float v = a->x[p + j] - m;
-      s += v * v / d;
-    }
-    inv[i] = 1 / std::sqrt(s + 1e-5f);
-    for (int j = 0; j < d; j++)
-      y->x[p + j] = (a->x[p + j] - m) * inv[i];
+  auto inverse=[a,d](int p) {
+    float m=0,s=0;
+    for(int j=0;j<d;j++) m+=a->x[p+j]/d;
+    for(int j=0;j<d;j++) {float v=a->x[p+j]-m;s+=v*v/d;}
+    return 1/std::sqrt(s+1e-5f);
+  };
+  bool device=gpu::run(11,a->n,{gpu::input(a->x),gpu::output(y->x)},{uint32_t(d)});
+  if(!device) for(int i=0;i<a->n;i++) {
+    int p=i*d;float m=0;for(int j=0;j<d;j++) m+=a->x[p+j]/d;
+    float inv=inverse(p);
+    for(int j=0;j<d;j++) y->x[p+j]=(a->x[p+j]-m)*inv;
   }
-  y->grad = [a, inv, d, z = y->x](const V &g) {
-    for (int i = 0; i < a->n; i++) {
-      float m = 0, s = 0;
-      int p = i * d;
-      for (int j = 0; j < d; j++) {
-        m += g[p + j] / d;
-        s += g[p + j] * z[p + j] / d;
-      }
-      for (int j = 0; j < d; j++)
-        a->g[p + j] += inv[i] * (g[p + j] - m - s * z[p + j]);
+  y->grad=[a,d,inverse,z=y->x](const V &g) {
+    if(gpu::run(12,a->n,{gpu::input(a->x),gpu::input(g),gpu::inout(a->g)},{uint32_t(d)})) return;
+    for(int i=0;i<a->n;i++) {
+      int p=i*d;float inv=inverse(p),m=0,s=0;
+      for(int j=0;j<d;j++) {m+=g[p+j]/d;s+=g[p+j]*z[p+j]/d;}
+      for(int j=0;j<d;j++) a->g[p+j]+=inv*(g[p+j]-m-s*z[p+j]);
     }
   };
   return y;
@@ -206,7 +225,10 @@ inline T attention(T q, T k, T v, int length, int heads,
           (i / length) * length * d + b * h, L);
       }
   };
-  each([&](int p, int a, int base, int L) {
+  bool gpu_forward=gpu::run(17,size_t(n)*heads,{gpu::input(q->x),gpu::input(k->x),
+    gpu::input(v->x),gpu::input(lengths),gpu::output(y->x),gpu::inout(prob)},
+    {uint32_t(n),uint32_t(d),uint32_t(length),uint32_t(heads),uint32_t(causal)});
+  if(!gpu_forward) each([&](int p, int a, int base, int L) {
     float mx = -INFINITY, s = 0;
     for (int j = 0; j < L; j++) {
       float z = 0;
@@ -224,18 +246,25 @@ inline T attention(T q, T k, T v, int length, int heads,
     }
   });
   y->grad = [=, z = y->x](const V &g) {
+    auto args=[&](uint32_t op,V &out) {
+      return gpu::run(op,size_t(n)*heads,{gpu::input(q->x),gpu::input(k->x),gpu::input(v->x),
+        gpu::input(z),gpu::input(g),gpu::input(prob),gpu::input(lengths),gpu::inout(out)},
+        {uint32_t(n),uint32_t(d),uint32_t(length),uint32_t(heads),uint32_t(causal)});
+    };
+    bool dq=args(18,q->g),dk=args(19,k->g),dv=args(20,v->g);
+    if(dq && dk && dv) return;
     each([&](int p, int a, int base, int L) {
       for (int j = 0; j < L; j++) {
         int t = base + j * d;
         float ds = 0;
         for (int r = 0; r < h; r++) {
           ds += g[a + r] * (v->x[t + r] - z[a + r]);
-          v->g[t + r] += prob[p + j] * g[a + r];
+          if(!dv) v->g[t + r] += prob[p + j] * g[a + r];
         }
         ds *= prob[p + j] * scale;
         for (int r = 0; r < h; r++) {
-          q->g[a + r] += ds * k->x[t + r];
-          k->g[t + r] += ds * q->x[a + r];
+          if(!dq) q->g[a + r] += ds * k->x[t + r];
+          if(!dk) k->g[t + r] += ds * q->x[a + r];
         }
       }
     });

@@ -136,7 +136,7 @@ void test() {
 int legacy_main(int argc, char **argv) try {
   std::setvbuf(stderr, nullptr, _IONBF, 0);
   std::setvbuf(stdout, nullptr, _IONBF, 0);
-  std::fprintf(stderr, "[neulon 0.3.0-alpha] %s\n",
+  std::fprintf(stderr, "[neulon 0.4.0-alpha] %s\n",
                argc > 1 ? argv[1] : "selftest");
   std::string cmd = argc > 1 ? argv[1] : "";
   if (cmd.starts_with("omni-"))
@@ -169,28 +169,6 @@ int legacy_main(int argc, char **argv) try {
                 s->classes, count, s->epoch, s->opt.t);
     return 0;
   }
-#ifdef NEULON_VK
-  if (cmd == "vk-check") {
-    auto a = tensor(127, 131), b = tensor(131, 133);
-    std::mt19937 rng(9);
-    for (auto p : {a, b})
-      for (float &x : p->x)
-        x = std::uniform_real_distribution<float>(-1, 1)(rng);
-    vk::enabled = false;
-    auto cpuResult = matmul(a, b);
-    vk::enabled = true;
-    auto gpuResult = matmul(a, b);
-    float err = 0;
-    for (size_t i = 0; i < cpuResult->x.size(); i++) {
-      float e = std::abs(cpuResult->x[i] - gpuResult->x[i]);
-      check(std::isfinite(e));
-      err = std::max(err, e);
-    }
-    std::printf("Vulkan 127x131x133 max_error=%.8g\n", err);
-    check(err < .0001f);
-    return 0;
-  }
-#endif
   if (cmd == "bench") {
     auto a = tensor(256, 256), b = tensor(256, 256);
     std::mt19937 rng(88);

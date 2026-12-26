@@ -55,6 +55,7 @@ inline T matmul(T a, T b) {
   cpu::gemm(a->x.data(), b->x.data(), y->x.data(), a->n, a->d, b->d);
   y->grad = [a, b](const V &g) {
     int n = a->n, k = a->d, d = b->d;
+    if (!gpu::matrix(g.data(),b->x.data(),a->g.data(),n,d,k,false,true,true))
     cpu::rows(n, 1LL * n * k * d, [&](int lo, int hi) {
       for (int i = lo; i < hi; i++)
         for (int p = 0; p < k; p++) {
@@ -62,6 +63,7 @@ inline T matmul(T a, T b) {
           a->g[i * k + p] += sum;
         }
     });
+    if (!gpu::matrix(a->x.data(),g.data(),b->g.data(),k,n,d,true,false,true))
     cpu::rows(k, 1LL * n * k * d, [&](int lo, int hi) {
       for (int p = lo; p < hi; p++)
         for (int i = 0; i < n; i++)
@@ -75,13 +77,14 @@ inline T add(T a, T b) {
   auto y = tensor(a->n, a->d);
   y->shape = a->shape;
   y->inputs = {a, b};
-  for (size_t i = 0; i < a->x.size(); i++)
-    y->x[i] = a->x[i] + b->x[i % b->x.size()];
+  if(!gpu::run(1,a->x.size(),{gpu::input(a->x),gpu::input(b->x),gpu::output(y->x)},
+               {uint32_t(b->x.size())}))
+    for (size_t i = 0; i < a->x.size(); i++)
+      y->x[i] = a->x[i] + b->x[i % b->x.size()];
   y->grad = [a, b](const V &g) {
-    for (size_t i = 0; i < g.size(); i++) {
-      a->g[i] += g[i];
-      b->g[i % b->x.size()] += g[i];
-    }
+    if(!gpu::axpy(g,a->g)) for(size_t i=0;i<g.size();i++) a->g[i]+=g[i];
+    if(!gpu::run(2,b->g.size(),{gpu::input(g),gpu::inout(b->g)},{uint32_t(g.size())}))
+      for(size_t i=0;i<g.size();i++) b->g[i%b->g.size()]+=g[i];
   };
   return y;
 }
@@ -89,9 +92,11 @@ inline T activate(T a, bool relu = false) {
   auto y = tensor(a->n, a->d);
   y->shape = a->shape;
   y->inputs = {a};
-  for (size_t i = 0; i < a->x.size(); i++)
-    y->x[i] = relu ? std::max(0.f, a->x[i]) : std::tanh(a->x[i]);
+  if(!gpu::run(4,a->x.size(),{gpu::input(a->x),gpu::output(y->x)},{uint32_t(relu)}))
+    for (size_t i = 0; i < a->x.size(); i++)
+      y->x[i] = relu ? std::max(0.f, a->x[i]) : std::tanh(a->x[i]);
   y->grad = [a, relu, v = y->x](const V &g) {
+    if(gpu::run(5,g.size(),{gpu::input(a->x),gpu::input(g),gpu::inout(a->g)},{uint32_t(relu)})) return;
     for (size_t i = 0; i < g.size(); i++)
       a->g[i] += g[i] * (relu ? float(v[i] > 0) : 1 - v[i] * v[i]);
   };
@@ -123,8 +128,11 @@ inline T cross_entropy(T a, const std::vector<int> &labels) {
   check(int(labels.size()) == a->n);
   auto y = tensor(1, 1);
   y->inputs = {a};
-  V v = a->x;
-  for (int i = 0; i < a->n; i++) {
+  V v = a->x, row_loss(a->n);
+  bool gpu_done=gpu::run(29,a->n,{gpu::input(a->x),gpu::input(labels),gpu::output(v),gpu::output(row_loss)},
+                         {uint32_t(a->d)});
+  if(gpu_done) {for(float x:row_loss) y->x[0]+=x;}
+  else for (int i = 0; i < a->n; i++) {
     int k = labels[i];
     check(k >= 0 && k < a->d);
     float *p = v.data() + i * a->d;
@@ -138,6 +146,7 @@ inline T cross_entropy(T a, const std::vector<int> &labels) {
   }
   check(std::isfinite(y->x[0]));
   y->grad = [a, v](const V &g) {
+    if(gpu::axpy(v,a->g,g[0])) return;
     for (size_t i = 0; i < v.size(); i++)
       a->g[i] += v[i] * g[0];
   };
@@ -171,15 +180,22 @@ struct Adam {
       v.emplace_back(a->x.size());
     }
   }
-  void step(float lr) {
+  void step(float lr,float decay=0) {
     ++t;
     float c1 = 1 - std::pow(.9, t), c2 = 1 - std::pow(.999, t);
     for (size_t k = 0; k < params.size(); k++) {
       auto a = params[k];
+      float wd=a->n>1?decay:0;
+      if(gpu::run(30,a->x.size(),{gpu::inout(a->x),gpu::input(a->g),gpu::inout(m[k]),gpu::inout(v[k])},
+          {gpu::bits(lr),gpu::bits(c1),gpu::bits(c2),gpu::bits(wd)})) {
+        for(float x:a->x) check(std::isfinite(x));
+        continue;
+      }
       for (size_t i = 0; i < a->x.size(); i++) {
         float g = a->g[i], &u = m[k][i], &s = v[k][i];
         u = .9f * u + .1f * g;
         s = .999f * s + .001f * g * g;
+        a->x[i] *= 1-lr*wd;
         a->x[i] -= lr * (u / c1) / (std::sqrt(s / c2) + 1e-8f);
         check(std::isfinite(a->x[i]));
       }

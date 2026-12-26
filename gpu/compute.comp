@@ -1,0 +1,270 @@
+#version 450
+// All offsets are in 32-bit words in a single host-visible storage buffer.
+layout(local_size_x=64) in;
+layout(set=0,binding=0,std430) buffer Arena { uint w[]; };
+layout(push_constant) uniform Args { uint op; uint count; uint b[12]; uint p[12]; } a;
+float F(uint b,uint i) { return uintBitsToFloat(w[b+i]); }
+void put(uint b,uint i,float x) { w[b+i]=floatBitsToUint(x); }
+uint U(uint b,uint i) { return w[b+i]; }
+float P(uint i) { return uintBitsToFloat(a.p[i]); }
+float sigmoid(float x) { return 1.0/(1.0+exp(-x)); }
+uint broadcast_index(uint i,uint shape,uint rank,uint side) {
+  uint idx=0, stride=1;
+  for(int j=int(rank)-1;j>=0;--j) {
+    uint d=U(shape,3*uint(j)), s=U(shape,3*uint(j)+side);
+    uint c=i%d; i/=d;
+    if(s!=1) idx+=c*stride;
+    stride*=s;
+  }
+  return idx;
+}
+uint broadcast_output(uint i,uint repeat,uint shape,uint rank,uint side) {
+  uint idx=0,stride=1;
+  for(int j=int(rank)-1;j>=0;--j) {
+    uint d=U(shape,3*uint(j)), s=U(shape,3*uint(j)+side);
+    uint c;
+    if(s==1) {c=repeat%d; repeat/=d;}
+    else {c=i%s; i/=s;}
+    idx+=c*stride; stride*=d;
+  }
+  return idx;
+}
+void main() {
+  uint i=gl_GlobalInvocationID.x+gl_GlobalInvocationID.y*gl_NumWorkGroups.x*64;
+  if(i>=a.count) return;
+  uint op=a.op;
+  if(op==1) { // add, with a row or scalar broadcast
+    put(a.b[2],i,F(a.b[0],i)+F(a.b[1],i%a.p[0]));
+  } else if(op==2) { // sum a broadcast gradient
+    float s=F(a.b[1],i);
+    for(uint j=i;j<a.p[0];j+=a.count) s+=F(a.b[0],j);
+    put(a.b[1],i,s);
+  } else if(op==3) { // accumulate scaled input
+    put(a.b[1],i,F(a.b[1],i)+P(0)*F(a.b[0],i));
+  } else if(op==4 || op==5) {
+    float x=F(a.b[0],i), y=a.p[0]!=0?max(x,0.0):tanh(x);
+    if(op==4) put(a.b[1],i,y);
+    else put(a.b[2],i,F(a.b[2],i)+F(a.b[1],i)*(a.p[0]!=0?(x>0?1.0:0.0):1.0-y*y));
+  } else if(op>=6 && op<=8) {
+    float x=F(a.b[0],i), y=F(a.b[1],i), s=sigmoid(x);
+    if(op==6) put(a.b[2],i,x*s*y);
+    if(op==7) put(a.b[3],i,F(a.b[3],i)+F(a.b[2],i)*y*s*(1.0+x*(1.0-s)));
+    if(op==8) put(a.b[3],i,F(a.b[3],i)+F(a.b[2],i)*x*s);
+  } else if(op>=9 && op<=12) { // one invocation per row, RMS or layer norm
+    uint d=a.p[0], base=i*d;
+    float m=0.0, sq=0.0;
+    if(op==11 || op==12) for(uint j=0;j<d;j++) m+=F(a.b[0],base+j)/float(d);
+    for(uint j=0;j<d;j++) {float v=F(a.b[0],base+j)-m; sq+=v*v/float(d);}
+    float inv=inversesqrt(sq+1e-5), gm=0.0, dotz=0.0;
+    if(op==10 || op==12) {
+      for(uint j=0;j<d;j++) {
+        float g=F(a.b[1],base+j), z=(F(a.b[0],base+j)-m)*inv;
+        gm+=g/float(d); dotz+=g*z/float(d);
+      }
+    }
+    for(uint j=0;j<d;j++) {
+      uint k=base+j; float z=(F(a.b[0],k)-m)*inv;
+      if(op==9 || op==11) put(a.b[1],k,z);
+      else put(a.b[2],k,F(a.b[2],k)+inv*(F(a.b[1],k)-(op==12?gm:0.0)-z*dotz));
+    }
+  } else if(op==13 || op==14) { // one invocation per RoPE pair
+    uint d=a.p[0], h=d/a.p[1], pair=i*2, row=pair/d, j=pair%h;
+    float ang=float(a.p[3]+row%a.p[2])*pow(10000.0,-float(j)/float(h));
+    float c=cos(ang), s=sin(ang), x=F(a.b[0],pair), y=F(a.b[0],pair+1);
+    if(op==13) {put(a.b[1],pair,c*x-s*y); put(a.b[1],pair+1,s*x+c*y);}
+    else {
+      put(a.b[1],pair,F(a.b[1],pair)+c*x+s*y);
+      put(a.b[1],pair+1,F(a.b[1],pair+1)+c*y-s*x);
+    }
+  } else if(op==15) {
+    uint d=a.p[0], id=U(a.b[1],i/d);
+    put(a.b[2],i,F(a.b[0],id*d+i%d));
+  } else if(op==16) {
+    uint d=a.p[0], row=i/d, col=i%d;
+    float s=F(a.b[3],i);
+    for(uint j=U(a.b[0],row);j<U(a.b[0],row+1);j++)
+      s+=F(a.b[2],U(a.b[1],j)*d+col);
+    put(a.b[3],i,s);
+  } else if(op>=17 && op<=20) {
+    uint n=a.p[0], d=a.p[1], len=a.p[2], heads=a.p[3], h=d/heads;
+    uint row=i/heads, head=i%heads, start=(row/len)*len, col=head*h;
+    uint valid=U(a.b[op==17?3:6],row/len);
+    uint l=a.p[4]!=0?min(valid,row%len+1):valid;
+    float scale=inversesqrt(float(h));
+    if(op==17) { // q,k,v,lengths,y,prob
+      uint p=(row*heads+head)*len;
+      float mx=-3.402823e38, sum=0.0;
+      for(uint j=0;j<l;j++) {
+        float s=0.0;
+        for(uint r=0;r<h;r++) s+=F(a.b[0],row*d+col+r)*F(a.b[1],(start+j)*d+col+r);
+        s*=scale; put(a.b[5],p+j,s); mx=max(mx,s);
+      }
+      for(uint j=0;j<l;j++) {float s=exp(F(a.b[5],p+j)-mx);put(a.b[5],p+j,s);sum+=s;}
+      for(uint j=0;j<l;j++) put(a.b[5],p+j,F(a.b[5],p+j)/sum);
+      for(uint r=0;r<h;r++) {
+        float s=0.0;
+        for(uint j=0;j<l;j++) s+=F(a.b[5],p+j)*F(a.b[2],(start+j)*d+col+r);
+        put(a.b[4],row*d+col+r,s);
+      }
+    } else if(op==18) { // q gradient, one query/head owns its output
+      for(uint r=0;r<h;r++) put(a.b[7],row*d+col+r,F(a.b[7],row*d+col+r));
+      uint p=(row*heads+head)*len;
+      for(uint j=0;j<l;j++) {
+        uint k=(start+j)*d+col, q=row*d+col;
+        float ds=0.0;
+        for(uint r=0;r<h;r++) ds+=F(a.b[4],q+r)*(F(a.b[2],k+r)-F(a.b[3],q+r));
+        ds*=F(a.b[5],p+j)*scale;
+        for(uint r=0;r<h;r++) put(a.b[7],q+r,F(a.b[7],q+r)+ds*F(a.b[1],k+r));
+      }
+    } else { // key or value gradient, one key/head owns its output
+      uint key=row%d; // overwritten below, row is the token index
+      key=row%len;
+      if(key>=valid) return;
+      uint k=row*d+col;
+      for(uint j=0;j<len;j++) {
+        uint query=start+j;
+        uint limit=a.p[4]!=0?min(valid,j+1):valid;
+        if(key>=limit) continue;
+        uint p=(query*heads+head)*len+key, q=query*d+col;
+        float prob=F(a.b[5],p);
+        if(op==20) {
+          for(uint r=0;r<h;r++) put(a.b[7],k+r,F(a.b[7],k+r)+prob*F(a.b[4],q+r));
+        } else {
+          float ds=0.0;
+          for(uint r=0;r<h;r++) ds+=F(a.b[4],q+r)*(F(a.b[2],k+r)-F(a.b[3],q+r));
+          ds*=prob*scale;
+          for(uint r=0;r<h;r++) put(a.b[7],k+r,F(a.b[7],k+r)+ds*F(a.b[0],q+r));
+        }
+      }
+    }
+  } else if(op>=21 && op<=23) { // valid NCHW convolution and gradients
+    uint N=a.p[0], C=a.p[1], H=a.p[2], W=a.p[3], O=a.p[4], R=a.p[5], S=a.p[6], st=a.p[7];
+    uint oh=(H-R)/st+1, ow=(W-S)/st+1;
+    float sum=0.0;
+    if(op==21) {
+      uint x=i%ow, y=(i/ow)%oh, o=(i/(ow*oh))%O, n=i/(ow*oh*O);
+      for(uint c=0;c<C;c++) for(uint r=0;r<R;r++) for(uint s=0;s<S;s++)
+        sum+=F(a.b[0],((n*C+c)*H+y*st+r)*W+x*st+s)*F(a.b[1],((o*C+c)*R+r)*S+s);
+      put(a.b[2],i,sum);
+    } else if(op==22) {
+      uint x=i%W, y=(i/W)%H, c=(i/(W*H))%C, n=i/(W*H*C);
+      for(uint o=0;o<O;o++) for(uint r=0;r<R;r++) for(uint s=0;s<S;s++) {
+        if(y<r || x<s || (y-r)%st!=0 || (x-s)%st!=0) continue;
+        uint yy=(y-r)/st, xx=(x-s)/st;
+        if(yy<oh && xx<ow) sum+=F(a.b[0],((n*O+o)*oh+yy)*ow+xx)*F(a.b[1],((o*C+c)*R+r)*S+s);
+      }
+      put(a.b[2],i,F(a.b[2],i)+sum);
+    } else {
+      uint s=i%S, r=(i/S)%R, c=(i/(S*R))%C, o=i/(S*R*C);
+      for(uint n=0;n<N;n++) for(uint y=0;y<oh;y++) for(uint x=0;x<ow;x++)
+        sum+=F(a.b[0],((n*O+o)*oh+y)*ow+x)*F(a.b[1],((n*C+c)*H+y*st+r)*W+x*st+s);
+      put(a.b[2],i,F(a.b[2],i)+sum);
+    }
+  } else if(op==24 || op==25) { // 2x2 pooling, one invocation per output
+    uint H=a.p[0], W=a.p[1], oh=H/2, ow=W/2, maxpool=a.p[2];
+    uint x=i%ow, y=(i/ow)%oh, n=i/(ow*oh), p=(n*H+y*2)*W+x*2;
+    uint ids[4]=uint[4](p,p+1,p+W,p+W+1), best=p;
+    float sum=0.0;
+    for(uint j=0;j<4;j++) {uint q=ids[j];sum+=F(a.b[0],q)*0.25;if(F(a.b[0],q)>F(a.b[0],best)) best=q;}
+    if(op==24) put(a.b[1],i,maxpool!=0?F(a.b[0],best):sum);
+    else {
+      float g=F(a.b[1],i);
+      for(uint j=0;j<4;j++) {uint q=ids[j];put(a.b[2],q,F(a.b[2],q)+g*(maxpool!=0?(q==best?1.0:0.0):0.25));}
+    }
+  } else if(op>=26 && op<=28) { // NumPy broadcast, shape is [out,A,B] per axis
+    uint rank=a.p[0], shape=a.b[3];
+    if(op==26) {
+      uint x=broadcast_index(i,shape,rank,1), y=broadcast_index(i,shape,rank,2);
+      put(a.b[2],i,a.p[1]!=0?F(a.b[0],x)*F(a.b[1],y):F(a.b[0],x)+F(a.b[1],y));
+    } else {
+      uint side=op==27?1:2, repeats=a.p[2]/a.count;
+      float sum=F(a.b[2],i);
+      for(uint j=0;j<repeats;j++) {
+        uint outidx=broadcast_output(i,j,shape,rank,side);
+        float v=F(a.b[0],outidx);
+        if(a.p[1]!=0) v*=F(a.b[1],broadcast_index(outidx,shape,rank,side==1?2:1));
+        sum+=v;
+      }
+      put(a.b[2],i,sum);
+    }
+  } else if(op==29) { // softmax cross entropy, one invocation per row
+    uint d=a.p[0], base=i*d, label=U(a.b[1],i);
+    float mx=-3.402823e38, sum=0.0;
+    for(uint j=0;j<d;j++) mx=max(mx,F(a.b[0],base+j));
+    for(uint j=0;j<d;j++) sum+=exp(F(a.b[0],base+j)-mx);
+    put(a.b[3],i,(mx-F(a.b[0],base+label)+log(sum))/float(a.count));
+    for(uint j=0;j<d;j++)
+      put(a.b[2],base+j,(exp(F(a.b[0],base+j)-mx)/sum-(j==label?1.0:0.0))/float(a.count));
+  } else if(op==30) { // AdamW, one invocation per parameter
+    float x=F(a.b[0],i), g=F(a.b[1],i);
+    float m=0.9*F(a.b[2],i)+0.1*g, v=0.999*F(a.b[3],i)+0.001*g*g;
+    x*=1.0-P(3)*P(0);
+    x-=P(0)*(m/P(1))/(sqrt(v/P(2))+1e-8);
+    put(a.b[0],i,x);put(a.b[2],i,m);put(a.b[3],i,v);
+  } else if(op==31 || op==32) { // L2 normalized vector
+    float sq=1e-12;
+    for(uint j=0;j<a.count;j++) {float x=F(a.b[0],j);sq+=x*x;}
+    float inv=inversesqrt(sq), dot=0.0;
+    if(op==32) for(uint j=0;j<a.count;j++) dot+=F(a.b[1],j)*F(a.b[0],j)*inv;
+    float z=F(a.b[0],i)*inv;
+    if(op==31) put(a.b[1],i,z);
+    else put(a.b[2],i,F(a.b[2],i)+inv*(F(a.b[1],i)-z*dot));
+  } else if(op==33 || op==34) { // mean rows, forward/backward
+    uint d=a.p[0], first=a.p[1], rows=a.p[2];
+    if(op==33) {
+      float sum=0.0;for(uint r=0;r<rows;r++) sum+=F(a.b[0],(first+r)*d+i)/float(rows);
+      put(a.b[1],i,sum);
+    } else {
+      uint j=(first+i/d)*d+i%d;
+      put(a.b[1],j,F(a.b[1],j)+F(a.b[0],i%d)/float(rows));
+    }
+  } else if(op==35) { // symmetric multi-positive contrastive score gradients
+    uint n=a.p[0], row=i/n, col=i%n, positive=U(a.b[1],i);
+    float rm=-3.402823e38, cm=rm, rpm=rm, cpm=rm;
+    for(uint j=0;j<n;j++) {
+      float x=F(a.b[0],row*n+j), y=F(a.b[0],j*n+col);
+      rm=max(rm,x);cm=max(cm,y);
+      if(U(a.b[1],row*n+j)!=0) rpm=max(rpm,x);
+      if(U(a.b[1],j*n+col)!=0) cpm=max(cpm,y);
+    }
+    float rd=0.0,rn=0.0,cd=0.0,cn=0.0;
+    for(uint j=0;j<n;j++) {
+      float x=F(a.b[0],row*n+j), y=F(a.b[0],j*n+col);
+      rd+=exp(x-rm);cd+=exp(y-cm);
+      if(U(a.b[1],row*n+j)!=0) rn+=exp(x-rpm);
+      if(U(a.b[1],j*n+col)!=0) cn+=exp(y-cpm);
+    }
+    float x=F(a.b[0],i);
+    float g=exp(x-rm)/rd+exp(x-cm)/cd;
+    if(positive!=0) g-=exp(x-rpm)/rn+exp(x-cpm)/cn;
+    put(a.b[2],i,g/(2.0*float(n))*P(1));
+    if(col==0) put(a.b[3],row,(rm+log(rd)-rpm-log(rn))/(2.0*float(n)));
+    if(row==0) put(a.b[3],n+col,(cm+log(cd)-cpm-log(cn))/(2.0*float(n)));
+  } else if(op==36 || op==37) { // embedding gradients for contrastive loss
+    uint n=a.p[0], d=a.p[1], row=i/d, col=i%d;
+    float sum=0.0;
+    for(uint j=0;j<n;j++)
+      sum+=F(a.b[0],op==36?row*n+j:j*n+row)*F(a.b[1],j*d+col);
+    put(a.b[2],i,F(a.b[2],i)+sum*P(2));
+  } else if(op==39) { // incremental attention over the host-managed KV cache
+    uint d=a.p[0], heads=a.p[1], len=a.p[2], h=d/heads, col=i*h;
+    float scale=inversesqrt(float(h)), mx=-3.402823e38, sum=0.0;
+    for(uint j=0;j<len;j++) {
+      float z=0.0;for(uint r=0;r<h;r++) z+=F(a.b[0],col+r)*F(a.b[1],j*d+col+r);
+      mx=max(mx,z*scale);
+    }
+    for(uint r=0;r<h;r++) put(a.b[3],col+r,0.0);
+    for(uint j=0;j<len;j++) {
+      float z=0.0;for(uint r=0;r<h;r++) z+=F(a.b[0],col+r)*F(a.b[1],j*d+col+r);
+      float p=exp(z*scale-mx);sum+=p;
+      for(uint r=0;r<h;r++) put(a.b[3],col+r,F(a.b[3],col+r)+p*F(a.b[2],j*d+col+r));
+    }
+    for(uint r=0;r<h;r++) put(a.b[3],col+r,F(a.b[3],col+r)/sum);
+  } else if(op==40) {
+    put(a.b[1],i,F(a.b[0],i)*P(0));
+  } else if(op==38) { // partial squared norm for clipping
+    uint start=i*256, end=min(start+256,a.p[0]);float s=0.0;
+    for(uint j=start;j<end;j++) {float x=F(a.b[0],j);s+=x*x;}
+    put(a.b[1],i,s);
+  }
+}

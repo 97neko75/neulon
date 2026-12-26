@@ -13,3 +13,8 @@ inline string take(const std::vector<string> &a, size_t &i) {
   need(++i < a.size(), "Missing option value");
   return a[i];
 }
+
+// Release Vulkan resources outside the Windows DLL loader lock.
+struct BackendScope {
+  ~BackendScope() { nl_backend_release(); }
+};

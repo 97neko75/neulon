@@ -1,4 +1,4 @@
-Base: neulon-0.2.1-alpha-source.zip
-Base SHA-256: f8aa9107f63df9ecc6d3307fafe5b390c4398f451d0895ca2b82ffba5715c190
-Release: 0.3.0-alpha
-Changes: CHANGELOG-030.md
+Base: neulon-0.3.0-alpha-source.zip
+Base SHA-256: af480cd5045555476d0803412f9422160213bbd8386d30fb9a054475f36c92b9
+Release: 0.4.0-alpha
+Changes: CHANGELOG-040.md

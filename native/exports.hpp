@@ -6,6 +6,7 @@
 #include "train20.hpp"
 #include "alignment030.hpp"
 #include "train030.hpp"
+#include "gpu_check.hpp"
 static thread_local std::string last_error;
 template <class F, class R> static R guard(F fn, R failure) noexcept {
   try {
@@ -18,7 +19,7 @@ template <class F, class R> static R guard(F fn, R failure) noexcept {
   }
   return failure;
 }
-const char *nl_version() { return "0.3.0-alpha"; }
+const char *nl_version() { return "0.4.0-alpha"; }
 const char *nl_error() { return last_error.c_str(); }
 nl_model *nl_open(const char *path) {
   return guard(
@@ -261,4 +262,26 @@ int nl30_embed(nl20 *s,int kind,const char *input,float *out,int capacity) {
     for(float v:x->x) util::need(std::isfinite(v),"Nonfinite embedding");
     std::copy(x->x.begin(),x->x.end(),out);return d;
   },-1);
+}
+
+// Backend selection applies to the calling thread. Returned JSON is thread-local.
+static thread_local std::string backend_json;
+int nl_backend_set(const char *mode) {
+  return guard([&]{util::need(mode!=nullptr,"Missing backend mode");gpu::set_mode(mode);return 0;},-1);
+}
+int nl_backend_release() {
+  return guard([&]{gpu::release();return 0;},-1);
+}
+const char *nl_backend_info() {
+  return guard([&]()->const char *{backend_json=gpu::info();return backend_json.c_str();},(const char *)nullptr);
+}
+const char *nl_backend_stats(int reset) {
+  return guard([&]()->const char *{backend_json=gpu::stats(reset!=0);return backend_json.c_str();},(const char *)nullptr);
+}
+
+const char *nl_backend_check() {
+  return guard([&]()->const char *{backend_json=gpucheck::check();return backend_json.c_str();},(const char *)nullptr);
+}
+const char *nl_backend_bench(int size,int iterations) {
+  return guard([&]()->const char *{backend_json=gpucheck::bench(size,iterations);return backend_json.c_str();},(const char *)nullptr);
 }

@@ -5,6 +5,7 @@
 #include <commdlg.h>
 #include <mmsystem.h>
 #include <thread>
+#include <cstring>
 using std::wstring;
 namespace {
 enum Control {
@@ -382,7 +383,13 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM w, LPARAM l) {
     sub(L"当前附件", 253);
     sub(basename(pic), 322);
     sub(basename(snd), 389);
-    label(dc, L"0.3.0-alpha    /    CPU",
+    static const wstring backend_label=[] {
+      const char *info=nl_backend_info();
+      bool vk=info && std::strstr(info,"\"available\":true") &&
+              !std::strstr(info,"\"mode\":\"cpu\"");
+      return wstring(vk?L"0.4.0-alpha    /    Vulkan":L"0.4.0-alpha    /    CPU");
+    }();
+    label(dc, backend_label,
           {px(20), area.bottom - px(50), px(221), area.bottom - px(12)}, muted,
           small);
     label(dc, L"本地对话", {px(254), px(6), px(410), px(45)}, ink, heading);
@@ -471,6 +478,7 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM w, LPARAM l) {
 }
 } // namespace
 int WINAPI WinMain(HINSTANCE inst, HINSTANCE, LPSTR, int show) {
+  BackendScope backend_scope;
   SetProcessDPIAware();
   auto dc = GetDC(nullptr);
   scale = GetDeviceCaps(dc, LOGPIXELSX) / 96.f;

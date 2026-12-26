@@ -1,0 +1,28 @@
+neulon 0.4.0-alpha verification
+
+Linux x86-64, GCC 14.2.0, Release
+  CPU-only CTest: 19/19 passed.
+  Vulkan-enabled CTest: 20/20 passed with SwiftShader explicitly selected.
+  vk-check: 16 cases passed, 75 dispatches, 0 fallbacks.
+  Maximum absolute error: 4.84884e-05 (rms+rope+swiglu).
+  Tested operators include forward and gradients for attention, convolution,
+  pooling, embedding, normalization and contrastive loss, plus KV and AdamW.
+  test_vulkan040: GPU multimodal training, checkpoint resume, CPU loading,
+  embedding comparison, strict memory-budget error, CPU fallback and
+  backend release/reinitialization passed.
+
+Software-device benchmark, 256x256, 5 iterations
+  Device: SwiftShader Device (Subzero)
+  CPU: 1.50086 ms; Vulkan: 59.814 ms
+  Maximum absolute error: 7.62939e-06.
+  Timings include GPU transfers and synchronization and vary by run.
+  These measurements do not represent Intel GPU performance.
+
+Windows x64
+  Four executables and one DLL cross-compiled successfully using Zig 0.13.0
+  targeting x86_64-windows-gnu. PE format, subsystem and DLL imports checked.
+  The cross build used locally generated Vulkan type declarations for the
+  required API subset. The normal source build uses Vulkan SDK headers.
+  Windows execution, GUI interaction, SDK-header build and physical Intel
+  GPU performance have not been verified here. Run check.cmd -Vulkan,
+  vk-info, vk-check and vk-bench on the target Windows machine.

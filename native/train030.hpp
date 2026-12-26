@@ -72,26 +72,30 @@ inline float rate(const State &s) {
 inline void step(Session &s,State &t,std::vector<V> &sums,int pending) {
   need(pending>0 && t.steps<t.total_steps && s.weights->opt.t<INT_MAX-1,"Invalid optimizer step");
   double norm=0;
-  for(auto &v:sums) for(float g:v) {double x=double(g)/pending;norm+=x*x;}
+  for(auto &v:sums) {
+    V partial((v.size()+255)/256);
+    if(gpu::run(38,partial.size(),{gpu::input(v),gpu::output(partial)},{uint32_t(v.size())}))
+      for(float q:partial) norm+=double(q)/(double(pending)*pending);
+    else for(float g:v) {double x=double(g)/pending;norm+=x*x;}
+  }
   need(std::isfinite(norm),"Nonfinite gradient");
   float scale=float(1./(pending*std::max(1.,std::sqrt(norm)/t.clip)));
   float lr=rate(t);
   for(size_t k=0;k<sums.size();k++) {
     auto p=s.weights->model.params[k];
-    for(size_t j=0;j<p->x.size();j++) {
-      p->g[j]=sums[k][j]*scale;sums[k][j]=0;
-      // Decoupled weight decay applies to matrices and embeddings, not biases.
-      if(p->n>1) p->x[j]*=1-lr*t.decay;
-    }
+    if(!gpu::run(40,p->g.size(),{gpu::input(sums[k]),gpu::output(p->g)},{gpu::bits(scale)}))
+      for(size_t j=0;j<p->x.size();j++) p->g[j]=sums[k][j]*scale;
+    std::fill(sums[k].begin(),sums[k].end(),0.f);
   }
-  s.weights->opt.step(lr);++t.steps;
+  s.weights->opt.step(lr,t.decay);++t.steps;
 }
 inline void collect(Session &s,T loss,float scale,std::vector<V> &sums) {
   for(auto p:s.weights->model.params) std::fill(p->g.begin(),p->g.end(),0.f);
   backward(loss);
   for(size_t k=0;k<sums.size();k++) {
     auto &g=s.weights->model.params[k]->g;
-    for(size_t j=0;j<g.size();j++) sums[k][j]+=scale*g[j];
+    if(!gpu::axpy(g,sums[k],scale))
+      for(size_t j=0;j<g.size();j++) sums[k][j]+=scale*g[j];
   }
 }
 struct Retrieval {
