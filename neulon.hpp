@@ -1,6 +1,7 @@
 #include "cpu.hpp"
 #pragma once
 #include <algorithm>
+#include <cstdint>
 #include <cmath>
 #include <functional>
 #include <memory>
@@ -143,7 +144,8 @@ inline T cross_entropy(T a, const std::vector<int> &labels) {
   return y;
 }
 struct Model {
-  std::mt19937 rng{97};
+  std::mt19937 rng;
+  explicit Model(uint32_t seed=97):rng(seed) {}
   std::vector<T> params;
   struct Linear {
     T w, b;

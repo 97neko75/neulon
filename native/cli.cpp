@@ -2,10 +2,12 @@
 #include <climits>
 #include "synth_cli.hpp"
 #include "cli20.hpp"
+#include "search030_cli.hpp"
 int main(int argc, char **argv) try {
   auto a = args(argc, argv);
   string cmd = a.size() > 1 ? a[1] : "chat";
-  if(cmd=="info20" || cmd=="chat20" || cmd=="ask20" || cmd=="render20") return cli20(a);
+  if(cmd=="embed30" || cmd=="search30") return search030_cli(a);
+  if(cmd=="info20" || cmd=="verify20" || cmd=="convert20" || cmd=="chat20" || cmd=="ask20" || cmd=="render20") return cli20(a);
   if (cmd=="selftest") {char *p=a[0].data();return nl_legacy(1, &p);}
   if(cmd=="render-image" || cmd=="render-audio" || cmd=="codec-image" ||
      cmd=="codec-audio" || cmd=="synth-info") return synth_cli(a);
@@ -20,7 +22,8 @@ int main(int argc, char **argv) try {
          "chat: /reset /image PATH /audio PATH /clear /exit\n"
          "synthesis: synth-info | render-image TEXT | render-audio TEXT | codec-image FILE | codec-audio FILE\n"
          "  --model DIR --output NEW_FILE --image INPUT --audio INPUT --limit N --temp T --top-k K --seed N\n"
-         "unified: info20 MODEL | chat20 MODEL | ask20 MODEL TEXT | render20 MODEL image|audio TEXT\n"
+         "unified: info20 MODEL | verify20 MODEL | convert20 MODEL NEW_DIR | chat20 MODEL | ask20 MODEL TEXT | render20 MODEL image|audio TEXT\n"
+         "alignment: embed30 MODEL text|image|audio INPUT | search30 MODEL QUERY_KIND QUERY CANDIDATE_KIND CANDIDATES...\n"
          "engine: bench | omni-info FILE | omni-check FILE | eval MODEL DATA | "
          "score MODEL DATA");
     return 0;

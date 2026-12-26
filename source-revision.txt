@@ -1,4 +1,4 @@
-Based on https://github.com/97neko75/neulon
-Snapshot 9e45149bfd71ed44b6b55822a6b2dee6a959be19
-Base release 0.1.7-alpha
-Release 0.2.0-alpha
+Base: neulon-0.2.1-alpha-source.zip
+Base SHA-256: f8aa9107f63df9ecc6d3307fafe5b390c4398f451d0895ca2b82ffba5715c190
+Release: 0.3.0-alpha
+Changes: CHANGELOG-030.md

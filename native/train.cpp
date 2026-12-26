@@ -1,12 +1,17 @@
 #include "apps.hpp"
 #include "train20_cli.hpp"
+#include "train030_cli.hpp"
 int main(int argc, char **argv) try {
   auto a = args(argc, argv);
+  if(a.size()>1 && (a[1]=="train30" || a[1]=="resume30" || a[1]=="eval30")) return train030_cli(a);
   if(a.size()>1 && (a[1]=="train20" || a[1]=="resume20" || a[1]=="eval20")) return train20_cli(a);
   if (a.size() == 1 || a[1] == "--help") {
     puts("neulon-train train|resume|eval CORPUS MODEL_DIR [--profile av16-micro|av16-small|av16-1m|av16-3m]\n"
          "neulon-train synth|synth-resume|synth-eval CORPUS MODEL_DIR [--profile micro|small|1m] [--side N] [--codes N]\n"
          "train20|resume20|eval20 CORPUS MODEL_DIR [--validation FILE] [--profile micro|small|1m|3m]\n"
+         "train30|resume30|eval30 CORPUS|- MODEL_DIR [--pairs FILE] [--validation FILE] [--pair-validation FILE]\n"
+         "train30 options --init DIR --profile micro|small|1m|3m --epochs N --batch 2..16 --accum N\n"
+         "  --lr RATE --warmup STEPS --decay RATE --align-weight W --temperature T --clip N --patience N --seed N\n"
          "Options --epochs N --batch N --accum N --lr RATE --side N --codes N --merges N");
     return 0;
   }

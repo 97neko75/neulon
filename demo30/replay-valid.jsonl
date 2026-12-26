@@ -1,0 +1,16 @@
+{"messages": [{"role": "user", "content": "3+1等于多少？"}, {"role": "assistant", "content": "4。"}]}
+{"messages": [{"role": "user", "content": "goodbye 的中文是什么？"}, {"role": "assistant", "content": "再见。"}]}
+{"messages": [{"role": "user", "content": "我喜欢红色。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "请问我喜欢哪种颜色？"}, {"role": "assistant", "content": "你喜欢红色。"}]}
+{"messages": [{"role": "user", "content": "我的名字是阿青。"}, {"role": "assistant", "content": "你好。"}, {"role": "user", "content": "请问我叫什么？"}, {"role": "assistant", "content": "你叫阿青。"}]}
+{"messages": [{"role": "user", "content": "4+8等于多少？"}, {"role": "assistant", "content": "12。"}]}
+{"messages": [{"role": "user", "content": "什么叫音频？"}, {"role": "assistant", "content": "音频记录声音的变化。"}]}
+{"messages": [{"role": "user", "content": "什么叫图像？"}, {"role": "assistant", "content": "图像由像素组成。"}]}
+{"messages": [{"role": "user", "content": "我们下次见。"}, {"role": "assistant", "content": "再见！"}]}
+{"messages": [{"role": "user", "content": "0+0等于多少？"}, {"role": "assistant", "content": "0。"}]}
+{"messages": [{"role": "user", "content": "请算8减7。"}, {"role": "assistant", "content": "1。"}]}
+{"messages": [{"role": "user", "content": "我叫南风，喜欢红色。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "我喜欢什么颜色？"}, {"role": "assistant", "content": "你喜欢红色。"}]}
+{"messages": [{"role": "user", "content": "我的名字是木木。"}, {"role": "assistant", "content": "你好。"}, {"role": "user", "content": "请问我叫什么？"}, {"role": "assistant", "content": "你叫木木。"}]}
+{"messages": [{"role": "user", "content": "请算9减1。"}, {"role": "assistant", "content": "8。"}]}
+{"messages": [{"role": "user", "content": "4+0等于多少？"}, {"role": "assistant", "content": "4。"}]}
+{"messages": [{"role": "user", "content": "我叫安宁，喜欢黄色。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "我喜欢什么颜色？"}, {"role": "assistant", "content": "你喜欢黄色。"}]}
+{"messages": [{"role": "user", "content": "7+9等于多少？"}, {"role": "assistant", "content": "16。"}]}

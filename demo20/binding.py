@@ -19,7 +19,8 @@ class Library:
             fn=getattr(l,name);fn.argtypes=args;fn.restype=result
         p=C.c_void_p;s=C.c_char_p;i=C.c_int;op=C.POINTER(Options)
         bind("nl20_open",[s],p);bind("nl20_close",[p],None);bind("nl20_reset",[p],None)
-        bind("nl20_info",[p],s);bind("nl20_text",[p],s);bind("nl_error",[],s)
+        bind("nl20_info",[p],s);bind("nl20_integrity",[p],i)
+        bind("nl20_text",[p],s);bind("nl_error",[],s)
         bind("nl20_complete",[p,C.POINTER(Message),i,s,s,op,p,p],i)
         bind("nl20_chat",[p,s,s,s,op,p,p],i)
         bind("nl20_render",[p,i,s,s,s,s,op],i)

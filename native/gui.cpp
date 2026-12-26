@@ -80,6 +80,10 @@ bool unified() {return selected==0 || (selected==5 && custom_kind==20);}
 bool synthesis() {return selected==4 || (selected==5 && custom_kind==17);}
 string folder() {
   if(selected==5) return utf(custom);
+  if(selected==0) {
+    auto preferred=join(assets(),"demo30/model/best");
+    if(fs::exists(util::u8(join(preferred,"model.bin")))) return preferred;
+  }
   const char *paths[]={"demo20/model/best","demo16/model","joint-1m","joint","demo17/model"};
   return join(assets(),paths[selected]);
 }
@@ -228,7 +232,9 @@ void command(int id, int event) {
     custom=fs::path(p).parent_path().wstring();
     auto f=util::file(utf(p).c_str(),"rb");char magic[8]{};
     if(f) {fread(magic,1,8,f);fclose(f);}
-    custom_kind=!memcmp(magic,"NEULM020",8)?20:!memcmp(magic,"NEULM017",8)?17:0;
+    custom_kind=(!memcmp(magic,"NEULM020",8) || !memcmp(magic,"NEULM021",8) ||
+                 !memcmp(magic,"NEULM030",8))?20:
+                !memcmp(magic,"NEULM017",8)?17:0;
     SendMessageW(modelbox,CB_DELETESTRING,5,0);
     SendMessageW(modelbox,CB_ADDSTRING,0,(LPARAM)L"自定义模型");
     selected=5;mode=custom_kind==17?2:0;
@@ -316,7 +322,7 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM w, LPARAM l) {
       return item;
     };
     modelbox = child(L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL, Model);
-    for (auto s : {L"统一模型 020", L"AV16 示例", L"joint-1m 旧版", L"joint 旧版", L"AV17 生成示例"})
+    for (auto s : {L"统一模型", L"AV16 示例", L"joint-1m 旧版", L"joint 旧版", L"AV17 生成示例"})
       SendMessageW(modelbox, CB_ADDSTRING, 0, (LPARAM)s);
     SendMessageW(modelbox, CB_SETCURSEL, 0, 0);
     logbox = child(L"EDIT", L"",
@@ -376,7 +382,7 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM w, LPARAM l) {
     sub(L"当前附件", 253);
     sub(basename(pic), 322);
     sub(basename(snd), 389);
-    label(dc, L"0.2.0-alpha    /    CPU",
+    label(dc, L"0.3.0-alpha    /    CPU",
           {px(20), area.bottom - px(50), px(221), area.bottom - px(12)}, muted,
           small);
     label(dc, L"本地对话", {px(254), px(6), px(410), px(45)}, ink, heading);

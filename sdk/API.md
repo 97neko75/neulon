@@ -1,4 +1,4 @@
-# neulon C ABI 0.2.0-alpha
+# neulon C ABI 0.3.0-alpha
 
 接口使用 UTF-8 字符串、C 调用约定和 32 位 int、float。DLL 与程序置于同目录。句柄不可跨线程并发调用，也不可在执行期间关闭。失败时检查空指针或负值，然后读取同线程的 `nl_error()`。DLL 返回的字符串由 DLL 管理。
 
@@ -41,9 +41,11 @@ gcc -std=c11 sdk/synth_example.c ./neulon.dll -o synth-example.exe
 
 `nl_synth_options` 包含 max_tokens、top_k、temperature、seed。NULL 参数使用贪心生成。输出文件须尚不存在。生成失败时返回 -1。训练参数 side 和 codes 只在首次训练时使用。更多语料格式见根目录说明。
 
-## NEULM020 统一接口
+## NEULM020 / NEULM021 / NEULM030 统一接口
 
 `nl20_open` 加载包含 model.bin 的目录，`nl20_close` 释放句柄。`nl20_info` 返回 JSON 信息。一个句柄不能并发调用。字符串均为 UTF-8。
+
+`nl20_integrity` 返回 1 表示 NEULM021 或 NEULM030 的 CRC32 已验证，0 表示旧版 NEULM020 未提供校验，空句柄返回 -1。`nl20_export` 将模型及优化器状态写入一个必须尚不存在的目录，成功返回 0，失败返回 -1。030 模型导出时保留 NEULM030，其余模型导出为 NEULM021。句柄的完整性状态仍反映最初加载的文件。
 
 `nl20_complete` 接受完整消息数组，最后一条须为 user。可在开头提供 system，其余角色交替。可选 image 和 audio 是当前请求的文件路径。该函数无隐藏历史。 `nl20_chat` 接受单条用户消息，完整结束后保存文字历史，`nl20_reset` 清除历史。
 
@@ -54,4 +56,18 @@ gcc -std=c11 sdk/synth_example.c ./neulon.dll -o synth-example.exe
 ```powershell
 gcc -std=c11 sdk/unified_example.c ./neulon.dll -o unified-example.exe
 .\unified-example.exe demo20/model/best
+```
+
+
+## 0.3 向量与训练接口
+
+NEULM030 使用与 020/021 相同的 nl20_open、nl20_close、nl20_complete、nl20_chat 和 nl20_render。nl20_info 的 format 为 NEULM030，trainer 对象提供 completed、epochs、steps、total_steps 和 stale。nl20_export 保留训练状态和格式。使用 nl20_train 续训 030 会报错。
+
+nl30_embed 接受已有 nl20 句柄。kind 为 0 时 input 是 UTF-8 文本，1 为图像路径，2 为 WAV 路径。out 为 NULL 且 capacity 为 0 时返回向量维数，随后分配足够的 float 缓冲区再调用。成功返回维数，失败返回 -1 并设置 nl_error。向量做 L2 归一化。只有经过配对训练的模型才适合跨模态相似度检索。
+
+nl30_default_options 初始化 nl30_options。修改所需字段后调用 nl30_train。mode 为 train30、resume30 或 eval30。corpus 为生成 JSONL 路径，纯配对训练使用 "-"。directory 为模型目录。init、pairs、validation、pair_validation 为可选 UTF-8 路径，NULL 表示缺省。resume30 使用检查点内保存的训练设置，调用方只需提供相同数据路径和可选 limit_epochs。成功返回 0，失败返回 -1。调用同步执行，进度写到标准输出。
+
+```powershell
+gcc -std=c11 sdk/train030_example.c ./neulon.dll -o embed-example.exe
+.\embed-example.exe demo30/model/best
 ```

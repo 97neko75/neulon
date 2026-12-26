@@ -1,0 +1,86 @@
+﻿# Run from an extracted Windows x64 portable directory.
+$ErrorActionPreference = "Stop"
+$root = $PSScriptRoot
+$cli = Join-Path $root "neulon-cli.exe"
+$train = Join-Path $root "neulon-train.exe"
+$tmp = Join-Path ([IO.Path]::GetTempPath()) ("neulon-check-" + [Guid]::NewGuid().ToString("N"))
+$server = $null
+$failed = $false
+function Invoke-NeulonTool {
+    param([string]$Exe, [string[]]$ToolArgs)
+    $output = & $Exe @ToolArgs
+    if ($LASTEXITCODE -ne 0) { throw "$Exe failed with exit code $LASTEXITCODE" }
+    return $output
+}
+function Assert-FileMagic {
+    param([string]$File, [string]$Magic)
+    $bytes = [IO.File]::ReadAllBytes($File)
+    $actual = [BitConverter]::ToString($bytes, 0, [Math]::Min(8, $bytes.Length))
+    if (-not $actual.StartsWith($Magic)) { throw "Unexpected file signature: $File" }
+}
+try {
+    foreach ($name in @("neulon.exe","neulon-cli.exe","neulon-train.exe","neulon-server.exe","neulon.dll")) {
+        if (-not (Test-Path -LiteralPath (Join-Path $root $name) -PathType Leaf)) { throw "Missing $name" }
+    }
+    New-Item -ItemType Directory -Path $tmp | Out-Null
+    Push-Location $root
+    try {
+        Write-Host "[1/5] Version and gradients"
+        $version = Invoke-NeulonTool $cli @("--version")
+        if ($version -ne "0.2.1-alpha") { throw "Unexpected version: $version" }
+        Invoke-NeulonTool $cli @("selftest") | Out-Host
+        Write-Host "[2/5] Model loading and validation"
+        Invoke-NeulonTool $cli @("verify20","demo20/model/best") | Out-Host
+        $converted = Join-Path $tmp "converted"
+        Invoke-NeulonTool $cli @("convert20","demo20/model/best",$converted) | Out-Host
+        Invoke-NeulonTool $cli @("verify20",$converted) | Out-Host
+        Invoke-NeulonTool $cli @("ask20","demo20/model/best","你好") | Out-Host
+        Invoke-NeulonTool $train @("eval20","demo20/valid.jsonl","demo20/model/best") | Out-Host
+        Invoke-NeulonTool $cli @("model-info","--model","demo16/model") | Out-Host
+        Write-Host "[3/5] PNG and WAV output"
+        $image = Join-Path $tmp "image.png"
+        $audio = Join-Path $tmp "audio.wav"
+        Invoke-NeulonTool $cli @("render20","demo20/model/best","image","生成红色横条","--output",$image) | Out-Host
+        Invoke-NeulonTool $cli @("render20","demo20/model/best","audio","生成先低后高的声音","--max-tokens","2","--output",$audio) | Out-Host
+        Assert-FileMagic $image "89-50-4E-47-0D-0A-1A-0A"
+        Assert-FileMagic $audio "52-49-46-46"
+        $wave = [IO.File]::ReadAllBytes($audio)
+        if ($wave.Length -lt 12 -or [Text.Encoding]::ASCII.GetString($wave,8,4) -ne "WAVE") { throw "Invalid WAV" }
+        Write-Host "[4/5] Local HTTP API"
+        $listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0)
+        $listener.Start()
+        $port = $listener.LocalEndpoint.Port
+        $listener.Stop()
+        $server = Start-Process -FilePath (Join-Path $root "neulon-server.exe") -ArgumentList @("--port",$port,"--model20","demo20/model/best") -WorkingDirectory $root -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $tmp "server.out") -RedirectStandardError (Join-Path $tmp "server.err")
+        $ready = $false
+        $uri = "http://127.0.0.1:$port"
+        for ($i = 0; $i -lt 50; $i++) {
+            if ($server.HasExited) { break }
+            try {
+                $model = Invoke-RestMethod -Uri "$uri/v2/model" -TimeoutSec 2
+                $ready = $true
+                break
+            } catch { Start-Sleep -Milliseconds 200 }
+        }
+        if (-not $ready) { throw "Server did not start. See $tmp" }
+        if ($model.format -notin @("NEULM020","NEULM021")) { throw "Unexpected server model" }
+        $body = @{messages=@(@{role="user";content="你好"});max_tokens=8} | ConvertTo-Json -Depth 5 -Compress
+        $answer = Invoke-RestMethod -Uri "$uri/v2/chat" -Method Post -ContentType "application/json; charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($body)) -TimeoutSec 60
+        if ($answer.status -notin @(0,1) -or $null -eq $answer.text) { throw "Invalid chat response" }
+        Write-Host "[5/5] Automated checks passed"
+        Write-Host "Open neulon.exe separately to verify the GUI and file dialogs."
+    } finally { Pop-Location }
+} catch {
+    $failed = $true
+    Write-Host ("Check failed: " + $_.Exception.Message) -ForegroundColor Red
+    $err = Join-Path $tmp "server.err"
+    if (Test-Path -LiteralPath $err) { Get-Content -LiteralPath $err | Out-Host }
+} finally {
+    if ($null -ne $server) {
+        try { if (-not $server.HasExited) { $server.Kill(); $server.WaitForExit() } } catch {}
+        $server.Dispose()
+    }
+    if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue }
+}
+if ($failed) { exit 1 }
+exit 0

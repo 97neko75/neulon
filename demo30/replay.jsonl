@@ -1,0 +1,32 @@
+{"messages": [{"role": "user", "content": "0加上2等于几？"}, {"role": "assistant", "content": "2。"}]}
+{"messages": [{"role": "user", "content": "我的名字是林宁。"}, {"role": "assistant", "content": "你好，林宁。"}, {"role": "user", "content": "请说出我的名字。"}, {"role": "assistant", "content": "你叫林宁。"}]}
+{"messages": [{"role": "user", "content": "我的名字是星河。"}, {"role": "assistant", "content": "你好，星河。"}, {"role": "user", "content": "请说出我的名字。"}, {"role": "assistant", "content": "你叫星河。"}]}
+{"messages": [{"role": "user", "content": "1加8等于几？"}, {"role": "assistant", "content": "9。"}]}
+{"messages": [{"role": "user", "content": "什么是平均值？"}, {"role": "assistant", "content": "平均值等于总和除以数量。"}]}
+{"messages": [{"role": "user", "content": "频率是什么？"}, {"role": "assistant", "content": "频率表示每秒重复的次数。"}]}
+{"messages": [{"role": "user", "content": "算一下0+2。"}, {"role": "assistant", "content": "2。"}]}
+{"messages": [{"role": "user", "content": "5减5是多少？"}, {"role": "assistant", "content": "0。"}]}
+{"messages": [{"role": "user", "content": "请算9加6。"}, {"role": "assistant", "content": "15。"}]}
+{"messages": [{"role": "user", "content": "1+2等于几？"}, {"role": "assistant", "content": "3。"}]}
+{"messages": [{"role": "user", "content": "我叫白木。"}, {"role": "assistant", "content": "你好。"}, {"role": "user", "content": "我叫什么？"}, {"role": "assistant", "content": "你叫白木。"}]}
+{"messages": [{"role": "user", "content": "算一下5+0。"}, {"role": "assistant", "content": "5。"}]}
+{"messages": [{"role": "user", "content": "1加上6等于几？"}, {"role": "assistant", "content": "7。"}]}
+{"messages": [{"role": "user", "content": "请计算4加9。"}, {"role": "assistant", "content": "13。"}]}
+{"messages": [{"role": "user", "content": "我叫木木，喜欢红色。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "我喜欢什么颜色？"}, {"role": "assistant", "content": "你喜欢红色。"}]}
+{"messages": [{"role": "user", "content": "0+6等于几？"}, {"role": "assistant", "content": "6。"}]}
+{"messages": [{"role": "user", "content": "嗨"}, {"role": "assistant", "content": "你好！我是 neulon。"}]}
+{"messages": [{"role": "user", "content": "能讲讲鸟吗？"}, {"role": "assistant", "content": "鸟是有羽毛的脊椎动物。"}]}
+{"messages": [{"role": "user", "content": "请计算5加3。"}, {"role": "assistant", "content": "8。"}]}
+{"messages": [{"role": "user", "content": "请计算2加3。"}, {"role": "assistant", "content": "5。"}]}
+{"messages": [{"role": "user", "content": "2加9等于几？"}, {"role": "assistant", "content": "11。"}]}
+{"messages": [{"role": "user", "content": "4减去2等于几？"}, {"role": "assistant", "content": "2。"}]}
+{"messages": [{"role": "user", "content": "请算7加4。"}, {"role": "assistant", "content": "11。"}]}
+{"messages": [{"role": "user", "content": "能讲讲颜色吗？"}, {"role": "assistant", "content": "颜色可以用红绿蓝等分量表示。"}]}
+{"messages": [{"role": "user", "content": "5-4等于几？"}, {"role": "assistant", "content": "1。"}]}
+{"messages": [{"role": "user", "content": "6加上7等于几？"}, {"role": "assistant", "content": "13。"}]}
+{"messages": [{"role": "user", "content": "算一下9-2。"}, {"role": "assistant", "content": "7。"}]}
+{"messages": [{"role": "user", "content": "3加4是多少？"}, {"role": "assistant", "content": "7。"}]}
+{"messages": [{"role": "user", "content": "5+5等于几？"}, {"role": "assistant", "content": "10。"}]}
+{"messages": [{"role": "user", "content": "请算2加1。"}, {"role": "assistant", "content": "3。"}]}
+{"messages": [{"role": "user", "content": "3加上0等于几？"}, {"role": "assistant", "content": "3。"}]}
+{"messages": [{"role": "user", "content": "我叫安宁，喜欢绿色。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "我喜欢什么颜色？"}, {"role": "assistant", "content": "你喜欢绿色。"}]}

@@ -1,7 +1,9 @@
 #pragma once
-// Unified text, image and audio model, NEULM020.
+// Unified text, image and audio model, NEULM020 / NEULM021 / NEULM030.
 #include <unordered_map>
 #include <tuple>
+#include "checkpoint021.hpp"
+#include "trainer_state030.hpp"
 namespace uni20 {
 using namespace neulon;
 using util::need;
@@ -152,23 +154,27 @@ struct Session {
   Tokenizer tok;
   std::unique_ptr<av16::Session> weights;
   int flags=0;
+  bool checksum_verified=false;
+  trainstate030::State trainer;
   double best=INFINITY;
   Session(int side,int codes):book(side,codes),tok(codes) {}
-  void init(int d,int layers,int heads) {
+  void init(int d,int layers,int heads,uint32_t seed=97) {
     omni::Config c{int(tok.pieces.size()),d,layers,heads,512}; c.validate();
-    weights=std::make_unique<av16::Session>(c);
+    weights=std::make_unique<av16::Session>(c,seed);
   }
   void save(const string &path) {
     string tmp=path+".tmp";
-    auto f=open_file(tmp.c_str(),"wb");
+    auto f=open_file(tmp.c_str(),"wb+");
     auto put=[&](const void *p,size_t n){need(fwrite(p,1,n,f.get())==n,"Checkpoint write failed");};
-    put("NEULM020",8); put(&weights->model.c,sizeof(omni::Config));
+    put(trainer.active?"NEULM030":"NEULM021",8); put(&weights->model.c,sizeof(omni::Config));
     int h[]={book.side,book.k,flags,int(tok.merges.size()),int(tok.alphabet.size())}; put(h,sizeof h);
     put(&best,sizeof best);
     for(unsigned c:tok.alphabet) put(&c,4);
     for(auto [a,b]:tok.merges) {put(&a,4);put(&b,4);}
     put(book.img.data(),book.img.size()*4); put(book.aud.data(),book.aud.size()*4);
     weights->state(f.get(),true);
+    if(trainer.active) trainstate030::transfer(f.get(),trainer,true);
+    checkpoint021::seal(f.get(),trainer.active?"NLCRC030":checkpoint021::marker);
     need(fclose(f.release())==0,"Checkpoint close failed");
 #ifdef _WIN32
     need(MoveFileExW(util::wide(tmp).c_str(),util::wide(path).c_str(),
@@ -179,8 +185,12 @@ struct Session {
   }
   static std::unique_ptr<Session> load(const string &path) {
     auto f=open_file(path.c_str(),"rb"); char magic[8]; omni::Config c{};
-    auto get=[&](void *p,size_t n){need(fread(p,1,n,f.get())==n,"Truncated NEULM020 checkpoint");};
-    get(magic,8); need(!memcmp(magic,"NEULM020",8),"Expected NEULM020 checkpoint");
+    int sealed=checkpoint021::inspect(f.get());
+    auto get=[&](void *p,size_t n){need(fread(p,1,n,f.get())==n,"Truncated unified checkpoint");};
+    get(magic,8);
+    bool modern=!memcmp(magic,"NEULM021",8), training=!memcmp(magic,"NEULM030",8);
+    need(modern || training || !memcmp(magic,"NEULM020",8),"Expected NEULM020, 021 or 030 checkpoint");
+    need(sealed==(training?30:modern?21:0),"Missing or unexpected checkpoint checksum");
     get(&c,sizeof c); c.validate(); int h[5]; get(h,sizeof h);
     need(h[2]>=0 && h[2]<=7 && h[3]>=0 && h[3]<=2048 && h[4]>=0 && h[4]<=1536,
          "Invalid checkpoint metadata");
@@ -194,7 +204,10 @@ struct Session {
       for(float x:*v) need(std::isfinite(x) && std::abs(x)<=100,"Invalid codebook");
     }
     s->weights=std::make_unique<av16::Session>(c);
-    s->weights->state(f.get(),false);
+    s->weights->state(f.get(),false,false);
+    if(training) trainstate030::transfer(f.get(),s->trainer,false);
+    checkpoint021::finish(f.get(),sealed);
+    s->checksum_verified=sealed!=0;
     return s;
   }
 };

@@ -121,7 +121,7 @@ struct Connection {
       if(!unified) unified.reset(nl20_open(dir20.c_str()));
       if(!unified) throw std::runtime_error(nl_error());
     };
-    if(line=="GET /v2/model HTTP/1.1") {
+    if(line=="GET /v2/model HTTP/1.1" || line=="GET /v3/model HTTP/1.1") {
       get20();reply(200,nl20_info(unified.get()));return;
     }
     if (line == "GET /v1/model HTTP/1.1") {
@@ -135,7 +135,8 @@ struct Connection {
     }
     bool render=line=="POST /v1/render HTTP/1.1";
     bool chat20=line=="POST /v2/chat HTTP/1.1", render20=line=="POST /v2/render HTTP/1.1";
-    if (line != "POST /v1/chat HTTP/1.1" && !render && !chat20 && !render20) {
+    bool embed30=line=="POST /v3/embed HTTP/1.1";
+    if (line != "POST /v1/chat HTTP/1.1" && !render && !chat20 && !render20 && !embed30) {
       reply(404, R"({"error":"Unknown route"})");
       return;
     }
@@ -145,6 +146,20 @@ struct Connection {
     while (data.size() < end + 4 + n)
       receive();
     auto body = Parser{data.substr(end + 4, n)}.parse();
+    if(embed30) {
+      need(body.obj.size()==2 && body.obj.count("kind") && body.obj.count("input"),
+           "Expected kind and input");
+      string kind=body.at("kind").str(), input=body.at("input").str();
+      int k=kind=="text"?0:kind=="image"?1:kind=="audio"?2:-1;
+      need(k>=0,"Invalid embedding kind");get20();
+      int d=nl30_embed(unified.get(),k,input.c_str(),nullptr,0);
+      if(d<0) throw std::runtime_error(nl_error());
+      std::vector<float> v(d);
+      if(nl30_embed(unified.get(),k,input.c_str(),v.data(),d)<0) throw std::runtime_error(nl_error());
+      string json="{\"embedding\":[";
+      for(int i=0;i<d;i++) {if(i) json+=",";json+=std::to_string(v[i]);}
+      reply(200,json+"],\"dimensions\":"+std::to_string(d)+"}");return;
+    }
     if(chat20 || render20) {
       for(auto &[key,_]:body.obj) {
         bool common=key=="image" || key=="audio" || key=="max_tokens" ||
@@ -230,6 +245,8 @@ int main(int argc, char **argv) try {
   int port = 8713;
   string dir = join(assets(), "demo16/model"), synth_dir=join(assets(),"demo17/model"),
          dir20=join(assets(),"demo20/model");
+  auto preferred=join(assets(),"demo30/model/best");
+  if(fs::exists(util::u8(join(preferred,"model.bin")))) dir20=preferred;
   for (size_t i = 1; i < a.size(); i++) {
     if (a[i] == "--help") {
       puts("neulon-server [--port 8713] [--model DIR] [--synth-model DIR] [--model20 DIR]");

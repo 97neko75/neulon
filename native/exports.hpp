@@ -4,6 +4,8 @@
 #include "train17.hpp"
 #include "unified20.hpp"
 #include "train20.hpp"
+#include "alignment030.hpp"
+#include "train030.hpp"
 static thread_local std::string last_error;
 template <class F, class R> static R guard(F fn, R failure) noexcept {
   try {
@@ -16,7 +18,7 @@ template <class F, class R> static R guard(F fn, R failure) noexcept {
   }
   return failure;
 }
-const char *nl_version() { return "0.2.0-alpha"; }
+const char *nl_version() { return "0.3.0-alpha"; }
 const char *nl_error() { return last_error.c_str(); }
 nl_model *nl_open(const char *path) {
   return guard(
@@ -135,14 +137,23 @@ struct nl20 {
     :session(uni20::Session::load(util::join(dir,"model.bin"))) {
     auto c=session->weights->model.c; size_t n=0;
     for(auto p:session->weights->model.params) n+=p->x.size();
-    info="{\"format\":\"NEULM020\",\"params\":"+std::to_string(n)+
+    info="{\"format\":\""+std::string(session->trainer.active?"NEULM030":session->checksum_verified?"NEULM021":"NEULM020")+
+      "\",\"integrity\":\""+(session->checksum_verified?"crc32":"legacy-unverified")+
+      "\",\"params\":"+std::to_string(n)+
       ",\"vocab\":"+std::to_string(c.vocab)+",\"merges\":"+std::to_string(session->tok.merges.size())+
       ",\"characters\":"+std::to_string(session->tok.alphabet.size())+
       ",\"width\":"+std::to_string(c.d)+",\"layers\":"+std::to_string(c.layers)+
       ",\"context\":"+std::to_string(c.context)+",\"flags\":"+std::to_string(session->flags)+
       ",\"side\":"+std::to_string(session->book.side)+",\"codes\":"+std::to_string(session->book.k)+
       ",\"epochs\":"+std::to_string(session->weights->epoch)+
-      ",\"steps\":"+std::to_string(session->weights->opt.t)+"}";
+      ",\"steps\":"+std::to_string(session->weights->opt.t);
+    if(session->trainer.active) {
+      auto &t=session->trainer;
+      info+=",\"trainer\":{\"completed\":"+std::to_string(t.completed)+
+        ",\"epochs\":"+std::to_string(t.epochs)+",\"steps\":"+std::to_string(t.steps)+
+        ",\"total_steps\":"+std::to_string(t.total_steps)+",\"stale\":"+std::to_string(t.stale)+"}";
+    }
+    info+="}";
   }
 };
 static uni20::Options options20(const nl20_options *o) {
@@ -156,6 +167,24 @@ nl20 *nl20_open(const char *dir) {
 void nl20_close(nl20 *s) {delete s;}
 void nl20_reset(nl20 *s) {if(s) {s->history.clear();s->text.clear();}}
 const char *nl20_info(nl20 *s) {return s?s->info.c_str():nullptr;}
+int nl20_integrity(nl20 *s) {return s?(s->session->checksum_verified?1:0):-1;}
+int nl20_export(nl20 *s,const char *directory) {
+  return guard([&] {
+    util::need(s && directory && *directory,"Missing model or export directory");
+    auto dir=util::u8(directory);
+    util::need(util::fs::create_directories(dir),"Export directory must be new");
+    auto file=util::join(directory,"model.bin");
+    try {
+      s->session->save(file);
+    } catch (...) {
+      std::error_code ignored;
+      util::fs::remove(util::u8(file+".tmp"),ignored);
+      util::fs::remove(dir,ignored);
+      throw;
+    }
+    return 0;
+  },-1);
+}
 const char *nl20_text(nl20 *s) {return s?s->text.c_str():nullptr;}
 int nl20_complete(nl20 *s,const nl20_message *messages,int count,const char *image,
                   const char *audio,const nl20_options *options,nl20_callback cb,void *user) {
@@ -199,5 +228,37 @@ int nl20_train(const char *mode,const char *corpus,const char *dir,const nl20_tr
     opts.side=o->side;opts.codes=o->codes;opts.merges=o->merges;opts.epochs=o->epochs;
     opts.batch=o->batch;opts.accum=o->accumulation;opts.lr=o->lr;opts.reset_best=o->reset_best!=0;
     uni20::train20(mode,corpus,dir,opts);return 0;
+  },-1);
+}
+void nl30_default_options(nl30_options *o) {
+  if(o) *o={sizeof(nl30_options),nullptr,nullptr,nullptr,nullptr,"small",
+             32,32,256,10,4,1,0,0,97,0,.001f,.01f,1,.07f,1};
+}
+int nl30_train(const char *mode,const char *corpus,const char *dir,const nl30_options *o) {
+  return guard([&] {
+    util::need(mode && corpus && dir && o && o->size==sizeof(nl30_options),"Invalid 030 options");
+    train030::Options v;
+    v.init=o->init?o->init:"";v.pairs=o->pairs?o->pairs:"";
+    v.validation=o->validation?o->validation:"";v.pair_validation=o->pair_validation?o->pair_validation:"";
+    v.base.profile=o->profile?o->profile:"small";v.base.side=o->side;
+    v.base.codes=o->codes;v.base.merges=o->merges;
+    auto &t=v.state;
+    util::need(o->epochs>0 && o->batch>=2 && o->accumulation>0 && o->warmup>=0 &&
+      o->patience>=0 && o->limit_epochs>=0,"Invalid 030 settings");
+    t.epochs=o->epochs;t.batch=o->batch;t.accumulation=o->accumulation;t.warmup=o->warmup;
+    t.patience=o->patience;t.seed=o->seed;t.lr=o->lr;t.decay=o->decay;
+    t.alignment=o->alignment;t.temperature=o->temperature;t.clip=o->clip;v.limit=o->limit_epochs;
+    train030::run(mode,corpus,dir,v);return 0;
+  },-1);
+}
+int nl30_embed(nl20 *s,int kind,const char *input,float *out,int capacity) {
+  return guard([&] {
+    util::need(s && kind>=0 && kind<=2,"Invalid embedding handle or kind");
+    int d=s->session->weights->model.c.d;
+    if(!out && capacity==0) return d;
+    util::need(input && *input && out && capacity>=d,"Invalid embedding buffer or input");
+    auto x=align030::embed(*s->session,kind,input);
+    for(float v:x->x) util::need(std::isfinite(v),"Nonfinite embedding");
+    std::copy(x->x.begin(),x->x.end(),out);return d;
   },-1);
 }

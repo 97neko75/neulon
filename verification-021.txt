@@ -1,0 +1,26 @@
+neulon 0.2.1-alpha verification
+
+Baseline
+  neulon-0.2.0-alpha-source.zip
+  SHA-256 bcd20eee3a948e6fef14b7ec11150b3ba2596ed735c43075207f71a676ab7a45
+
+Native Linux
+  Debian GCC 14.2.0, CMake 4.5.1, Ninja 1.13.2, Release
+  CTest 16/16 passed.
+  Covers legacy models, gradient checks, C ABI, training and deterministic
+  resume, validation, UTF-8 streaming, cancellation, media output and HTTP.
+  NEULM021 tests cover CRC32 against Python zlib, corruption, truncation,
+  trailing data, legacy loading, export and resume.
+  The shipped demo20 model remains the original NEULM020 checkpoint.
+  UBSan: test_unified20 and test_checkpoint021 passed.
+  Installed Linux tree: version, conversion, CRC verification, chat,
+  PNG and WAV smoke tests passed.
+
+Windows x64
+  Zig 0.13.0 cross-compiled x86_64-windows-gnu, C++23.
+  Four PE32+ executables and neulon.dll produced.
+  GUI and console subsystems, DLL imports and new C exports inspected.
+  C SDK example cross-linked successfully.
+  Windows execution, PowerShell script and GUI interaction were not tested
+  on a Windows host.
+  Run check.cmd after extracting the Windows package, then open neulon.exe.

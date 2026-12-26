@@ -12,6 +12,20 @@ inline int cli20(const std::vector<string> &a) {
   need(a.size()>=3,"Expected a model directory");
   auto s=load20(a[2]);
   if(cmd=="info20") {puts(nl20_info(s.get()));return 0;}
+  if(cmd=="convert20") {
+    need(a.size()==4,"Usage: convert20 MODEL_DIR NEW_DIR");
+    if(nl20_export(s.get(),a[3].c_str())<0) throw std::runtime_error(nl_error());
+    printf("Wrote unified checkpoint to %s\n",a[3].c_str());return 0;
+  }
+  if(cmd=="verify20") {
+    need(a.size()==3,"Usage: verify20 MODEL_DIR");
+    puts(nl20_info(s.get()));
+    if(!nl20_integrity(s.get()))
+      puts("Legacy checkpoint loaded. CRC32 is unavailable until the next save.");
+    else
+      puts("Checkpoint CRC32 verified.");
+    return 0;
+  }
   bool chat=cmd=="chat20", ask=cmd=="ask20", render=cmd=="render20";
   need(chat || ask || render,"Unknown NEULM020 command");
   need(chat || (ask && a.size()>=4) || (render && a.size()>=5),"Missing prompt or media kind");

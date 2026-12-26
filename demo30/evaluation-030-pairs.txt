@@ -1,0 +1,4 @@
+pair_eval modality=image direction=text_to_media queries=8 loss=0.448023 r1=0.8750 r5=1.0000 mrr=0.9375
+pair_eval modality=image direction=media_to_text queries=8 loss=0.463805 r1=0.7500 r5=1.0000 mrr=0.8750
+pair_eval modality=audio direction=text_to_media queries=8 loss=0.001298 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=audio direction=media_to_text queries=8 loss=0.001283 r1=1.0000 r5=1.0000 mrr=1.0000

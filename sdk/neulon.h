@@ -57,7 +57,7 @@ NL int nl_synth_reconstruct(nl_synth *model, int kind, const char *input,
 NL int nl_synth_train(const char *mode, const char *corpus, const char *directory,
                       const char *profile, int side, int codes, int epochs,
                       int batch, int accumulation, float lr);
-/* NEULM020 unified model. All strings are UTF-8. Handles are not thread-safe. */
+/* NEULM020/021 unified model. All strings are UTF-8. Handles are not thread-safe. */
 typedef struct nl20 nl20;
 typedef struct nl20_message { const char *role, *content; } nl20_message;
 typedef struct nl20_options {
@@ -78,6 +78,10 @@ NL nl20 *nl20_open(const char *directory);
 NL void nl20_close(nl20 *model);
 NL void nl20_reset(nl20 *model);
 NL const char *nl20_info(nl20 *model);
+/* 1 = CRC32 verified, 0 = legacy checkpoint without CRC, -1 = null handle. */
+NL int nl20_integrity(nl20 *model);
+/* Write a unified checkpoint into a new directory. Preserves optimizer and trainer state. */
+NL int nl20_export(nl20 *model, const char *new_directory);
 NL const char *nl20_text(nl20 *model);
 /* Return 0 when ended, 1 when truncated, 2 when cancelled, -1 on error. */
 NL int nl20_complete(nl20 *model, const nl20_message *messages, int count,
@@ -90,6 +94,22 @@ NL int nl20_render(nl20 *model, int kind, const char *prompt, const char *image,
                    const char *audio, const char *output, const nl20_options *options);
 NL int nl20_train(const char *mode, const char *corpus, const char *directory,
                   const nl20_train_options *options);
+/* 030 shares the nl20 handle and supports the same inference functions.
+ * Initialize options with nl30_default_options before changing fields. */
+typedef struct nl30_options {
+  uint32_t size;
+  const char *init, *pairs, *validation, *pair_validation, *profile;
+  int side, codes, merges, epochs, batch, accumulation, warmup, patience;
+  uint32_t seed;
+  int limit_epochs;
+  float lr, decay, alignment, temperature, clip;
+} nl30_options;
+NL void nl30_default_options(nl30_options *options);
+NL int nl30_train(const char *mode,const char *corpus,const char *directory,
+                  const nl30_options *options);
+/* kind 0=text, 1=image path, 2=audio path. Query dimension with out=NULL, capacity=0.
+ * Returns dimension on success or -1 on failure. Embeddings are L2 normalized. */
+NL int nl30_embed(nl20 *model,int kind,const char *input,float *out,int capacity);
 NL int nl_legacy(int argc, char **argv);
 #ifdef __cplusplus
 }

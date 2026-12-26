@@ -1,0 +1,50 @@
+{
+  "audio_qa": {
+    "correct": 16,
+    "total": 16
+  },
+  "cross_audio": {
+    "correct": 8,
+    "total": 16
+  },
+  "cross_audio_supported": {
+    "correct": 2,
+    "total": 2
+  },
+  "cross_image": {
+    "correct": 2,
+    "total": 16
+  },
+  "cross_image_supported": {
+    "correct": 2,
+    "total": 2
+  },
+  "image_audio_qa": {
+    "correct": 8,
+    "total": 16
+  },
+  "image_qa": {
+    "correct": 8,
+    "total": 16
+  },
+  "multi_turn": {
+    "correct": 4,
+    "total": 10
+  },
+  "multi_turn_live": {
+    "correct": 4,
+    "total": 10
+  },
+  "text": {
+    "correct": 9,
+    "total": 27
+  },
+  "text_to_audio": {
+    "correct": 2,
+    "total": 2
+  },
+  "text_to_image": {
+    "correct": 6,
+    "total": 8
+  }
+}

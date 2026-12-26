@@ -151,21 +151,12 @@ struct TrainOptions {
   float lr=.002f;
   bool reset_best=false;
 };
-inline void train20(const string &mode,const string &src,const string &dir,const TrainOptions &o) {
-  bool fresh=mode=="train20",update=mode!="eval20";
-  need(fresh || mode=="resume20" || !update,"Expected train20, resume20 or eval20");
-  need(!dir.empty() && o.epochs>=1 && o.epochs<10000000 && o.batch>=1 && o.batch<=64 &&
-       o.accum>=1 && o.accum<=256 && o.lr>0 && o.lr<=.1f && o.merges>=0 && o.merges<=2048,
-       "Invalid training settings");
-  string model=util::join(dir,"model.bin");
-  std::unique_ptr<Session> s;
-  if(fresh) {
-    need(!util::fs::exists(util::u8(model)) &&
-         !util::fs::exists(util::u8(util::join(dir,"best/model.bin"))),"Choose a new model directory");
+inline std::unique_ptr<Session> initialize20(const string &src,const TrainOptions &o,uint32_t seed=97) {
+    need(o.merges>=0 && o.merges<=2048,"Invalid merge count");
     std::map<string,std::tuple<int,int,int>> profiles={
       {"micro",{32,2,4}},{"small",{64,3,4}},{"1m",{96,5,8}},{"3m",{160,6,8}}};
     need(profiles.count(o.profile),"Unknown model profile");
-    s=std::make_unique<Session>(o.side,o.codes);
+    auto s=std::make_unique<Session>(o.side,o.codes);
     std::vector<Ids> text;size_t bytes=0;
     syn17::Reservoir img(syn17::imgdim),aud(syn17::auddim);
     records(src,[&](const Record &r) {
@@ -180,8 +171,25 @@ inline void train20(const string &mode,const string &src,const string &dir,const
     if(s->flags&2) img.fit(s->book,false);
     if(s->flags&4) aud.fit(s->book,true);
     s->tok.fit(std::move(text),o.merges);
-    auto [d,l,h]=profiles.at(o.profile);s->init(d,l,h);
-  } else s=Session::load(model);
+    auto [d,l,h]=profiles.at(o.profile);s->init(d,l,h,seed);
+    return s;
+}
+inline void train20(const string &mode,const string &src,const string &dir,const TrainOptions &o) {
+  bool fresh=mode=="train20",update=mode!="eval20";
+  need(fresh || mode=="resume20" || !update,"Expected train20, resume20 or eval20");
+  need(!dir.empty() && o.epochs>=1 && o.epochs<10000000 && o.batch>=1 && o.batch<=64 &&
+       o.accum>=1 && o.accum<=256 && o.lr>0 && o.lr<=.1f && o.merges>=0 && o.merges<=2048,
+       "Invalid training settings");
+  string model=util::join(dir,"model.bin");
+  std::unique_ptr<Session> s;
+  if(fresh) {
+    need(!util::fs::exists(util::u8(model)) &&
+         !util::fs::exists(util::u8(util::join(dir,"best/model.bin"))),"Choose a new model directory");
+    s=initialize20(src,o);
+  } else {
+    s=Session::load(model);
+    need(!update || !s->trainer.active,"Use resume30 for a NEULM030 checkpoint");
+  }
   if(o.reset_best) {
     need(update && !o.validation.empty(),"Resetting best requires validation");
     s->best=INFINITY;
@@ -192,7 +200,7 @@ inline void train20(const string &mode,const string &src,const string &dir,const
     val=std::make_unique<av16::Pack>();prepare20(*val,o.validation,*s);
   }
   if(fresh) {util::fs::create_directories(util::u8(dir));s->save(model);}
-  printf("NEULM020 samples=%zu vocab=%zu merges=%zu flags=%d\n",
+  printf("NEULM021 samples=%zu vocab=%zu merges=%zu flags=%d\n",
          pack.offsets.size(),s->tok.pieces.size(),s->tok.merges.size(),s->flags);
   if(!update) {
     auto m=run_epoch(*s,pack,false,o.batch,o.accum,o.lr);

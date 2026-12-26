@@ -1,0 +1,53 @@
+neulon 0.2.0-alpha verification
+
+Base
+  https://github.com/97neko75/neulon
+  0.1.7-alpha snapshot 9e45149bfd71ed44b6b55822a6b2dee6a959be19
+
+Linux native
+  Debian GCC 14.2.0, CMake 4.5.1, Ninja, Release
+  CTest 15/15 passed.
+  Covers legacy models, gradients, C ABI, training and deterministic resume,
+  validation, malformed checkpoints, UTF-8 streaming and cancellation,
+  PNG/WAV generation, no-overwrite behavior and local HTTP v2.
+  UndefinedBehaviorSanitizer build: test_unified20.py passed.
+  Installed Linux tree: model info, chat, validation and legacy model info passed.
+
+Windows x64
+  Zig 0.13.0 cross-compiled x86_64-windows-gnu, C++23.
+  Four PE32+ executables and neulon.dll produced.
+  PE GUI/console subsystems, DLL imports and nl20 exports inspected.
+  C SDK example cross-linked successfully.
+  Windows execution and GUI interaction were not tested on a Windows host.
+  Run check.cmd after extracting the Windows package.
+
+Unified model
+  NEULM020, 429963 parameters, width 64, 3 layers, context 512.
+  Vocabulary 907, 324 Unicode characters, 256 merges.
+  Image side 16, codebooks 32 per modality.
+  First stage: 2416 records, small, batch 8, lr 0.002.
+  Selected epoch 20 from the first run, 6040 optimizer steps.
+  Second stage: 3664 records, batch 8, lr 0.0006, 12 epochs evaluated.
+  Best validation checkpoint: epoch 22, 6956 total optimizer steps.
+  Validation set: 264 records, mean target-token loss 0.554936.
+  Model and best/model.bin contain the same selected checkpoint.
+  SHA-256 7bce51c19a6572b9fc3beb9184a3136f8d5e9c0ce27691f153b60cdd85208f4d
+  Commands and training logs: demo20/TRAINING.md, demo20/training-stages.txt.
+
+Separate synthetic test, 127 records
+  Exact normalized text answers 8/27
+  Multi-turn final answers 4/10 with supplied history, 4/10 with live history
+  Image question answering 8/16
+  Audio question answering 16/16
+  Combined image/audio question answering 8/16
+  Text-to-image color and orientation 5/8
+  Text-to-audio frequency direction 2/2
+  Cross-modal associations defined in training 2/2 each direction
+  Raw cross-audio 8/16, raw cross-image 2/16.
+  The raw cross tests also include combinations without a defined mapping.
+  They do not measure a general relationship between arbitrary images and audio.
+  Test records and media files do not duplicate training records or media bytes.
+  The task uses synthetic stripes and tones. Text scoring requires exact
+  normalized matches. These results do not establish open-domain chat,
+  natural-image understanding, speech recognition or music generation.
+  See demo20/evaluation-final.json and demo20/evaluate.py.

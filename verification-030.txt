@@ -1,0 +1,50 @@
+neulon 0.3.0-alpha verification
+
+Environment
+Linux x86-64, GCC 14, CMake 4.5.1, Ninja 1.13.2, Python 3.12.
+Windows x64 PE files cross-compiled with Zig 0.13.0 targeting Windows GNU.
+Windows execution, GUI interaction and the PowerShell check script were not
+tested on a Windows host. Run check.cmd on Windows after extracting the package.
+
+Release build
+CMake / Ninja Release build: passed.
+CTest: 19/19 passed, including gradient checks, C ABI, previous model loading,
+CRC corruption rejection, training and deterministic epoch-boundary resume,
+retrieval, local HTTP, and media generation tests.
+UndefinedBehaviorSanitizer: 4/4 targeted tests passed (align030_grad,
+test_unified20, test_checkpoint021, test_train030).
+Windows PE inspection: four x64 executables and neulon.dll; GUI subsystem
+for neulon.exe, console subsystem for CLI, trainer and server. The imports
+reference the bundled neulon.dll and Windows system/UCRT libraries.
+
+Training
+Initial checkpoint: demo20/model/best.
+Training: 20 epochs, 400 optimizer steps, batch 4, learning rate 0.0003,
+10 warmup steps, alignment weight 0.5, patience 5, seed 97.
+Corpus: 32 replay conversations, 16 validation conversations, 48 training
+pairs, 16 validation pairs and 16 test pairs. The media are synthetic color
+bars and two-tone signals. Each modality has 8 held-out test pairs.
+Best validation score: 0.797042 at epoch 20.
+Detailed logs and scripts are in demo30/.
+
+Held-out pair retrieval, R@1, baseline -> 030
+Text to image: 0/8 -> 7/8
+Image to text: 0/8 -> 6/8
+Text to audio: 0/8 -> 8/8
+Audio to text: 1/8 -> 8/8
+Matching text labels count as positives, so these scores measure coarse
+synthetic categories and do not establish instance-level recognition.
+
+Generation evaluation on demo20/final-test.jsonl, baseline -> 030
+Text exact match: 8/27 -> 9/27
+Multi-turn exact match: 4/10 -> 4/10
+Image QA: 8/16 -> 8/16
+Audio QA: 16/16 -> 16/16
+Text to image category: 5/8 -> 6/8
+Text to audio category: 2/2 -> 2/2
+
+Limitations
+These small synthetic tests do not establish open-domain conversation,
+real-world image understanding or speech understanding. The trained model
+has 429,963 parameters. GPU training was not added in this release. The
+optional experimental Vulkan matrix path remains separate from CPU training.

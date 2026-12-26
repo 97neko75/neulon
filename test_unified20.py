@@ -39,7 +39,8 @@ with tempfile.TemporaryDirectory(prefix="neulon20-测试-") as tmp:
     run(train,"train20",corpus,a,*opts,"--epochs","1",fail=True)
     h=lib.open(a)
     try:
-        info=json.loads(l.nl20_info(h));assert info["format"]=="NEULM020" and info["flags"]==7
+        info=json.loads(l.nl20_info(h));assert info["format"]=="NEULM021" and info["flags"]==7
+        assert info["integrity"]=="crc32" and l.nl20_integrity(h)==1
         text,rc=lib.complete(h,[{"role":"user","content":"你好"}])
         assert rc in (0,1);text.encode("utf8")
         bad=(Message*1)(Message(b"assistant",b"x"))
@@ -72,7 +73,7 @@ with tempfile.TemporaryDirectory(prefix="neulon20-测试-") as tmp:
             if origin: headers["Origin"]=origin
             req=urllib.request.Request(url+path,data=json.dumps(data,ensure_ascii=False).encode() if data is not None else None,headers=headers)
             with opener.open(req,timeout=30) as r:return json.load(r)
-        assert request("/v2/model")["format"]=="NEULM020"
+        assert request("/v2/model")["format"]=="NEULM021"
         answer=request("/v2/chat",{"messages":[{"role":"user","content":"你好"}],"temperature":0.0,"top_p":0.9})
         assert answer["status"] in (0,1)
         result=request("/v2/render",{"kind":"image","prompt":"生成红色横条"})

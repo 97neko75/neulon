@@ -1,0 +1,141 @@
+epoch=1 steps=20 lr=0.00029956 text_target_loss=0.016832 alignment_loss=1.641648
+validation=1 steps=20 text_tokens=62 text_loss=0.691330 text_acc=83.87% mean_loss=0.691330
+pair_eval modality=image direction=text_to_media queries=8 loss=2.444602 r1=0.2500 r5=0.8750 mrr=0.4719
+pair_eval modality=image direction=media_to_text queries=8 loss=2.241545 r1=0.2500 r5=0.7500 mrr=0.4554
+pair_eval modality=audio direction=text_to_media queries=8 loss=0.177107 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=audio direction=media_to_text queries=8 loss=0.161714 r1=1.0000 r5=1.0000 mrr=1.0000
+selection_score=1.319450
+epoch=2 steps=40 lr=0.00029606 text_target_loss=0.011793 alignment_loss=0.583639
+validation=2 steps=40 text_tokens=62 text_loss=0.686702 text_acc=83.87% mean_loss=0.686702
+pair_eval modality=image direction=text_to_media queries=8 loss=1.327155 r1=0.3750 r5=1.0000 mrr=0.6250
+pair_eval modality=image direction=media_to_text queries=8 loss=1.501653 r1=0.3750 r5=1.0000 mrr=0.6146
+pair_eval modality=audio direction=text_to_media queries=8 loss=0.017611 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=audio direction=media_to_text queries=8 loss=0.016114 r1=1.0000 r5=1.0000 mrr=1.0000
+selection_score=1.044519
+epoch=3 steps=60 lr=0.00028914 text_target_loss=0.009278 alignment_loss=0.369404
+validation=3 steps=60 text_tokens=62 text_loss=0.688151 text_acc=83.87% mean_loss=0.688151
+pair_eval modality=image direction=text_to_media queries=8 loss=0.958340 r1=0.6250 r5=1.0000 mrr=0.8125
+pair_eval modality=image direction=media_to_text queries=8 loss=1.059940 r1=0.5000 r5=1.0000 mrr=0.7292
+pair_eval modality=audio direction=text_to_media queries=8 loss=0.008619 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=audio direction=media_to_text queries=8 loss=0.008081 r1=1.0000 r5=1.0000 mrr=1.0000
+selection_score=0.942524
+epoch=4 steps=80 lr=0.00027900 text_target_loss=0.008364 alignment_loss=0.169857
+validation=4 steps=80 text_tokens=62 text_loss=0.690619 text_acc=83.87% mean_loss=0.690619
+pair_eval modality=image direction=text_to_media queries=8 loss=0.770870 r1=0.6250 r5=1.0000 mrr=0.8125
+pair_eval modality=image direction=media_to_text queries=8 loss=0.763027 r1=0.7500 r5=1.0000 mrr=0.8750
+pair_eval modality=audio direction=text_to_media queries=8 loss=0.005297 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=audio direction=media_to_text queries=8 loss=0.005068 r1=1.0000 r5=1.0000 mrr=1.0000
+selection_score=0.883652
+epoch=5 steps=100 lr=0.00026588 text_target_loss=0.007323 alignment_loss=0.078205
+validation=5 steps=100 text_tokens=62 text_loss=0.681665 text_acc=83.87% mean_loss=0.681665
+pair_eval modality=image direction=text_to_media queries=8 loss=0.731196 r1=0.7500 r5=1.0000 mrr=0.8750
+pair_eval modality=image direction=media_to_text queries=8 loss=0.741892 r1=0.7500 r5=1.0000 mrr=0.8750
+pair_eval modality=audio direction=text_to_media queries=8 loss=0.004045 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=audio direction=media_to_text queries=8 loss=0.003883 r1=1.0000 r5=1.0000 mrr=1.0000
+selection_score=0.866792
+epoch=6 steps=120 lr=0.00025014 text_target_loss=0.006606 alignment_loss=0.087899
+validation=6 steps=120 text_tokens=62 text_loss=0.683471 text_acc=83.87% mean_loss=0.683471
+pair_eval modality=image direction=text_to_media queries=8 loss=0.642899 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=image direction=media_to_text queries=8 loss=0.650543 r1=0.6250 r5=1.0000 mrr=0.8125
+pair_eval modality=audio direction=text_to_media queries=8 loss=0.003423 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=audio direction=media_to_text queries=8 loss=0.003301 r1=1.0000 r5=1.0000 mrr=1.0000
+selection_score=0.845992
+epoch=7 steps=140 lr=0.00023219 text_target_loss=0.006162 alignment_loss=0.118785
+validation=7 steps=140 text_tokens=62 text_loss=0.683910 text_acc=83.87% mean_loss=0.683910
+pair_eval modality=image direction=text_to_media queries=8 loss=0.588885 r1=0.8750 r5=1.0000 mrr=0.9375
+pair_eval modality=image direction=media_to_text queries=8 loss=0.628841 r1=0.7500 r5=1.0000 mrr=0.8750
+pair_eval modality=audio direction=text_to_media queries=8 loss=0.003050 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=audio direction=media_to_text queries=8 loss=0.002952 r1=1.0000 r5=1.0000 mrr=1.0000
+selection_score=0.836875
+epoch=8 steps=160 lr=0.00021248 text_target_loss=0.005711 alignment_loss=0.077778
+validation=8 steps=160 text_tokens=62 text_loss=0.685912 text_acc=83.87% mean_loss=0.685912
+pair_eval modality=image direction=text_to_media queries=8 loss=0.551016 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=image direction=media_to_text queries=8 loss=0.639985 r1=0.7500 r5=1.0000 mrr=0.8750
+pair_eval modality=audio direction=text_to_media queries=8 loss=0.002530 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=audio direction=media_to_text queries=8 loss=0.002476 r1=1.0000 r5=1.0000 mrr=1.0000
+selection_score=0.835413
+epoch=9 steps=180 lr=0.00019154 text_target_loss=0.005364 alignment_loss=0.109378
+validation=9 steps=180 text_tokens=62 text_loss=0.684098 text_acc=83.87% mean_loss=0.684098
+pair_eval modality=image direction=text_to_media queries=8 loss=0.526793 r1=0.8750 r5=1.0000 mrr=0.9375
+pair_eval modality=image direction=media_to_text queries=8 loss=0.556765 r1=0.8750 r5=1.0000 mrr=0.9375
+pair_eval modality=audio direction=text_to_media queries=8 loss=0.002217 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=audio direction=media_to_text queries=8 loss=0.002234 r1=1.0000 r5=1.0000 mrr=1.0000
+selection_score=0.820099
+epoch=10 steps=200 lr=0.00016991 text_target_loss=0.005095 alignment_loss=0.118764
+validation=10 steps=200 text_tokens=62 text_loss=0.687133 text_acc=83.87% mean_loss=0.687133
+pair_eval modality=image direction=text_to_media queries=8 loss=0.529247 r1=0.8750 r5=1.0000 mrr=0.9375
+pair_eval modality=image direction=media_to_text queries=8 loss=0.593957 r1=0.7500 r5=1.0000 mrr=0.8750
+pair_eval modality=audio direction=text_to_media queries=8 loss=0.002014 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=audio direction=media_to_text queries=8 loss=0.001975 r1=1.0000 r5=1.0000 mrr=1.0000
+selection_score=0.828032
+epoch=11 steps=220 lr=0.00014814 text_target_loss=0.004867 alignment_loss=0.083271
+validation=11 steps=220 text_tokens=62 text_loss=0.687011 text_acc=83.87% mean_loss=0.687011
+pair_eval modality=image direction=text_to_media queries=8 loss=0.485192 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=image direction=media_to_text queries=8 loss=0.546295 r1=0.7500 r5=1.0000 mrr=0.8750
+pair_eval modality=audio direction=text_to_media queries=8 loss=0.001884 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=audio direction=media_to_text queries=8 loss=0.001863 r1=1.0000 r5=1.0000 mrr=1.0000
+selection_score=0.816415
+epoch=12 steps=240 lr=0.00012682 text_target_loss=0.004686 alignment_loss=0.068906
+validation=12 steps=240 text_tokens=62 text_loss=0.683240 text_acc=83.87% mean_loss=0.683240
+pair_eval modality=image direction=text_to_media queries=8 loss=0.471294 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=image direction=media_to_text queries=8 loss=0.493924 r1=0.8750 r5=1.0000 mrr=0.9375
+pair_eval modality=audio direction=text_to_media queries=8 loss=0.001722 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=audio direction=media_to_text queries=8 loss=0.001692 r1=1.0000 r5=1.0000 mrr=1.0000
+selection_score=0.804319
+epoch=13 steps=260 lr=0.00010650 text_target_loss=0.004536 alignment_loss=0.090741
+validation=13 steps=260 text_tokens=62 text_loss=0.685705 text_acc=83.87% mean_loss=0.685705
+pair_eval modality=image direction=text_to_media queries=8 loss=0.467323 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=image direction=media_to_text queries=8 loss=0.492464 r1=0.7500 r5=1.0000 mrr=0.8750
+pair_eval modality=audio direction=text_to_media queries=8 loss=0.001623 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=audio direction=media_to_text queries=8 loss=0.001595 r1=1.0000 r5=1.0000 mrr=1.0000
+selection_score=0.806081
+epoch=14 steps=280 lr=0.00008769 text_target_loss=0.004408 alignment_loss=0.037504
+validation=14 steps=280 text_tokens=62 text_loss=0.685487 text_acc=83.87% mean_loss=0.685487
+pair_eval modality=image direction=text_to_media queries=8 loss=0.465927 r1=0.8750 r5=1.0000 mrr=0.9375
+pair_eval modality=image direction=media_to_text queries=8 loss=0.489337 r1=0.8750 r5=1.0000 mrr=0.9375
+pair_eval modality=audio direction=text_to_media queries=8 loss=0.001543 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=audio direction=media_to_text queries=8 loss=0.001517 r1=1.0000 r5=1.0000 mrr=1.0000
+selection_score=0.805278
+epoch=15 steps=300 lr=0.00007090 text_target_loss=0.004299 alignment_loss=0.117297
+validation=15 steps=300 text_tokens=62 text_loss=0.683745 text_acc=83.87% mean_loss=0.683745
+pair_eval modality=image direction=text_to_media queries=8 loss=0.450268 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=image direction=media_to_text queries=8 loss=0.459913 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=audio direction=text_to_media queries=8 loss=0.001464 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=audio direction=media_to_text queries=8 loss=0.001442 r1=1.0000 r5=1.0000 mrr=1.0000
+selection_score=0.797881
+epoch=16 steps=320 lr=0.00005656 text_target_loss=0.004226 alignment_loss=0.082417
+validation=16 steps=320 text_tokens=62 text_loss=0.684587 text_acc=83.87% mean_loss=0.684587
+pair_eval modality=image direction=text_to_media queries=8 loss=0.443202 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=image direction=media_to_text queries=8 loss=0.460929 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=audio direction=text_to_media queries=8 loss=0.001417 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=audio direction=media_to_text queries=8 loss=0.001397 r1=1.0000 r5=1.0000 mrr=1.0000
+selection_score=0.797955
+epoch=17 steps=340 lr=0.00004504 text_target_loss=0.004167 alignment_loss=0.051653
+validation=17 steps=340 text_tokens=62 text_loss=0.685407 text_acc=83.87% mean_loss=0.685407
+pair_eval modality=image direction=text_to_media queries=8 loss=0.439490 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=image direction=media_to_text queries=8 loss=0.466891 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=audio direction=text_to_media queries=8 loss=0.001381 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=audio direction=media_to_text queries=8 loss=0.001362 r1=1.0000 r5=1.0000 mrr=1.0000
+selection_score=0.799047
+epoch=18 steps=360 lr=0.00003664 text_target_loss=0.004115 alignment_loss=0.089547
+validation=18 steps=360 text_tokens=62 text_loss=0.684829 text_acc=83.87% mean_loss=0.684829
+pair_eval modality=image direction=text_to_media queries=8 loss=0.432129 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=image direction=media_to_text queries=8 loss=0.466428 r1=0.8750 r5=1.0000 mrr=0.9375
+pair_eval modality=audio direction=text_to_media queries=8 loss=0.001352 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=audio direction=media_to_text queries=8 loss=0.001333 r1=1.0000 r5=1.0000 mrr=1.0000
+selection_score=0.797484
+epoch=19 steps=380 lr=0.00003159 text_target_loss=0.004086 alignment_loss=0.036635
+validation=19 steps=380 text_tokens=62 text_loss=0.684823 text_acc=83.87% mean_loss=0.684823
+pair_eval modality=image direction=text_to_media queries=8 loss=0.429810 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=image direction=media_to_text queries=8 loss=0.468785 r1=0.8750 r5=1.0000 mrr=0.9375
+pair_eval modality=audio direction=text_to_media queries=8 loss=0.001329 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=audio direction=media_to_text queries=8 loss=0.001311 r1=1.0000 r5=1.0000 mrr=1.0000
+selection_score=0.797478
+epoch=20 steps=400 lr=0.00003000 text_target_loss=0.004045 alignment_loss=0.092758
+validation=20 steps=400 text_tokens=62 text_loss=0.685042 text_acc=83.87% mean_loss=0.685042
+pair_eval modality=image direction=text_to_media queries=8 loss=0.426633 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=image direction=media_to_text queries=8 loss=0.466769 r1=0.8750 r5=1.0000 mrr=0.9375
+pair_eval modality=audio direction=text_to_media queries=8 loss=0.001306 r1=1.0000 r5=1.0000 mrr=1.0000
+pair_eval modality=audio direction=media_to_text queries=8 loss=0.001290 r1=1.0000 r5=1.0000 mrr=1.0000
+selection_score=0.797042
+training_status=complete completed=20/20 steps=400

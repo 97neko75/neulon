@@ -43,8 +43,8 @@ struct Decoder : Model {
     params.push_back(t);
     return t;
   }
-  explicit Decoder(Config cfg)
-      : c(cfg), image(linear(image_dim, c.d)), audio(linear(audio_dim, c.d)),
+  explicit Decoder(Config cfg,uint32_t seed=97)
+      : Model(seed), c(cfg), image(linear(image_dim, c.d)), audio(linear(audio_dim, c.d)),
         head(linear(c.d, c.vocab)), image_encoder(*this, c.d, c.heads),
         audio_encoder(*this, c.d, c.heads) {
     c.validate();
@@ -135,8 +135,8 @@ struct Session {
   int epoch = 0;
   Decoder model;
   Adam opt;
-  explicit Session(Config c) : model(c), opt(model) {}
-  void state(FILE *f, bool writing) {
+  explicit Session(Config c,uint32_t seed=97) : model(c,seed), opt(model) {}
+  void state(FILE *f, bool writing, bool require_eof = true) {
     auto transfer = [&](void *p, size_t size) {
       check((writing ? std::fwrite(p, 1, size, f) : std::fread(p, 1, size, f)) == size);
     };
@@ -150,7 +150,7 @@ struct Session {
           for (float x : *v)
             check(std::isfinite(x) && (v != &opt.v[i] || x >= 0));
       }
-    if (!writing)
+    if (!writing && require_eof)
       check(std::fgetc(f) == EOF && !std::ferror(f));
   }
   void save(const char *path) {
