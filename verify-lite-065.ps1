@@ -15,7 +15,7 @@ try {
             if (-not (Test-Path -LiteralPath $name -PathType Leaf)) { throw "Missing $name" }
         }
         $version = & .\neulon-cli.exe --version
-        if ($LASTEXITCODE -ne 0 -or $version -ne "0.6.2-alpha") { throw "Unexpected version $version" }
+        if ($LASTEXITCODE -ne 0 -or $version -ne "0.6.5-alpha") { throw "Unexpected version $version" }
         $scaleText = & .\neulon-cli.exe scale-info s100m
         if ($LASTEXITCODE -ne 0) { throw "Scale query failed" }
         $scale = ($scaleText -join "`n") | ConvertFrom-Json

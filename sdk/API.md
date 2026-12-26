@@ -98,3 +98,17 @@ gcc -std=c11 sdk/real050_example.c ./neulon.dll -o real050-example.exe
 0.5.9 增加 `nl50_complete` 和 `nl50_bench`。前者接收 `nl20_message` 数组，角色交替，最后一条必须为 user，开头可有 system。返回由句柄持有的 JSON，包含 text 字段。后者接收提示词、最大 token 数、预热次数和测量次数，返回 JSON 格式的生成耗时、吞吐、峰值进程内存和后端计数。失败均返回 NULL，可通过 nl_error 查询原因。调用方应在下一次调用前复制结果。
 
 GUI 在 0.5 模型的纯文字对话中保留最近 32 轮。新对话、切换模型或模式会清空历史。图像问答、语音转写和生成任务各自处理当前附件。
+
+## 0.6.3 缓存接口
+
+nl50_cache_stats 返回当前句柄的缓存统计 JSON。nl50_cache_clear 释放缓存。参考 CONTEXT-063.md 设置推理窗口和预算。
+
+## 0.6.4 Vulkan 驻留
+
+Vulkan 构建的 nl50_cache_stats 包含 gpu 字段。详细限制和环境变量见 VULKAN-064.md。
+
+## 0.6.5 并发与取消
+
+nl50_fork 创建共享只读权重的独立推理句柄。nl20_fork 和 nl_synth_fork 提供对应功能。每个句柄由调用方独立关闭，不能并发使用同一句柄。
+
+nl50_set_kv_budget 设置字节数并清空缓存，最小 1 MiB。nl50_complete_ex、nl50_predict_ex、nl50_render_ex 的取消回调返回非零时停止。取消在 token 或音频窗口边界检查。失败时通过 nl_error 获取错误。服务配置见 SERVICE-065.md。

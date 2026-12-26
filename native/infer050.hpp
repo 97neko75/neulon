@@ -21,6 +21,21 @@ inline bool enabled() {
   if(mode && (std::strcmp(mode,"fast")==0 || std::strcmp(mode,"packed")==0 || std::strcmp(mode,"int8")==0 || std::strcmp(mode,"int8-compact")==0)) return true;
   return gpu::current_mode()!=gpu::Mode::Vulkan && !gpu::requested();
 }
+// Context extension is opt-in. RoPE is evaluated at absolute positions.
+inline int context_limit(int trained) {
+  const char *s=std::getenv("NEULON_CONTEXT");
+  if(!s || !*s) return trained;
+  char *end=nullptr;long n=std::strtol(s,&end,10);
+  check(end!=s && !*end && n>=16 && n<=8192);
+  return int(n);
+}
+inline int prefill_chunk_size() {
+  const char *s=std::getenv("NEULON_PREFILL_CHUNK");
+  if(!s || !*s) return 128;
+  char *end=nullptr;long n=std::strtol(s,&end,10);
+  check(end!=s && !*end && n>=1 && n<=1024);
+  return int(n);
+}
 inline bool wants_packed() {
   const char *mode=std::getenv("NEULON_INFER");
   return mode && std::strcmp(mode,"packed")==0;
@@ -340,7 +355,7 @@ class Stream {
   av16::Decoder &m_;
   const Packed *packed_;
   const Quant *quant_;
-  int d_,h_,heads_,capacity_,pos_=0;
+  int d_,h_,heads_,capacity_,max_capacity_,pos_=0;
   Pool pool_;
   std::unique_ptr<float[]> keys_,values_;
   V x_,norm_,q_,k_,v_,mix_,proj_,gate_,up_,down_,scores_,cos_,sin_;
@@ -420,11 +435,35 @@ class Stream {
     ++pos_;
   }
 public:
+  int position() const {return pos_;}
+  int capacity() const {return capacity_;}
+  size_t kv_bytes() const {return size_t(2)*m_.blocks.size()*capacity_*d_*sizeof(float);}
+  static uint64_t kv_estimate(const av16::Decoder &m,int capacity) {
+    return uint64_t(2)*m.blocks.size()*uint64_t(capacity)*m.c.d*sizeof(float);
+  }
+  // Rewind only changes the visible length. Later steps overwrite old entries.
+  void rewind(int n) {check(n>=0 && n<=pos_);pos_=n;}
+  void reserve_capacity(int cap) {
+    check(cap>=capacity_ && cap<=max_capacity_);
+    if(cap==capacity_) return;
+    size_t elements=size_t(m_.blocks.size())*cap*d_;
+    std::unique_ptr<float[]> k(new float[elements]),v(new float[elements]);
+    for(size_t l=0;l<m_.blocks.size();l++) {
+      std::copy_n(keys_.get()+l*capacity_*d_,size_t(pos_)*d_,k.get()+l*cap*d_);
+      std::copy_n(values_.get()+l*capacity_*d_,size_t(pos_)*d_,v.get()+l*cap*d_);
+    }
+    keys_=std::move(k);values_=std::move(v);capacity_=cap;
+    scores_.resize(cap);cos_.resize(size_t(cap)*h_/2);sin_.resize(cos_.size());
+    for(int pos=0;pos<cap;pos++) for(int j=0;j<h_;j+=2) {
+      float angle=pos*std::pow(10000.f,-float(j)/h_);
+      cos_[pos*(h_/2)+j/2]=std::cos(angle);sin_[pos*(h_/2)+j/2]=std::sin(angle);
+    }
+  }
   Stream(av16::Decoder &m,int capacity,const Packed *packed=nullptr,const Quant *quant=nullptr)
       :m_(m),packed_(packed),quant_(quant),d_(m.c.d),h_(m.c.d/m.c.heads),heads_(m.c.heads),
-       capacity_(capacity),x_(d_),norm_(d_),q_(d_),k_(d_),v_(d_),mix_(d_),
+       capacity_(capacity),max_capacity_(context_limit(m.c.context)),x_(d_),norm_(d_),q_(d_),k_(d_),v_(d_),mix_(d_),
        proj_(d_),gate_(3*d_),up_(3*d_),down_(d_) {
-    check(capacity>0 && capacity<=m.c.context && h_%2==0);
+    check(capacity>0 && capacity<=max_capacity_ && h_%2==0);
     size_t elements=size_t(m.blocks.size())*capacity*d_;
     keys_.reset(new float[elements]);values_.reset(new float[elements]);
     scores_.resize(capacity);cos_.resize(size_t(capacity)*h_/2);sin_.resize(cos_.size());
@@ -441,16 +480,18 @@ public:
     check(id>=0 && id<m_.c.vocab);
     step(m_.words->x.data()+size_t(id)*d_);
   }
-  T prefill(T prefix,const omni::Ids &ids) {
-    check(prefix && prefix->d==d_ && !ids.empty() &&
-          prefix->n+int(ids.size())<=capacity_);
-    int n=prefix->n+int(ids.size());pos_=0;
+  void prefill_chunk(T prefix,const omni::Ids &ids,int first,int n) {
     V x(size_t(n)*d_),norm(x.size()),q(x.size()),k(x.size()),v(x.size()),
       mix(x.size()),proj(x.size()),gate(3*x.size()),up(3*x.size()),down(x.size());
-    std::copy(prefix->x.begin(),prefix->x.end(),x.begin());
-    for(size_t i=0;i<ids.size();i++) {
-      check(ids[i]>=0 && ids[i]<m_.c.vocab);
-      std::copy_n(m_.words->x.data()+size_t(ids[i])*d_,d_,x.data()+size_t(prefix->n+i)*d_);
+    for(int r=0;r<n;r++) {
+      int at=first+r;
+      const float *src;
+      if(at<prefix->n) src=prefix->x.data()+size_t(at)*d_;
+      else {
+        int id=ids[at-prefix->n];check(id>=0 && id<m_.c.vocab);
+        src=m_.words->x.data()+size_t(id)*d_;
+      }
+      std::copy_n(src,d_,x.data()+size_t(r)*d_);
     }
     auto batch_rms=[&] {
       for(int r=0;r<n;r++) {
@@ -468,8 +509,8 @@ public:
         qproject<3>(pool_,norm,n,{&p.q,&p.k,&p.v},{q.data(),k.data(),v.data()});
       } else batch_project<3>(pool_,norm,n,d_,d_,{pv(l.q,q),pv(l.k,k),pv(l.v,v)});
       for(int r=0;r<n;r++) {
-        rotate_at(q.data()+size_t(r)*d_,r);rotate_at(k.data()+size_t(r)*d_,r);
-        attention_at(layer,r,q.data()+size_t(r)*d_,k.data()+size_t(r)*d_,
+        rotate_at(q.data()+size_t(r)*d_,first+r);rotate_at(k.data()+size_t(r)*d_,first+r);
+        attention_at(layer,first+r,q.data()+size_t(r)*d_,k.data()+size_t(r)*d_,
                      v.data()+size_t(r)*d_,mix.data()+size_t(r)*d_);
       }
       if(quant_) qproject<1>(pool_,mix,n,{&quant_->layers[layer].proj},{proj.data()});
@@ -487,7 +528,12 @@ public:
       else batch_project<1>(pool_,gate,n,3*d_,d_,{pv(l.down,down)});
       for(size_t j=0;j<x.size();j++) x[j]+=down[j];
     }
-    std::copy_n(x.data()+size_t(n-1)*d_,d_,x_.data());pos_=n;
+    std::copy_n(x.data()+size_t(n-1)*d_,d_,x_.data());pos_=first+n;
+  }
+  T prefill(T prefix,const omni::Ids &ids) {
+    check(prefix && prefix->d==d_ && !ids.empty() && prefix->n+int(ids.size())<=capacity_);
+    int n=prefix->n+int(ids.size()),chunk=prefill_chunk_size();pos_=0;
+    for(int first=0;first<n;first+=chunk) prefill_chunk(prefix,ids,first,std::min(chunk,n-first));
     return logits();
   }
   T logits() {

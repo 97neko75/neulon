@@ -16,6 +16,16 @@ using Sock = int;
 #include "apps.hpp"
 #include <random>
 #include <climits>
+#include <csignal>
+#include <condition_variable>
+#include <thread>
+#include "scheduler065.hpp"
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <sys/select.h>
+#include <poll.h>
+#endif
 static string base64(const string &bytes) {
   static constexpr char alphabet[]="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
   string out; out.reserve((bytes.size()+2)/3*4);
@@ -44,6 +54,73 @@ struct TempDir {
 using SynthHandle=std::unique_ptr<nl_synth,decltype(&nl_synth_close)>;
 using UnifiedHandle=std::unique_ptr<nl20,decltype(&nl20_close)>;
 using RealHandle=std::unique_ptr<nl50,decltype(&nl50_close)>;
+// The registry owns the original handles. Worker handles share their weights
+// and keep independent output, history and KV state.
+struct Registry {
+  string synth_dir,dir20,dir50;
+  SynthHandle synth{nullptr,nl_synth_close};
+  UnifiedHandle unified{nullptr,nl20_close};
+  RealHandle real{nullptr,nl50_close};
+  std::mutex mutex,legacy;
+  uint64_t kv_per_worker=0;
+  SynthHandle fork_synth() {
+    std::lock_guard lock(mutex);
+    if(!synth) synth.reset(nl_synth_open(synth_dir.c_str()));
+    if(!synth) throw std::runtime_error(nl_error());
+    SynthHandle out(nl_synth_fork(synth.get()),nl_synth_close);
+    if(!out) throw std::runtime_error(nl_error());return out;
+  }
+  UnifiedHandle fork20() {
+    std::lock_guard lock(mutex);
+    if(!unified) unified.reset(nl20_open(dir20.c_str()));
+    if(!unified) throw std::runtime_error(nl_error());
+    UnifiedHandle out(nl20_fork(unified.get()),nl20_close);
+    if(!out) throw std::runtime_error(nl_error());return out;
+  }
+  RealHandle fork50() {
+    std::lock_guard lock(mutex);
+    need(!dir50.empty(),"Start server with --model50 DIR");
+    if(!real) real.reset(nl50_open(dir50.c_str()));
+    if(!real) throw std::runtime_error(nl_error());
+    RealHandle out(nl50_fork(real.get()),nl50_close);
+    if(!out || nl50_set_kv_budget(out.get(),kv_per_worker)<0) throw std::runtime_error(nl_error());
+    return out;
+  }
+};
+struct WorkerModels {
+  SynthHandle synth{nullptr,nl_synth_close};
+  UnifiedHandle unified{nullptr,nl20_close};
+  RealHandle real50{nullptr,nl50_close};
+};
+static bool readable(Sock fd,int milliseconds) {
+#ifdef _WIN32
+  fd_set set;FD_ZERO(&set);FD_SET(fd,&set);
+  timeval tv{milliseconds/1000,(milliseconds%1000)*1000};
+  return select(0,&set,nullptr,nullptr,&tv)>0;
+#else
+  pollfd p{fd,POLLIN,0};
+  return poll(&p,1,milliseconds)>0 && (p.revents&(POLLIN|POLLHUP|POLLERR));
+#endif
+}
+struct RequestControl {
+  Sock fd;
+  scheduler065::Deadline deadline;
+  scheduler065::Time last_probe{};
+  bool disconnected=false;
+  bool cancelled() {
+    if(deadline.timed_out() || deadline.stopped() || disconnected) return true;
+    auto now=scheduler065::Clock::now();
+    if(now-last_probe>=std::chrono::milliseconds(50)) {
+      last_probe=now;
+      if(readable(fd,0)) {
+        char c;
+        if(recv(fd,&c,1,MSG_PEEK)<=0) disconnected=true;
+      }
+    }
+    return disconnected;
+  }
+  static int callback(void *p) {return static_cast<RequestControl *>(p)->cancelled()?1:0;}
+};
 static nl20_options options20(const Json &body) {
   nl20_options o{64,24,0,.9f,1.08f,97};
   auto num=[&](const string &k) -> string {
@@ -59,8 +136,13 @@ static nl20_options options20(const Json &body) {
 }
 struct Connection {
   Sock fd;
+  RequestControl *control=nullptr;
+  scheduler065::Metrics *metrics=nullptr;
   ~Connection() { CLOSE(fd); }
   void reply(int code, const string &body) {
+    if(code==200 && control && control->deadline.timed_out()) {
+      reply(504,R"({"error":"Request timed out"})");return;
+    }
     auto result =
         "HTTP/1.1 " + std::to_string(code) + (code == 200 ? " OK" : " Error") +
         "\r\nContent-Type: application/json; charset=utf-8\r\nConnection: "
@@ -73,8 +155,8 @@ struct Connection {
       sent += n;
     }
   }
-  void handle(nl_model *m, int port, SynthHandle &synth, const string &synth_dir,
-              UnifiedHandle &unified,const string &dir20,RealHandle &real50,const string &dir50) {
+  void handle(nl_model *m,int port,WorkerModels &worker,Registry &registry) {
+    auto &synth=worker.synth;auto &unified=worker.unified;auto &real50=worker.real50;
     string data;
     auto receive = [&]() {
       char buf[4096];
@@ -118,13 +200,13 @@ struct Connection {
             string("{\"ok\":true,\"version\":") + quote(nl_version()) + "}");
       return;
     }
+    if(line=="GET /stats HTTP/1.1") {reply(200,metrics->json());return;}
     auto get20=[&] {
-      if(!unified) unified.reset(nl20_open(dir20.c_str()));
+      if(!unified) unified=registry.fork20();
       if(!unified) throw std::runtime_error(nl_error());
     };
     auto get50=[&] {
-      need(!dir50.empty(),"Start server with --model50 DIR");
-      if(!real50) real50.reset(nl50_open(dir50.c_str()));
+      if(!real50) real50=registry.fork50();
       if(!real50) throw std::runtime_error(nl_error());
     };
     if(line=="GET /v5/model HTTP/1.1") {get50();reply(200,nl50_info(real50.get()));return;}
@@ -136,15 +218,16 @@ struct Connection {
       return;
     }
     if(line=="GET /v1/synth-model HTTP/1.1") {
-      if(!synth) synth.reset(nl_synth_open(synth_dir.c_str()));
+      if(!synth) synth=registry.fork_synth();
       if(!synth) throw std::runtime_error(nl_error());
       reply(200,nl_synth_info(synth.get())); return;
     }
     bool render=line=="POST /v1/render HTTP/1.1";
     bool chat20=line=="POST /v2/chat HTTP/1.1", render20=line=="POST /v2/render HTTP/1.1";
+    bool chat50=line=="POST /v5/chat HTTP/1.1";
     bool predict50=line=="POST /v5/predict HTTP/1.1",render50=line=="POST /v5/render HTTP/1.1";
     bool embed30=line=="POST /v3/embed HTTP/1.1";
-    if (line != "POST /v1/chat HTTP/1.1" && !render && !chat20 && !render20 && !embed30 && !predict50 && !render50) {
+    if (line != "POST /v1/chat HTTP/1.1" && !render && !chat20 && !render20 && !embed30 && !predict50 && !render50 && !chat50) {
       reply(404, R"({"error":"Unknown route"})");
       return;
     }
@@ -154,26 +237,47 @@ struct Connection {
     while (data.size() < end + 4 + n)
       receive();
     auto body = Parser{data.substr(end + 4, n)}.parse();
-    if(predict50 || render50) {
+    if(predict50 || render50 || chat50) {
       for(auto &[key,_]:body.obj)
-        need(key=="task" || key=="input" || key=="question" || key=="max_tokens" ||
+        need(key=="max_tokens" || key=="timeout_ms" ||
+          (predict50 && (key=="task" || key=="input" || key=="question")) ||
+          (chat50 && key=="messages") ||
           (render50 && (key=="kind" || key=="prompt")),"Unsupported v5 field");
       int limit=64;
       if(body.obj.count("max_tokens")) {
         need(body.at("max_tokens").type=='n',"Expected numeric max_tokens");
         limit=integer(body.at("max_tokens").val,1,512);
       }
+      if(body.obj.count("timeout_ms")) {
+        need(body.at("timeout_ms").type=='n',"Expected numeric timeout_ms");
+        control->deadline.shorten(integer(body.at("timeout_ms").val,1,600000));
+      }
+      if(control->cancelled()) throw std::runtime_error("Request cancelled");
       get50();
-      if(predict50) {
+      if(chat50) {
+        auto &items=body.at("messages");
+        need(items.type=='[' && !items.list.empty() && items.list.size()<=128,"Expected messages array");
+        std::vector<string> roles,contents;std::vector<nl20_message> messages;
+        for(auto &item:items.list) {
+          need(item.type=='{' && item.obj.size()==2,"Invalid message");
+          roles.push_back(item.at("role").str());contents.push_back(item.at("content").str());
+        }
+        for(size_t i=0;i<roles.size();i++) messages.push_back({roles[i].c_str(),contents[i].c_str()});
+        const char *result=nl50_complete_ex(real50.get(),messages.data(),int(messages.size()),limit,
+                                             RequestControl::callback,control);
+        if(!result) throw std::runtime_error(nl_error());
+        reply(200,result);
+      } else if(predict50) {
         string task=body.at("task").str(),input=body.get("input"),question=body.get("question");
-        const char *result=nl50_predict(real50.get(),task.c_str(),input.c_str(),question.c_str(),limit);
+        const char *result=nl50_predict_ex(real50.get(),task.c_str(),input.c_str(),question.c_str(),limit,
+                                          RequestControl::callback,control);
         if(!result) throw std::runtime_error(nl_error());
         reply(200,result);
       } else {
         string kind=body.at("kind").str(),prompt=body.at("prompt").str();
         need(kind=="image" || kind=="audio","Expected image or audio");
         TempDir tmp;string file=path(tmp.dir/(kind=="image"?"output.png":"output.wav"));
-        if(nl50_render(real50.get(),kind=="audio",prompt.c_str(),file.c_str(),limit)<0)
+        if(nl50_render_ex(real50.get(),kind=="audio",prompt.c_str(),file.c_str(),limit,RequestControl::callback,control)<0)
           throw std::runtime_error(nl_error());
         reply(200,"{\"mime\":"+quote(kind=="image"?"image/png":"audio/wav")+
           ",\"data_base64\":"+quote(base64(read(file)))+"}");
@@ -245,7 +349,7 @@ struct Connection {
       if(body.obj.count("top_k")) opt.top_k=integer(body.at("top_k").val,1,256);
       if(body.obj.count("temperature")) opt.temperature=real(body.at("temperature").val);
       if(body.obj.count("seed")) opt.seed=uint32_t(integer(body.at("seed").val,0,INT_MAX));
-      if(!synth) synth.reset(nl_synth_open(synth_dir.c_str()));
+      if(!synth) synth=registry.fork_synth();
       if(!synth) throw std::runtime_error(nl_error());
       TempDir tmp; string file=path(tmp.dir/(kind=="image"?"output.png":"output.wav"));
       int codes=nl_synth_render(synth.get(),kind=="audio",prompt.c_str(),image.c_str(),
@@ -264,79 +368,151 @@ struct Connection {
       o.max_tokens = integer(body.at("max_tokens").val, 1, 256);
     string image = body.obj.count("image") ? body.at("image").str() : "";
     string audio = body.obj.count("audio") ? body.at("audio").str() : "";
+    std::unique_lock lock(registry.legacy);
     auto answer = nl_generate(m, body.at("prompt").str().c_str(),
                               image.c_str(), audio.c_str(), &o);
     if (!answer)
       throw std::runtime_error(nl_error());
-    reply(200, "{\"text\":" + quote(answer) +
+    string response="{\"text\":" + quote(answer) +
                    ",\"uncertain\":" + (nl_uncertain(m) ? "true" : "false") +
                    ",\"min_token_probability\":" +
-                   std::to_string(nl_confidence(m)) + "}");
+                   std::to_string(nl_confidence(m)) + "}";
+    lock.unlock();reply(200,response);
   }
 };
-int main(int argc, char **argv) try {
+
+struct Job {Sock fd;scheduler065::Time accepted;};
+class ServerPool {
+  nl_model *model_;
+  int port_,limit_,timeout_;
+  Registry &registry_;
+  scheduler065::Metrics &metrics_;
+  std::atomic<bool> stopping_{false};
+  std::mutex mutex_;
+  std::condition_variable ready_;
+  std::deque<Job> queue_;
+  std::vector<std::thread> workers_;
+  void worker() {
+    WorkerModels models;
+    for(;;) {
+      Job job;
+      {
+        std::unique_lock lock(mutex_);
+        ready_.wait(lock,[&]{return stopping_.load() || !queue_.empty();});
+        if(queue_.empty()) return;
+        job=queue_.front();queue_.pop_front();--metrics_.queued;++metrics_.active;
+      }
+      RequestControl control{job.fd,{job.accepted,job.accepted+std::chrono::milliseconds(timeout_),&stopping_}};
+      {
+        Connection c{job.fd,&control,&metrics_};
+        try {
+          if(stopping_.load()) c.reply(503,R"({"error":"Server stopping"})");
+          else if(control.deadline.timed_out()) c.reply(504,R"({"error":"Request timed out in queue"})");
+          else c.handle(model_,port_,models,registry_);
+        } catch(const std::exception &e) {
+          if(control.deadline.timed_out()) c.reply(504,R"({"error":"Request timed out"})");
+          else if(!control.cancelled()) c.reply(400,"{\"error\":"+quote(e.what())+"}");
+        } catch(...) {c.reply(500,R"({"error":"Internal error"})");}
+      }
+      if(control.deadline.timed_out()) ++metrics_.expired;
+      else if(control.disconnected || stopping_.load()) ++metrics_.cancelled;
+      else ++metrics_.completed;
+      metrics_.observe(scheduler065::ms(job.accepted));--metrics_.active;
+    }
+  }
+public:
+  ServerPool(nl_model *model,int port,int workers,int limit,int timeout,Registry &registry,
+             scheduler065::Metrics &metrics)
+      :model_(model),port_(port),limit_(limit),timeout_(timeout),registry_(registry),metrics_(metrics) {
+    try {for(int i=0;i<workers;i++) workers_.emplace_back([this]{worker();});}
+    catch(...) {stop();throw;}
+  }
+  ~ServerPool() {stop();}
+  bool enqueue(Sock fd) {
+    std::lock_guard lock(mutex_);++metrics_.accepted;
+    if(stopping_.load() || int(queue_.size())>=limit_) {++metrics_.rejected;return false;}
+    queue_.push_back({fd,scheduler065::Clock::now()});++metrics_.queued;
+    ready_.notify_one();return true;
+  }
+  void stop() {
+    stopping_=true;ready_.notify_all();
+    for(auto &t:workers_) if(t.joinable()) t.join();
+    workers_.clear();
+  }
+};
+static volatile std::sig_atomic_t stop_signal=0;
+#ifdef _WIN32
+static BOOL WINAPI console_stop(DWORD signal) {
+  if(signal==CTRL_C_EVENT || signal==CTRL_BREAK_EVENT || signal==CTRL_CLOSE_EVENT) {
+    stop_signal=1;return TRUE;
+  }
+  return FALSE;
+}
+#else
+static void console_stop(int) {stop_signal=1;}
+#endif
+int main(int argc,char **argv) try {
   BackendScope backend_scope;
-  auto a = args(argc, argv);
-  int port = 8713;
-  string dir = join(assets(), "demo16/model"), synth_dir=join(assets(),"demo17/model"),
-         dir20=join(assets(),"demo20/model"),dir50;
+  auto a=args(argc,argv);
+  int port=8713,workers=2,queue=16,timeout_ms=30000,kv_mb=512;
+  string dir=join(assets(),"demo16/model");
+  Registry registry;
+  registry.synth_dir=join(assets(),"demo17/model");registry.dir20=join(assets(),"demo20/model");
   auto preferred=join(assets(),"demo30/model");
-  if(fs::exists(util::u8(join(preferred,"model.bin")))) dir20=preferred;
-  for (size_t i = 1; i < a.size(); i++) {
-    if (a[i] == "--help") {
-      puts("neulon-server [--port 8713] [--model DIR] [--synth-model DIR] [--model20 DIR] [--model50 DIR]");
+  if(fs::exists(util::u8(join(preferred,"model.bin")))) registry.dir20=preferred;
+  for(size_t i=1;i<a.size();i++) {
+    if(a[i]=="--help") {
+      puts("neulon-server [--port 8713] [--workers 2] [--queue 16] [--timeout-ms 30000] "
+           "[--kv-budget-mb 512] [--model DIR] [--synth-model DIR] [--model20 DIR] [--model50 DIR]");
       return 0;
     }
-    auto key = a[i], val = take(a, i);
-    if (key == "--port")
-      port = integer(val, 1024, 65535);
-    else if (key == "--model")
-      dir = val;
-    else if(key=="--synth-model") synth_dir=val;
-    else if(key=="--model20") dir20=val;
-    else if(key=="--model50") dir50=val;
-    else
-      throw std::runtime_error("Unknown option");
+    auto key=a[i],val=take(a,i);
+    if(key=="--port") port=integer(val,1024,65535);
+    else if(key=="--workers") workers=integer(val,1,8);
+    else if(key=="--queue") queue=integer(val,1,1024);
+    else if(key=="--timeout-ms") timeout_ms=integer(val,100,600000);
+    else if(key=="--kv-budget-mb") kv_mb=integer(val,8,16384);
+    else if(key=="--model") dir=val;
+    else if(key=="--synth-model") registry.synth_dir=val;
+    else if(key=="--model20") registry.dir20=val;
+    else if(key=="--model50") registry.dir50=val;
+    else throw std::runtime_error("Unknown option");
   }
-  auto m = load_model(dir);
-  SynthHandle synth(nullptr,nl_synth_close);
-  UnifiedHandle unified(nullptr,nl20_close);
-  RealHandle real50(nullptr,nl50_close);
+  registry.kv_per_worker=uint64_t(kv_mb)*1024*1024/workers;
+  auto model=load_model(dir);
 #ifdef _WIN32
-  WSADATA ws;
-  need(WSAStartup(MAKEWORD(2, 2), &ws) == 0, "Winsock initialization failed");
-  DWORD timeout = 5000;
+  WSADATA ws;need(WSAStartup(MAKEWORD(2,2),&ws)==0,"Winsock initialization failed");
+  DWORD timeout=5000;
+  SetConsoleCtrlHandler(console_stop,TRUE);
 #else
-  signal(SIGPIPE, SIG_IGN);
-  timeval timeout{5, 0};
+  signal(SIGPIPE,SIG_IGN);signal(SIGINT,console_stop);signal(SIGTERM,console_stop);
+  timeval timeout{5,0};
 #endif
-  Connection server{socket(AF_INET, SOCK_STREAM, 0)};
-  sockaddr_in addr{};
-  addr.sin_family = AF_INET;
-  addr.sin_port = htons(port);
-  addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-  need(!bind(server.fd, (sockaddr *)&addr, sizeof addr) &&
-           !listen(server.fd, 8),
+  Connection server{socket(AF_INET,SOCK_STREAM,0)};
+  need(server.fd!=Sock(-1),"Cannot create socket");
+  sockaddr_in addr{};addr.sin_family=AF_INET;addr.sin_port=htons(port);
+  addr.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
+  need(!bind(server.fd,(sockaddr *)&addr,sizeof addr) && !listen(server.fd,queue+workers),
        "Cannot bind local port");
-  printf("neulon %s | http://127.0.0.1:%d | Ctrl+C to stop\n", nl_version(),
-         port);
-  fflush(stdout);
-  for (;;) {
-    Connection c{accept(server.fd, nullptr, nullptr)};
-    if (c.fd == Sock(-1))
-      break;
-    setsockopt(c.fd, SOL_SOCKET, SO_RCVTIMEO, (const char *)&timeout,
-               sizeof timeout);
-    setsockopt(c.fd, SOL_SOCKET, SO_SNDTIMEO, (const char *)&timeout,
-               sizeof timeout);
-    try {
-      c.handle(m.get(), port, synth, synth_dir,unified,dir20,real50,dir50);
-    } catch (const std::exception &e) {
-      c.reply(400, "{\"error\":" + quote(e.what()) + "}");
+  scheduler065::Metrics metrics;metrics.workers=workers;metrics.queue_limit=queue;
+  metrics.kv_budget=uint64_t(kv_mb)*1024*1024;
+  ServerPool pool(model.get(),port,workers,queue,timeout_ms,registry,metrics);
+  printf("neulon %s | http://127.0.0.1:%d | workers=%d queue=%d | Ctrl+C to stop\n",
+         nl_version(),port,workers,queue);fflush(stdout);
+  while(!stop_signal) {
+    if(!readable(server.fd,200)) continue;
+    Sock fd=accept(server.fd,nullptr,nullptr);if(fd==Sock(-1)) continue;
+    setsockopt(fd,SOL_SOCKET,SO_RCVTIMEO,(const char *)&timeout,sizeof timeout);
+    setsockopt(fd,SOL_SOCKET,SO_SNDTIMEO,(const char *)&timeout,sizeof timeout);
+    if(!pool.enqueue(fd)) {
+      Connection rejected{fd};rejected.reply(503,R"({"error":"Request queue full"})");
     }
   }
+  pool.stop();
+#ifdef _WIN32
+  SetConsoleCtrlHandler(console_stop,FALSE);
+#endif
   return 0;
-} catch (const std::exception &e) {
-  fprintf(stderr, "%s\n", e.what());
-  return 1;
+} catch(const std::exception &e) {
+  fprintf(stderr,"%s\n",e.what());return 1;
 }

@@ -455,7 +455,7 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM w, LPARAM l) {
       const char *info=nl_backend_info();
       bool vk=info && std::strstr(info,"\"available\":true") &&
               !std::strstr(info,"\"mode\":\"cpu\"");
-      return wstring(vk?L"0.6.2-alpha    /    Vulkan":L"0.6.2-alpha    /    CPU");
+      return wstring(vk?L"0.6.5-alpha    /    Vulkan":L"0.6.5-alpha    /    CPU");
     }();
     label(dc, backend_label,
           {px(20), area.bottom - px(50), px(221), area.bottom - px(12)}, muted,

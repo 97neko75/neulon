@@ -1,5 +1,6 @@
 #pragma once
 #include "infer050.hpp"
+#include "vk064.hpp"
 // Shared multimodal encoder, CTC transcription and supervised media heads.
 namespace real050 {
 using namespace neulon;
@@ -107,7 +108,7 @@ struct Heads : Model {
 struct Model50 {
   std::unique_ptr<Session> base;
   std::vector<string> images,audios,alphabet; // CTC blank is implicit index 0.
-  std::unique_ptr<Heads> heads;
+  std::shared_ptr<Heads> heads;
   Settings state;
   int slot=-1;
   bool recompute=false;
@@ -117,8 +118,41 @@ struct Model50 {
   bool compact_quant=false;
   size_t released_bytes=0;
   std::mutex packed_mutex;
-  std::unique_ptr<infer050::Packed> packed;
-  std::unique_ptr<infer050::Quant> quant;
+  std::shared_ptr<infer050::Packed> packed;
+  std::shared_ptr<infer050::Quant> quant;
+  // One reusable conversation per inference handle. Training never uses it.
+  std::unique_ptr<infer050::Stream> conversation;
+  std::unique_ptr<vk064::Stream> vk_conversation;
+  V cached_prefix;
+  Ids cached_ids;
+  int cached_prefix_rows=0;
+  uint64_t kv_budget_override=0;
+  uint64_t cache_requests=0,cache_hits=0,cache_reused=0,cache_prefilled=0;
+  uint64_t kv_limit() const {
+    if(kv_budget_override) return kv_budget_override;
+    const char *s=std::getenv("NEULON_KV_MB");
+    if(!s || !*s) return 256ull*1024*1024;
+    char *end=nullptr;long v=std::strtol(s,&end,10);
+    need(end!=s && !*end && v>=1 && v<=1048576,"NEULON_KV_MB must be 1..1048576");
+    return uint64_t(v)*1024*1024;
+  }
+  bool cache_enabled() const {
+    const char *s=std::getenv("NEULON_KV_REUSE");
+    if(s && *s) need(string(s)=="0" || string(s)=="1","NEULON_KV_REUSE must be 0 or 1");
+    return inference_handle && (!s || !*s || string(s)=="1");
+  }
+  void clear_cache() {
+    conversation.reset();vk_conversation.reset();V().swap(cached_prefix);Ids().swap(cached_ids);cached_prefix_rows=0;
+  }
+  string cache_info() const {
+    return "{\"requests\":"+std::to_string(cache_requests)+",\"hits\":"+std::to_string(cache_hits)+
+      ",\"reused_tokens\":"+std::to_string(cache_reused)+",\"prefilled_tokens\":"+std::to_string(cache_prefilled)+
+      ",\"position\":"+std::to_string(vk_conversation?vk_conversation->position():conversation?conversation->position():0)+
+      ",\"capacity\":"+std::to_string(vk_conversation?vk_conversation->capacity():conversation?conversation->capacity():0)+
+      ",\"kv_bytes\":"+std::to_string(vk_conversation?vk_conversation->kv_bytes():conversation?conversation->kv_bytes():0)+
+      ",\"gpu\":"+(vk_conversation?vk_conversation->stats():"null")+"}";
+  }
+
   void check_quant_budget() const {
     uint64_t limit=budget056::limit_bytes();
     if(!limit) return;
@@ -155,6 +189,23 @@ struct Model50 {
     std::lock_guard lock(packed_mutex);
     if(!packed) packed=std::make_unique<infer050::Packed>(base->weights->model);
     return packed.get();
+  }
+  // Fork inference state while sharing immutable weights and media heads.
+  // The source handle must not be used concurrently during this operation.
+  std::unique_ptr<Model50> fork_inference() {
+    need(inference_handle,"Only inference handles can be forked");
+    (void)inference_weights();(void)inference_quant();
+    auto copy=std::make_unique<Model50>();
+    copy->base=std::make_unique<Session>(base->book.side,base->book.k);
+    copy->base->book=base->book;copy->base->tok=base->tok;
+    copy->base->weights=base->weights;copy->base->flags=base->flags;
+    copy->base->checksum_verified=base->checksum_verified;
+    copy->images=images;copy->audios=audios;copy->alphabet=alphabet;
+    copy->heads=heads;copy->state=state;copy->inference_handle=true;
+    copy->compact_quant=compact_quant;copy->released_bytes=released_bytes;
+    copy->kv_budget_override=kv_budget_override;
+    copy->packed=packed;copy->quant=quant;
+    return copy;
   }
   void save(const string &dir);
   void make_heads(bool inference_only=false) {
@@ -212,11 +263,12 @@ struct Model50 {
     for(auto &l:m.blocks) x=recompute?recompute055::block(x,l,x->n):l(x,x->n);
     return m.head(omni::rms(embedding(x,take)));
   }
-  string transcribe_file(const string &path) {
+  string transcribe_file(const string &path,const std::function<bool()> &cancel={}) {
     need(!alphabet.empty(),"Model has no transcription vocabulary");
     media050::Wav wav(path);Ids ids;int prev=0;
     int64_t win=int64_t(wav.rate)*4,overlap=int64_t(wav.rate)*4/5,hop=win-overlap;
     for(int64_t a=0;a<wav.frames;a+=hop) {
+      if(cancel && cancel()) throw std::runtime_error("Request cancelled");
       int64_t b=std::min(a+win,wav.frames);int nf=0;
       auto m=wav.features(double(a)/wav.rate,double(b)/wav.rate,&nf);
       auto logits=transcribe(m,nf);
@@ -228,13 +280,22 @@ struct Model50 {
     return decode(ids);
   }
   string generate_messages(T pre,const std::vector<uni20::Message> &messages,
-                           int limit,int *generated_tokens=nullptr) {
+                           int limit,int *generated_tokens=nullptr,
+                           const std::function<bool()> &cancel={}) {
+    auto check_cancel=[&] {if(cancel && cancel()) throw std::runtime_error("Request cancelled");};
+    check_cancel();
     need(base->flags&1,"Model has no text target");
     uni20::validate_messages(messages,false);
     std::vector<Ids> chunks;
     for(auto &msg:messages) {Ids chunk;uni20::append_message(chunk,msg,base->tok);chunks.push_back(std::move(chunk));}
     chunks.back().push_back(3);
-    int cap=base->weights->model.c.context-pre->n;
+    int model_context=base->weights->model.c.context;
+    const char *infer_mode=std::getenv("NEULON_INFER");
+    bool reference_mode=infer_mode && !std::strcmp(infer_mode,"reference");
+    bool extend=inference_handle && !reference_mode &&
+      (gpu::current_mode()!=gpu::Mode::Vulkan || vk064::requested());
+    int context=extend?infer050::context_limit(model_context):model_context;
+    int cap=context-pre->n;
     int first=messages[0].role=="system"?1:0,start=first;
     auto length=[&] {
       int n=1;for(int i=0;i<int(chunks.size());i++) if((i==0 && first) || i>=start) n+=int(chunks[i].size());
@@ -246,23 +307,109 @@ struct Model50 {
     if(first) ids.insert(ids.end(),chunks[0].begin(),chunks[0].end());
     for(int i=start;i<int(chunks.size());i++) ids.insert(ids.end(),chunks[i].begin(),chunks[i].end());
     limit=std::min(limit,cap-int(ids.size()));
-    std::unique_ptr<infer050::Stream> fast;
+    std::unique_ptr<infer050::Stream> local;
+    std::unique_ptr<vk064::Stream> local_vk;
     std::unique_ptr<av16::Stream> reference;
-    if(compact_quant) need(gpu::current_mode()!=gpu::Mode::Vulkan,"Compact INT8 requires CPU backend");
-    if(compact_quant || infer050::enabled()) {
-      fast=std::make_unique<infer050::Stream>(base->weights->model,
-        pre->n+int(ids.size())+limit,inference_weights(),inference_quant());
-    } else {
-      reference=std::make_unique<av16::Stream>(base->weights->model);
-      reference->reset(pre);
-    }
-    auto next=[&](int id) {return fast?fast->token(id):reference->token(id);};
+    infer050::Stream *fast=nullptr;
+    vk064::Stream *vk=nullptr;
+    if(compact_quant || infer050::wants_int8() || infer050::wants_packed())
+      need(gpu::current_mode()!=gpu::Mode::Vulkan,"INT8 and packed modes require CPU backend");
+    (void)infer050::enabled(); // Validate NEULON_INFER before choosing a backend.
+    bool try_vk=!compact_quant && vk064::requested();
+    const char *mode=std::getenv("NEULON_INFER");
+    bool cpu_fast=compact_quant || (gpu::current_mode()!=gpu::Mode::Vulkan &&
+      (!mode || std::strcmp(mode,"reference")!=0));
+    bool reuse=cache_enabled() && (try_vk || cpu_fast);
+    int needed=pre->n+int(ids.size())+limit;
+    auto &decoder=base->weights->model;
+    int reserve_cap=1;
+    while(reserve_cap<needed && reserve_cap<context) reserve_cap=std::min(context,reserve_cap*2);
+    if(kv_budget_override)
+      need(infer050::Stream::kv_estimate(decoder,needed)<=kv_budget_override,"Request exceeds server KV budget");
+    if(reuse) {
+      ++cache_requests;
+      uint64_t budget=kv_limit();
+      need(infer050::Stream::kv_estimate(decoder,needed)<=budget,"KV cache exceeds NEULON_KV_MB");
+      if(infer050::Stream::kv_estimate(decoder,reserve_cap)>budget) reserve_cap=needed;
+    } else reserve_cap=needed;
     T logits;
-    if(fast) logits=fast->prefill(pre,ids);
-    else for(int id:ids) logits=next(id);
+    auto prepare=[&](auto &stream) {
+      int common=0;
+      if(reuse && cached_prefix_rows==pre->n && cached_prefix==pre->x) {
+        while(common<int(ids.size()) && common<int(cached_ids.size()) &&
+              ids[common]==cached_ids[common]) ++common;
+      }
+      if(common==int(ids.size())) --common;
+      if(common>0) {
+        ++cache_hits;cache_reused+=common;
+        stream.rewind(pre->n+common);
+        for(int i=common;i<int(ids.size());i++) stream.advance(ids[i]);
+        logits=stream.logits();
+      } else logits=stream.prefill(pre,ids);
+      if(reuse) {
+        cache_prefilled+=ids.size()-common;
+        cached_prefix=pre->x;cached_prefix_rows=pre->n;cached_ids=ids;
+      }
+    };
+    if(try_vk) {
+      try {
+        if(reuse) {
+          if(conversation) clear_cache();
+          // A larger arena requires a fresh device allocation and a new prefill.
+          if(vk_conversation && vk_conversation->capacity()<needed) clear_cache();
+          if(!vk_conversation) vk_conversation=std::make_unique<vk064::Stream>(decoder,reserve_cap);
+          vk=vk_conversation.get();
+        } else {local_vk=std::make_unique<vk064::Stream>(decoder,reserve_cap);vk=local_vk.get();}
+        prepare(*vk);
+      } catch(const std::exception &) {
+        clear_cache();local_vk.reset();vk=nullptr;
+        if(gpu::current_mode()==gpu::Mode::Vulkan) throw;
+        cpu_fast=true;
+      }
+    }
+    if(!vk && cpu_fast) {
+      if(reuse) {
+        if(vk_conversation) clear_cache();
+        try {
+          if(!conversation) conversation=std::make_unique<infer050::Stream>(
+            decoder,reserve_cap,inference_weights(),inference_quant());
+          else if(conversation->capacity()<needed) conversation->reserve_capacity(reserve_cap);
+          fast=conversation.get();prepare(*fast);
+        } catch(...) {clear_cache();throw;}
+      } else {
+        local=std::make_unique<infer050::Stream>(decoder,reserve_cap,inference_weights(),inference_quant());
+        fast=local.get();prepare(*fast);
+      }
+    } else if(!vk && !cpu_fast) {
+      reference=std::make_unique<av16::Stream>(decoder);
+      reference->reset(pre);
+      for(int id:ids) logits=reference->token(id);
+    }
+    Ids consumed;
+    auto next=[&](int id) {
+      try {
+        T result;
+        if(vk) {
+          try {result=vk->token(id);}
+          catch(const std::exception &) {
+            if(gpu::current_mode()==gpu::Mode::Vulkan) throw;
+            clear_cache();local_vk.reset();vk=nullptr;reuse=false;
+            local=std::make_unique<infer050::Stream>(decoder,needed,inference_weights(),inference_quant());
+            fast=local.get();fast->prefill(pre,ids);
+            for(int previous:consumed) fast->advance(previous);
+            result=fast->token(id);
+          }
+        } else result=fast?fast->token(id):reference->token(id);
+        consumed.push_back(id);
+        if(reuse) cached_ids.push_back(id);
+        return result;
+      } catch(...) {if(reuse) clear_cache();throw;}
+    };
+    check_cancel();
     string out,carry;if(generated_tokens) *generated_tokens=0;
     std::mt19937 rng(state.seed);uni20::Options opt;
     for(int step=0;step<limit;step++) {
+      check_cancel();
       Ids choices;if(carry.empty()) choices.push_back(1);
       for(int id=4;id<int(base->tok.pieces.size());id++) if(!base->tok.pieces[id].empty()) {
         size_t n=0;if(uni20::prefix(carry+base->tok.pieces[id],n)) choices.push_back(id);
@@ -276,10 +423,11 @@ struct Model50 {
     }
     return out;
   }
-  int render(int kind,const string &prompt,const string &out,int limit) {
+  int render(int kind,const string &prompt,const string &out,int limit,
+             const std::function<bool()> &cancel={}) {
     uni20::Options o;o.max_tokens=limit;
     if(!compact_quant && (!infer050::wants_int8() || gpu::current_mode()==gpu::Mode::Vulkan))
-      return uni20::render(*base,kind,prompt,"","",out,o);
+      return uni20::render(*base,kind,prompt,"","",out,o,cancel);
     need(gpu::current_mode()!=gpu::Mode::Vulkan,"Compact INT8 requires CPU backend");
     const auto *q=inference_quant();need(q!=nullptr,"Missing INT8 weights");
     uni20::check_options(o);need(kind==0 || kind==1,"Invalid media kind");
@@ -300,6 +448,7 @@ struct Model50 {
     int lo=uni20::first_code+(kind?base->book.k:0);
     Ids codes;std::mt19937 rng(o.seed);
     for(int i=0;i<count;i++) {
+      if(cancel && cancel()) throw std::runtime_error("Request cancelled");
       std::vector<int> choices(base->book.k);std::iota(choices.begin(),choices.end(),lo);
       if(kind && i>0) choices.push_back(1);
       int id=uni20::choose(logits->x,std::move(choices),o,rng);
@@ -309,13 +458,14 @@ struct Model50 {
     syn17::output(base->book,out,kind!=0,codes);return int(codes.size());
   }
   string generate_text(const string &task,const string &path,const string &question,int limit=64,
-                       int *generated_tokens=nullptr) {
+                       int *generated_tokens=nullptr,const std::function<bool()> &cancel={}) {
+    if(cancel && cancel()) throw std::runtime_error("Request cancelled");
     std::unique_ptr<media050::Tiles> tiles;
     if(task=="caption" || task=="vqa") tiles=std::make_unique<media050::Tiles>(media050::image(path,state.side,state.tiles));
     auto pre=image_prefix(tiles.get());
-    return generate_messages(pre,{{"user",task=="caption"?"描述图像":question}},limit,generated_tokens);
+    return generate_messages(pre,{{"user",task=="caption"?"描述图像":question}},limit,generated_tokens,cancel);
   }
-  string classify(const string &kind,const string &path) {
+  string classify(const string &kind,const string &path,const std::function<bool()> &cancel={}) {
     const std::vector<string> *labels=nullptr;V scores;
     if(kind=="image") {
       labels=&images;need(!labels->empty(),"No image classes");
@@ -325,6 +475,7 @@ struct Model50 {
       media050::Wav wav(path);scores.assign(labels->size(),0);
       int count=0;int64_t win=int64_t(wav.rate)*4;
       for(int64_t a=0;a<wav.frames;a+=win) {
+        if(cancel && cancel()) throw std::runtime_error("Request cancelled");
         int nf=0;auto m=wav.features(double(a)/wav.rate,double(std::min(a+win,wav.frames))/wav.rate,&nf);
         auto x=classify_audio(m,nf);for(size_t i=0;i<scores.size();i++) scores[i]+=x->x[i];++count;
       }

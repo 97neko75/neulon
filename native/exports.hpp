@@ -27,7 +27,7 @@ template <class F, class R> static R guard(F fn, R failure) noexcept {
   }
   return failure;
 }
-const char *nl_version() { return "0.6.2-alpha"; }
+const char *nl_version() { return "0.6.5-alpha"; }
 const char *nl_error() { return last_error.c_str(); }
 nl_model *nl_open(const char *path) {
   return guard(
@@ -95,7 +95,7 @@ int nl_legacy(int argc, char **argv) {
 }
 
 struct nl_synth {
-  std::unique_ptr<syn17::Session> session;
+  std::shared_ptr<syn17::Session> session;
   std::string info;
   explicit nl_synth(const std::string &dir)
       : session(syn17::Session::load(util::join(dir,"model.bin"))) {
@@ -113,6 +113,9 @@ nl_synth *nl_synth_open(const char *dir) {
                (nl_synth *)nullptr);
 }
 void nl_synth_close(nl_synth *s) { delete s; }
+nl_synth *nl_synth_fork(nl_synth *s) {
+  return guard([&] {util::need(s,"Missing synthesis handle");return new nl_synth(*s);},(nl_synth *)nullptr);
+}
 const char *nl_synth_info(nl_synth *s) { return s?s->info.c_str():nullptr; }
 int nl_synth_render(nl_synth *s,int kind,const char *prompt,const char *image,
                     const char *audio,const char *out,const nl_synth_options *opt) {
@@ -139,7 +142,7 @@ int nl_synth_train(const char *mode,const char *corpus,const char *dir,const cha
 }
 
 struct nl20 {
-  std::unique_ptr<uni20::Session> session;
+  std::shared_ptr<uni20::Session> session;
   std::vector<uni20::Message> history;
   std::string info,text;
   explicit nl20(const std::string &dir)
@@ -174,6 +177,12 @@ nl20 *nl20_open(const char *dir) {
                (nl20 *)nullptr);
 }
 void nl20_close(nl20 *s) {delete s;}
+nl20 *nl20_fork(nl20 *s) {
+  return guard([&] {
+    util::need(s,"Missing unified handle");
+    auto *copy=new nl20(*s);copy->history.clear();copy->text.clear();return copy;
+  },(nl20 *)nullptr);
+}
 void nl20_reset(nl20 *s) {if(s) {s->history.clear();s->text.clear();}}
 const char *nl20_info(nl20 *s) {return s?s->info.c_str():nullptr;}
 int nl20_integrity(nl20 *s) {return s?(s->session->checksum_verified?1:0):-1;}
@@ -297,6 +306,7 @@ const char *nl_backend_bench(int size,int iterations) {
 struct nl50 {
   std::unique_ptr<real050::Model50> model;
   std::string info,result;
+  explicit nl50(real050::Model50 *unused) {}
   explicit nl50(const std::string &path):model(real050::load(path,true)) {
     model->inference_handle=true;
     auto c=model->base->weights->model.c;
@@ -354,8 +364,31 @@ nl50 *nl50_open(const char *dir) {
   return guard([&]{util::need(dir && *dir,"Missing 050 model directory");return new nl50(dir);},(nl50 *)nullptr);
 }
 void nl50_close(nl50 *m) {delete m;}
+nl50 *nl50_fork(nl50 *m) {
+  return guard([&] {
+    util::need(m,"Missing 050 handle");
+    auto copy=std::make_unique<nl50>(m->model.get());
+    copy->model=m->model->fork_inference();copy->info=m->info;
+    return copy.release();
+  },(nl50 *)nullptr);
+}
+const char *nl50_cache_stats(nl50 *m) {
+  return guard([&]()->const char * {
+    util::need(m,"Missing model");m->result=m->model->cache_info();return m->result.c_str();
+  },(const char *)nullptr);
+}
+int nl50_set_kv_budget(nl50 *m,uint64_t bytes) {
+  return guard([&] {
+    util::need(m && bytes>=1024*1024,"KV budget must be at least 1 MiB");
+    m->model->clear_cache();m->model->kv_budget_override=bytes;return 0;
+  },-1);
+}
+int nl50_cache_clear(nl50 *m) {
+  return guard([&] {util::need(m,"Missing model");m->model->clear_cache();return 0;},-1);
+}
 const char *nl50_info(nl50 *m) {return m?m->info.c_str():nullptr;}
-const char *nl50_complete(nl50 *m,const nl20_message *messages,int count,int limit) {
+const char *nl50_complete_ex(nl50 *m,const nl20_message *messages,int count,int limit,
+                              nl50_cancel_fn cancel,void *user) {
   return guard([&]()->const char * {
     util::need(m && messages && count>=1 && count<=128 && limit>=1 && limit<=512,"Invalid chat arguments");
     std::vector<uni20::Message> ms;
@@ -364,10 +397,15 @@ const char *nl50_complete(nl50 *m,const nl20_message *messages,int count,int lim
       ms.push_back({messages[i].role,messages[i].content});
     }
     auto &model=*m->model;
-    auto text=model.generate_messages(model.image_prefix(nullptr),ms,limit);
+    std::function<bool()> stop;
+    if(cancel) stop=[&] {return cancel(user)!=0;};
+    auto text=model.generate_messages(model.image_prefix(nullptr),ms,limit,nullptr,stop);
     m->result="{\"text\":"+util::quote(text)+"}";
     return m->result.c_str();
   },(const char *)nullptr);
+}
+const char *nl50_complete(nl50 *m,const nl20_message *messages,int count,int limit) {
+  return nl50_complete_ex(m,messages,count,limit,nullptr,nullptr);
 }
 const char *nl50_bench(nl50 *m,const char *prompt,int limit,int warmup,int iterations) {
   return guard([&]()->const char * {
@@ -391,28 +429,41 @@ const char *nl50_bench(nl50 *m,const char *prompt,int limit,int warmup,int itera
     m->result=out.str();return m->result.c_str();
   },(const char *)nullptr);
 }
-const char *nl50_predict(nl50 *m,const char *task,const char *input,const char *question,int limit) {
+const char *nl50_predict_ex(nl50 *m,const char *task,const char *input,const char *question,int limit,
+                             nl50_cancel_fn cancel,void *user) {
   return guard([&]()->const char * {
     util::need(m && task && input && question && limit>=1 && limit<=512,"Invalid 050 prediction");
     auto &s=*m->model;std::string t=task,p=input,q=question;
+    std::function<bool()> stop;if(cancel) stop=[&] {return cancel(user)!=0;};
+    if(stop && stop()) throw std::runtime_error("Request cancelled");
     if(t=="image_class" || t=="audio_class") {
-      util::need(!p.empty(),"Missing media path");m->result=s.classify(t=="image_class"?"image":"audio",p);
+      util::need(!p.empty(),"Missing media path");m->result=s.classify(t=="image_class"?"image":"audio",p,stop);
     } else {
       std::string text;
-      if(t=="transcribe") {util::need(!p.empty(),"Missing audio path");text=s.transcribe_file(p);}
+      if(t=="transcribe") {util::need(!p.empty(),"Missing audio path");text=s.transcribe_file(p,stop);}
       else {
         util::need(t=="caption" || t=="vqa" || t=="chat","Unknown 050 task");
         util::need((t=="chat" || !p.empty()) && (t=="caption" || !q.empty()),"Missing input or question");
-        text=s.generate_text(t,p,q,limit);
+        text=s.generate_text(t,p,q,limit,nullptr,stop);
       }
       m->result="{\"text\":"+util::quote(text)+"}";
     }
     return m->result.c_str();
   },(const char *)nullptr);
 }
-int nl50_render(nl50 *m,int kind,const char *prompt,const char *out,int limit) {
+const char *nl50_predict(nl50 *m,const char *task,const char *input,const char *question,int limit) {
+  return nl50_predict_ex(m,task,input,question,limit,nullptr,nullptr);
+}
+int nl50_render_ex(nl50 *m,int kind,const char *prompt,const char *out,int limit,
+                   nl50_cancel_fn cancel,void *user) {
   return guard([&] {
     util::need(m && prompt && out && (kind==0 || kind==1) && limit>=1 && limit<=512,"Invalid 050 render");
-    m->model->render(kind,prompt,out,limit);return 0;
+    std::function<bool()> stop;if(cancel) stop=[&] {return cancel(user)!=0;};
+    if(stop && stop()) throw std::runtime_error("Request cancelled");
+    m->model->render(kind,prompt,out,limit,stop);return 0;
   },-1);
+}
+
+int nl50_render(nl50 *m,int kind,const char *prompt,const char *out,int limit) {
+  return nl50_render_ex(m,kind,prompt,out,limit,nullptr,nullptr);
 }

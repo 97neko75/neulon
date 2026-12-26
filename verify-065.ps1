@@ -30,12 +30,14 @@ try {
     try {
         Write-Host "[1/5] Version and gradients"
         $version = Invoke-NeulonTool $cli @("--version")
-        if ($version -ne "0.6.2-alpha") { throw "Unexpected version: $version" }
+        if ($version -ne "0.6.5-alpha") { throw "Unexpected version: $version" }
         $scaleText = & .\neulon-cli.exe scale-info s100m
         if ($LASTEXITCODE -ne 0) { throw "Scale query failed" }
         $scale = ($scaleText -join "`n") | ConvertFrom-Json
         if ($LASTEXITCODE -ne 0 -or $scale.params -ne 100167175) { throw "Scale profile validation failed" }
         Invoke-NeulonTool $cli @("selftest") | Out-Host
+        Invoke-NeulonTool (Join-Path $root "neulon-context-check.exe") @((Join-Path $root "demo50/model-example")) | Out-Host
+        Invoke-NeulonTool (Join-Path $root "neulon-service-sdk-check.exe") @((Join-Path $root "demo50/model-example")) | Out-Host
         Write-Host "[2/5] Model loading and validation"
         Invoke-NeulonTool $cli @("verify20","demo20/model") | Out-Host
         $converted = Join-Path $tmp "converted"
@@ -101,6 +103,7 @@ try {
             Write-Host "[6/6] Vulkan parity"
             Invoke-NeulonTool $cli @("vk-info") | Out-Host
             Invoke-NeulonTool $cli @("vk-check") | Out-Host
+            Invoke-NeulonTool (Join-Path $root "neulon-vulkan-resident-check.exe") @() | Out-Host
             Invoke-NeulonTool $cli @("vk-bench","256","5") | Out-Host
         }
         Write-Host "Automated checks passed"

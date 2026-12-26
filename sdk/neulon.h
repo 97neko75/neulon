@@ -58,6 +58,7 @@ NL int nl_matmul(const float *a, const float *b, float *out, int n, int k,
 /* NEULM017 media synthesis. kind is 0 for image, 1 for audio.
  * Output must be a new .png or .wav file. Handles are not thread-safe. */
 NL nl_synth *nl_synth_open(const char *directory);
+NL nl_synth *nl_synth_fork(nl_synth *model);
 NL void nl_synth_close(nl_synth *model);
 NL const char *nl_synth_info(nl_synth *model);
 NL int nl_synth_render(nl_synth *model, int kind, const char *prompt,
@@ -86,6 +87,7 @@ typedef struct nl20_train_options {
  * Do not reenter the same handle from a callback. */
 typedef int (*nl20_callback)(const char *chunk, void *user);
 NL nl20 *nl20_open(const char *directory);
+NL nl20 *nl20_fork(nl20 *model);
 NL void nl20_close(nl20 *model);
 NL void nl20_reset(nl20 *model);
 NL const char *nl20_info(nl20 *model);
@@ -134,10 +136,24 @@ NL void nl50_default_options(nl50_options *options);
 NL int nl50_train(const char *mode,const char *manifest,const char *directory,
                   const nl50_options *options);
 NL nl50 *nl50_open(const char *directory);
+/* Forks independent inference state while sharing immutable CPU weights.
+ * Do not fork a handle while it is being used. Each fork must be closed. */
+NL nl50 *nl50_fork(nl50 *model);
 NL void nl50_close(nl50 *model);
 NL const char *nl50_info(nl50 *model);
+/* KV cache statistics are handle-owned JSON. Clear releases cached KV memory.
+ * Counters are cumulative until the handle is closed. */
+NL const char *nl50_cache_stats(nl50 *model);
+NL int nl50_cache_clear(nl50 *model);
+/* Sets a per-handle KV limit and clears existing cache. */
+NL int nl50_set_kv_budget(nl50 *model,uint64_t bytes);
 /* Multi-turn chat. Messages alternate user and assistant, with an optional
  * initial system message. Result is handle-owned JSON. */
+typedef int (*nl50_cancel_fn)(void *user);
+/* Return nonzero from cancel to stop at the next token boundary.
+ * A cancelled call returns NULL and nl_error() reports Request cancelled. */
+NL const char *nl50_complete_ex(nl50 *model,const nl20_message *messages,int count,int max_tokens,
+                                nl50_cancel_fn cancel,void *user);
 NL const char *nl50_complete(nl50 *model,const nl20_message *messages,int count,int max_tokens);
 /* Greedy chat latency and token throughput, with optional warmup runs. */
 NL const char *nl50_bench(nl50 *model,const char *prompt,int max_tokens,int warmup,int iterations);
@@ -146,6 +162,10 @@ NL const char *nl50_bench(nl50 *model,const char *prompt,int max_tokens,int warm
  * to the handle until the next call. max_tokens controls text generation. */
 NL const char *nl50_predict(nl50 *model,const char *task,const char *input,
                             const char *question,int max_tokens);
+NL const char *nl50_predict_ex(nl50 *model,const char *task,const char *input,
+                               const char *question,int max_tokens,nl50_cancel_fn cancel,void *user);
+NL int nl50_render_ex(nl50 *model,int kind,const char *prompt,const char *output,int max_tokens,
+                      nl50_cancel_fn cancel,void *user);
 NL int nl50_render(nl50 *model,int kind,const char *prompt,const char *output,int max_tokens);
 NL int nl_legacy(int argc, char **argv);
 #ifdef __cplusplus

@@ -1,0 +1,5 @@
+Linux x86_64，GCC 14.2，手动编译与执行
+通过：长上下文分块、KV 扩容、回退、缓存复用与释放。
+通过：SwiftShader 软件 Vulkan 的 FP32 驻留预填充、解码和 KV 回退对照。
+驻留测试最大绝对 logits 误差 0.000143409。
+未执行：Windows MinGW/CMake/Ninja 和 Intel UHD 实机性能验证。

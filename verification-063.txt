@@ -1,0 +1,5 @@
+Linux x86_64，GCC 14.2，手动编译与执行
+通过：KV 扩容、回退、重放与完整预填充对照。
+通过：73 个输入 token 分块与逐 token 的 logits 对照，最大绝对误差 0。
+通过：NEULM050 示例模型多轮缓存命中、关闭缓存对照与缓存释放。
+未执行：Windows MinGW/CMake/Ninja 和真实显卡验证。

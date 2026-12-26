@@ -1,4 +1,3 @@
-Base: neulon-0.6.1-alpha-source.zip
-Release: 0.6.2-alpha
-Changes: CHANGELOG-062.md
-Details: INT8-062.md
+Base: neulon-0.6.4-alpha-source.zip
+Release: 0.6.5-alpha
+Changes: CHANGELOG-065.md

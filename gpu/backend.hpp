@@ -280,6 +280,66 @@ struct Device {
   }
   struct Push {uint32_t op,count,b[12],p[12];};
   static_assert(sizeof(Push)==104);
+  // Record multiple operations against persistent offsets in the mapped arena.
+  // The caller owns all offsets and must wait for end_batch before host access.
+  void begin_batch() {
+    VkMappedMemoryRange range{};range.sType=VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE;
+    range.memory=memory;range.size=VK_WHOLE_SIZE;
+    if(!coherent) ok(FlushMappedMemoryRanges(dev,1,&range),"vkFlushMappedMemoryRanges");
+    ok(ResetCommandBuffer(cb,0),"vkResetCommandBuffer");
+    VkCommandBufferBeginInfo begin{};begin.sType=VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+    begin.flags=VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+    ok(BeginCommandBuffer(cb,&begin),"vkBeginCommandBuffer");
+    VkMemoryBarrier barrier{};barrier.sType=VK_STRUCTURE_TYPE_MEMORY_BARRIER;
+    barrier.srcAccessMask=VK_ACCESS_HOST_WRITE_BIT|VK_ACCESS_SHADER_WRITE_BIT;
+    barrier.dstAccessMask=VK_ACCESS_SHADER_READ_BIT|VK_ACCESS_SHADER_WRITE_BIT;
+    CmdPipelineBarrier(cb,VK_PIPELINE_STAGE_HOST_BIT|VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+      VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,0,1,&barrier,0,nullptr,0,nullptr);
+  }
+  void record_batch(uint32_t op,size_t count,std::initializer_list<uint32_t> offsets,
+                    std::initializer_list<uint32_t> params) {
+    require(count && count<=UINT32_MAX && offsets.size()<=12 && params.size()<=12,
+            "Invalid resident dispatch");
+    Push push{};push.op=op;push.count=uint32_t(count);
+    std::copy(offsets.begin(),offsets.end(),push.b);
+    std::copy(params.begin(),params.end(),push.p);
+    uint64_t gx,gy;
+    if(op==0) {gx=(push.p[2]+7ull)/8;gy=(push.p[0]+7ull)/8;}
+    else {
+      uint64_t groups=(count+63)/64;
+      gx=std::min<uint64_t>(groups,props.limits.maxComputeWorkGroupCount[0]);gy=(groups+gx-1)/gx;
+    }
+    require(gx && gy && gx<=props.limits.maxComputeWorkGroupCount[0] &&
+            gy<=props.limits.maxComputeWorkGroupCount[1],"Resident dispatch exceeds device limits");
+    CmdBindPipeline(cb,VK_PIPELINE_BIND_POINT_COMPUTE,op==0?gemm:compute);
+    CmdBindDescriptorSets(cb,VK_PIPELINE_BIND_POINT_COMPUTE,layout,0,1,&set,0,nullptr);
+    CmdPushConstants(cb,layout,VK_SHADER_STAGE_COMPUTE_BIT,0,sizeof push,&push);
+    CmdDispatch(cb,uint32_t(gx),uint32_t(gy),1);
+    VkMemoryBarrier barrier{};barrier.sType=VK_STRUCTURE_TYPE_MEMORY_BARRIER;
+    barrier.srcAccessMask=VK_ACCESS_SHADER_WRITE_BIT;
+    barrier.dstAccessMask=VK_ACCESS_SHADER_READ_BIT|VK_ACCESS_SHADER_WRITE_BIT;
+    CmdPipelineBarrier(cb,VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+      0,1,&barrier,0,nullptr,0,nullptr);
+    ++dispatches;
+  }
+  void end_batch() {
+    VkMemoryBarrier barrier{};barrier.sType=VK_STRUCTURE_TYPE_MEMORY_BARRIER;
+    barrier.srcAccessMask=VK_ACCESS_SHADER_WRITE_BIT;barrier.dstAccessMask=VK_ACCESS_HOST_READ_BIT;
+    CmdPipelineBarrier(cb,VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,VK_PIPELINE_STAGE_HOST_BIT,
+      0,1,&barrier,0,nullptr,0,nullptr);
+    ok(EndCommandBuffer(cb),"vkEndCommandBuffer");
+    VkSubmitInfo submit{};submit.sType=VK_STRUCTURE_TYPE_SUBMIT_INFO;
+    submit.commandBufferCount=1;submit.pCommandBuffers=&cb;
+    auto start=std::chrono::steady_clock::now();
+    ok(QueueSubmit(queue,1,&submit,VK_NULL_HANDLE),"vkQueueSubmit");
+    ok(QueueWaitIdle(queue),"vkQueueWaitIdle");
+    if(!coherent) {
+      VkMappedMemoryRange range{};range.sType=VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE;
+      range.memory=memory;range.size=VK_WHOLE_SIZE;
+      ok(InvalidateMappedMemoryRanges(dev,1,&range),"vkInvalidateMappedMemoryRanges");
+    }
+    milliseconds+=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
+  }
   void dispatch(uint32_t op,size_t count,const std::vector<Buffer> &buf,
                 std::initializer_list<uint32_t> params) {
     require(count>0 && count<=UINT32_MAX && buf.size()<=12 && params.size()<=12,"Invalid GPU dispatch");

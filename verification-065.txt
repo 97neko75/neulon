@@ -1,0 +1,10 @@
+Linux x86_64，GCC 14.2，手动编译与执行
+通过：KV 扩容、回退、73 token 分块、跨请求复用与释放。
+通过：共享权重句柄关闭原句柄后独立推理，取消回调和缓存预算。
+通过：HTTP 并发、队列拒绝、超时、统计与关闭。
+通过：NEULM050 训练、续训、评估、C ABI 和检查点恢复流水线。
+通过：CPU FP32、packed、INT8 和 compact INT8 推理回归。
+通过：SwiftShader 软件 Vulkan 驻留数值对照，最大绝对误差 0.000143409。
+通过：Vulkan 聊天调用、自动 CPU 回退及权重驻留复用。
+通过：本地服务压力测试脚本，12 个请求全部返回 200。
+未执行：Windows MinGW/CMake/Ninja 和 Intel UHD 实机性能验证。

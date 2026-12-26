@@ -162,7 +162,7 @@ inline void validate_messages(const std::vector<Message> &ms,bool training) {
 struct Session {
   Book book;
   Tokenizer tok;
-  std::unique_ptr<av16::Session> weights;
+  std::shared_ptr<av16::Session> weights;
   int flags=0;
   bool checksum_verified=false;
   trainstate030::State trainer;
@@ -300,7 +300,7 @@ inline int complete(Session &s,const std::vector<Message> &messages,const string
   return 1;
 }
 inline int render(Session &s,int kind,const string &prompt,const string &image,const string &audio,
-                  const string &out,const Options &o) {
+                  const string &out,const Options &o,const std::function<bool()> &cancel={}) {
   check_options(o); need(kind==0 || kind==1,"Invalid media kind");
   need(s.flags & (kind?4:2),"Model has no trained target for this modality");
   auto ext=util::u8(out).extension().string();
@@ -315,6 +315,7 @@ inline int render(Session &s,int kind,const string &prompt,const string &image,c
   T logits;for(int id:ids) logits=stream.token(id);
   int lo=first_code+(kind?s.book.k:0); Ids codes; std::mt19937 rng(o.seed);
   for(int i=0;i<count;i++) {
+    if(cancel && cancel()) throw std::runtime_error("Request cancelled");
     std::vector<int> choices(s.book.k); std::iota(choices.begin(),choices.end(),lo);
     if(kind && i>0) choices.push_back(1);
     int id=choose(logits->x,std::move(choices),o,rng);

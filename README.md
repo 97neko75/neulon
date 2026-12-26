@@ -1,50 +1,35 @@
-# neulon 0.6.2-alpha
+# neulon 0.6.5-alpha
 
-neulon 是原生 C++ 图像、音频与语言深度学习框架。0.6.x 为性能优化系列。首个版本聚焦 CPU 推理的提示词处理、解码与加载内存，沿用 NEULM050 模型格式和已有训练流程。
+本版聚焦本地服务并发调度，沿用 NEULM050 模型与原有训练流程。
 
 ## Windows 编译
 
-使用 MinGW-w64 GCC/G++、CMake 3.20 以上和 Ninja，无需 Visual Studio。Python 3 用于扩展测试。可选 Vulkan 构建还需 Vulkan SDK 头文件和驱动。
+需要 MinGW-w64 GCC/G++、CMake 3.20 以上和 Ninja。无需 Visual Studio。Vulkan 构建另需 Vulkan SDK 头文件及可用驱动。
 
 ~~~powershell
 .\build.cmd
-cd portable-062-cpu
+cd portable-065-cpu
 .\neulon-cli.exe --version
-.\neulon-infer-bench.exe --bench s100m 4 32 32 3
+.\check-lite.cmd
 ~~~
 
-从源码根目录执行 .\build-vulkan.cmd 可构建 portable-062-vulkan。构建脚本会运行 CTest。图形客户端为 neulon.exe，其他程序为 neulon-cli.exe、neulon-train.exe、neulon-server.exe 和 neulon.dll。
+从源码根目录运行 .\build-vulkan.cmd 可生成 portable-065-vulkan。构建脚本运行 CTest 后安装客户端、CLI、训练器、服务和 DLL。
 
-## 推理模式
+## 本版内容
 
-~~~powershell
-$env:NEULON_BACKEND = "cpu"
-$env:NEULON_INFER = "packed"
-.\neulon.exe
-~~~
+- 本地 HTTP 服务增加有界工作线程和等待队列，过载返回 503。
+- 工作线程共享只读 CPU 权重，分别保留生成结果和 KV 缓存。
+- 增加 /v5/chat、/stats、请求超时及 NEULM050 的协作取消。
+- 提供共享权重的 SDK 句柄分叉、KV 预算和取消回调。
 
-默认 CPU 路径不复制权重。packed 模式缓存重排权重，首次生成有额外耗时并增加内存占用。reference 模式保留原始逐 token 路径。性能随硬件和模型而变化。
+## 相关文档
 
-## 文档
+- [变更记录](CHANGELOG-065.md)
+- [性能路线](PERFORMANCE-ROADMAP.md)
+- [长上下文说明](CONTEXT-063.md)
+- [Vulkan 驻留说明](VULKAN-064.md)
+- [本地服务说明](SERVICE-065.md)
+- [SDK 接口](sdk/API.md)
+- [验证记录](verification-065.txt)
 
-- [CPU 推理构建、基准和测试](INFERENCE-CPU.md)
-- [0.6.x 性能路线](PERFORMANCE-ROADMAP.md)
-- [0.6.0 变更](CHANGELOG-060.md)
-- [Linux 验证记录](verification-060.txt)
-- [训练和模型配置](SCALE-059.md)
-- [图文音任务与数据格式](REAL-MULTIMODAL-050.md)
-- [Vulkan](VULKAN.md)
-- [C 接口](sdk/API.md)
-
-随机初始化模型可用于测量运行速度。聊天质量需要经过训练并独立评估的权重。随包的示例权重为小型合成示例。
-
-## 0.6.2 INT8
-
-可设置 NEULON_INFER=int8 或 int8-compact。后者在打开推理句柄时量化并释放部分 FP32 权重。量化误差、内存限制和基准命令见 [INT8-062.md](INT8-062.md)。
-
-## 版本记录
-
-- [0.6.1 内核优化](CHANGELOG-061.md)
-- [0.6.1 验证与基准](verification-061.txt)
-- [0.6.2 变更](CHANGELOG-062.md)
-- [0.6.2 验证与基准](verification-062.txt)
+其他历史功能与格式见随包的 README-050.md、INFERENCE-CPU.md 和历史变更记录。
