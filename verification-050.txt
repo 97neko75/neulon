@@ -1,0 +1,25 @@
+neulon 0.5.0-alpha verification
+
+Linux x86-64, GCC 14, Release:
+- CPU build and CTest passed, 21/21.
+- Vulkan build and CTest passed, 23/23, using SwiftShader.
+- Optional Vulkan 050 training, resume and CPU/GPU inference parity passed
+  using the SwiftShader software Vulkan device.
+- CTC finite-difference gradient, synthetic multimodal pipeline, C ABI,
+  HTTP, source isolation, corrupted-checkpoint fallback and legacy tests passed.
+- JPEG decoding and synthesized speech WAV input were smoke tested using
+  a locally installed photograph and a locally generated speech clip.
+  These are format checks, not a real-world accuracy evaluation.
+
+Windows x64:
+- PE executables and DLL cross-compiled using Zig 0.13.0, x86_64-windows-gnu.
+- PE formats and imported system DLLs inspected.
+- Windows execution, GUI interaction and Intel UHD GPU performance remain
+  unverified. Run check.cmd -Vulkan and open neulon.exe on the target PC.
+
+A synthetic example model was trained for 160 epochs (640 updates).
+On the two-sample synthetic validation split, classification and template
+text tasks scored 2/2, while transcription CER was 0.5.
+
+No pretrained real-world 0.5 model is included. The included 050 samples
+are generated color patches and sine waves for pipeline checks only.

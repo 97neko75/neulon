@@ -1,0 +1,24 @@
+{"source": "heldout-0", "category": "zh_qa", "messages": [{"role": "user", "content": "法国的首都是哪里？"}], "expected": "巴黎"}
+{"source": "heldout-1", "category": "zh_qa", "messages": [{"role": "user", "content": "水在标准大气压下通常多少摄氏度沸腾？"}], "expected": "100摄氏度"}
+{"source": "heldout-2", "category": "zh_qa", "messages": [{"role": "user", "content": "一年有多少个月？"}], "expected": "12个月"}
+{"source": "heldout-3", "category": "zh_qa", "messages": [{"role": "user", "content": "太阳系中最大的行星是什么？"}], "expected": "木星"}
+{"source": "heldout-4", "category": "zh_qa", "messages": [{"role": "user", "content": "中文里“谢谢”的常见英语表达是什么？"}], "expected": "Thank you"}
+{"source": "heldout-5", "category": "zh_qa", "messages": [{"role": "user", "content": "植物进行光合作用主要需要哪种能量？"}], "expected": "光能"}
+{"source": "heldout-6", "category": "en_qa", "messages": [{"role": "user", "content": "What is the capital of Japan?"}], "expected": "Tokyo"}
+{"source": "heldout-7", "category": "en_qa", "messages": [{"role": "user", "content": "How many sides does a triangle have?"}], "expected": "3"}
+{"source": "heldout-8", "category": "en_qa", "messages": [{"role": "user", "content": "What is the opposite of cold?"}], "expected": "Hot"}
+{"source": "heldout-9", "category": "en_qa", "messages": [{"role": "user", "content": "Which planet is known as the Red Planet?"}], "expected": "Mars"}
+{"source": "heldout-10", "category": "en_qa", "messages": [{"role": "user", "content": "What do bees collect from flowers?"}], "expected": "Nectar"}
+{"source": "heldout-11", "category": "en_qa", "messages": [{"role": "user", "content": "How many days are in a week?"}], "expected": "7"}
+{"source": "heldout-12", "category": "math", "messages": [{"role": "user", "content": "7 加 8 等于多少？只回答数字。"}], "expected": "15"}
+{"source": "heldout-13", "category": "math", "messages": [{"role": "user", "content": "计算 12 × 4，只回答数字。"}], "expected": "48"}
+{"source": "heldout-14", "category": "math", "messages": [{"role": "user", "content": "100 减去 37 等于多少？只回答数字。"}], "expected": "63"}
+{"source": "heldout-15", "category": "math", "messages": [{"role": "user", "content": "What is 9 squared? Reply with a number."}], "expected": "81"}
+{"source": "heldout-16", "category": "math", "messages": [{"role": "user", "content": "计算 24 / 6，只回答数字。"}], "expected": "4"}
+{"source": "heldout-17", "category": "math", "messages": [{"role": "user", "content": "What is 3 + 19? Reply with a number."}], "expected": "22"}
+{"source": "heldout-multi-0", "category": "multi_turn", "messages": [{"role": "user", "content": "我喜欢绿色。"}, {"role": "assistant", "content": "我记住了。"}, {"role": "user", "content": "我喜欢什么颜色？"}], "expected": "绿色"}
+{"source": "heldout-multi-1", "category": "multi_turn", "messages": [{"role": "user", "content": "我的猫叫豆豆。"}, {"role": "assistant", "content": "我记住了。"}, {"role": "user", "content": "我的猫叫什么？"}], "expected": "豆豆"}
+{"source": "heldout-multi-2", "category": "multi_turn", "messages": [{"role": "user", "content": "我住在成都。"}, {"role": "assistant", "content": "我记住了。"}, {"role": "user", "content": "我住在哪里？"}], "expected": "成都"}
+{"source": "heldout-multi-3", "category": "multi_turn", "messages": [{"role": "user", "content": "我选的是第二个。"}, {"role": "assistant", "content": "我记住了。"}, {"role": "user", "content": "我选的是第几个？"}], "expected": "第二个"}
+{"source": "heldout-multi-4", "category": "multi_turn", "messages": [{"role": "user", "content": "My code word is maple."}, {"role": "assistant", "content": "Understood."}, {"role": "user", "content": "What is my code word?"}], "expected": "maple"}
+{"source": "heldout-multi-5", "category": "multi_turn", "messages": [{"role": "user", "content": "I have two cats."}, {"role": "assistant", "content": "Understood."}, {"role": "user", "content": "How many cats do I have?"}], "expected": "2"}

@@ -1,4 +1,4 @@
-neulon 0.4.0-alpha Windows x64 portable package
+neulon 0.5.9-alpha Windows x64 portable package
 
 The distributed PE binaries were cross-compiled on Linux using Zig 0.13.0
 with the x86_64-windows-gnu target. They have not been executed on Windows

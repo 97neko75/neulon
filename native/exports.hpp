@@ -7,6 +7,14 @@
 #include "alignment030.hpp"
 #include "train030.hpp"
 #include "gpu_check.hpp"
+#include "media050.hpp"
+#include "ctc050.hpp"
+#include "recompute055.hpp"
+#include "metrics056.hpp"
+#include "batch056.hpp"
+#include "real050.hpp"
+#include "checkpoint050.hpp"
+#include "train050.hpp"
 static thread_local std::string last_error;
 template <class F, class R> static R guard(F fn, R failure) noexcept {
   try {
@@ -19,7 +27,7 @@ template <class F, class R> static R guard(F fn, R failure) noexcept {
   }
   return failure;
 }
-const char *nl_version() { return "0.4.0-alpha"; }
+const char *nl_version() { return "0.6.2-alpha"; }
 const char *nl_error() { return last_error.c_str(); }
 nl_model *nl_open(const char *path) {
   return guard(
@@ -284,4 +292,127 @@ const char *nl_backend_check() {
 }
 const char *nl_backend_bench(int size,int iterations) {
   return guard([&]()->const char *{backend_json=gpucheck::bench(size,iterations);return backend_json.c_str();},(const char *)nullptr);
+}
+
+struct nl50 {
+  std::unique_ptr<real050::Model50> model;
+  std::string info,result;
+  explicit nl50(const std::string &path):model(real050::load(path,true)) {
+    model->inference_handle=true;
+    auto c=model->base->weights->model.c;
+    uint64_t base=0,heads=0;
+    for(auto p:model->base->weights->model.params) base+=p->x.size();
+    for(auto p:model->heads->params) heads+=p->x.size();
+    auto layer_count=[](const omni::Layer &l) {
+      uint64_t n=0;
+      for(auto p:{l.q.w,l.q.b,l.k.w,l.k.b,l.v.w,l.v.b,l.proj.w,l.proj.b,
+                  l.gate.w,l.gate.b,l.up.w,l.up.b,l.down.w,l.down.b}) n+=p->x.size();
+      return n;
+    };
+    auto &decoder=model->base->weights->model;
+    uint64_t blocks=0;for(auto &l:decoder.blocks) blocks+=layer_count(l);
+    uint64_t vision=layer_count(decoder.image_encoder),audio=layer_count(decoder.audio_encoder);
+    info="{\"format\":\"NEULM050\",\"params\":"+std::to_string(base+heads)+
+      ",\"base_params\":"+std::to_string(base)+",\"head_params\":"+std::to_string(heads)+
+      ",\"decoder_params\":"+std::to_string(blocks)+
+      ",\"image_encoder_params\":"+std::to_string(vision)+",\"audio_encoder_params\":"+std::to_string(audio)+
+      ",\"shared_projection_params\":"+std::to_string(base-blocks-vision-audio)+
+      ",\"training_resident_bytes\":"+std::to_string(16*(base+heads))+
+      ",\"checkpoint_bytes_per_slot\":"+std::to_string(12*(base+heads))+
+      ",\"vocab\":"+std::to_string(c.vocab)+",\"layers\":"+std::to_string(c.layers)+
+      ",\"heads\":"+std::to_string(c.heads)+",\"context\":"+std::to_string(c.context)+
+      ",\"width\":"+std::to_string(c.d)+
+      ",\"image_classes\":"+std::to_string(model->images.size())+
+      ",\"audio_classes\":"+std::to_string(model->audios.size())+
+      ",\"ctc_characters\":"+std::to_string(model->alphabet.size())+
+      ",\"tile_side\":"+std::to_string(model->state.side)+
+      ",\"max_tiles\":"+std::to_string(model->state.tiles)+
+      ",\"epochs\":"+std::to_string(model->state.completed)+
+      ",\"steps\":"+std::to_string(model->state.steps)+"}";
+    if(infer050::wants_compact()) {
+      model->enable_compact_quant();
+      info.pop_back();
+      info+=",\"inference_mode\":\"int8-compact\",\"quant_cache_bytes\":"+std::to_string(model->quant->bytes())+
+        ",\"released_fp32_bytes\":"+std::to_string(model->released_bytes)+"}";
+    }
+  }
+};
+void nl50_default_options(nl50_options *o) {
+  if(o) *o={sizeof(nl50_options),nullptr,nullptr,"micro",10,97,1,64,4,0,.001f};
+}
+int nl50_train(const char *mode,const char *data,const char *dir,const nl50_options *o) {
+  return guard([&] {
+    util::need(mode && data && dir && o && o->size==sizeof(nl50_options),"Invalid 050 options");
+    real050::Options v;
+    v.init=o->init?o->init:"";v.validation=o->validation?o->validation:"";
+    v.profile=o->profile?o->profile:"micro";v.epochs=o->epochs;v.seed=o->seed;
+    v.accum=o->accumulation;v.side=o->tile_side;v.tiles=o->max_tiles;v.limit=o->limit_epochs;v.lr=o->lr;
+    real050::run(mode,data,dir,v);return 0;
+  },-1);
+}
+nl50 *nl50_open(const char *dir) {
+  return guard([&]{util::need(dir && *dir,"Missing 050 model directory");return new nl50(dir);},(nl50 *)nullptr);
+}
+void nl50_close(nl50 *m) {delete m;}
+const char *nl50_info(nl50 *m) {return m?m->info.c_str():nullptr;}
+const char *nl50_complete(nl50 *m,const nl20_message *messages,int count,int limit) {
+  return guard([&]()->const char * {
+    util::need(m && messages && count>=1 && count<=128 && limit>=1 && limit<=512,"Invalid chat arguments");
+    std::vector<uni20::Message> ms;
+    for(int i=0;i<count;i++) {
+      util::need(messages[i].role && messages[i].content,"Invalid message");
+      ms.push_back({messages[i].role,messages[i].content});
+    }
+    auto &model=*m->model;
+    auto text=model.generate_messages(model.image_prefix(nullptr),ms,limit);
+    m->result="{\"text\":"+util::quote(text)+"}";
+    return m->result.c_str();
+  },(const char *)nullptr);
+}
+const char *nl50_bench(nl50 *m,const char *prompt,int limit,int warmup,int iterations) {
+  return guard([&]()->const char * {
+    util::need(m && prompt && *prompt && limit>=1 && limit<=512 && warmup>=0 && warmup<=10 &&
+               iterations>=1 && iterations<=30,"Invalid benchmark arguments");
+    auto &model=*m->model;int tokens=0;double fastest=INFINITY,slowest=0,total=0;
+    auto run=[&](int &n) {return model.generate_text("chat","",prompt,limit,&n);};
+    for(int i=0;i<warmup;i++) {int n=0;run(n);}
+    auto before=gpu::stats(false);
+    for(int i=0;i<iterations;i++) {
+      int n=0;auto start=metrics056::Clock::now();run(n);
+      double t=metrics056::seconds(start);tokens+=n;total+=t;
+      fastest=std::min(fastest,t);slowest=std::max(slowest,t);
+    }
+    std::ostringstream out;
+    out<<"{\"iterations\":"<<iterations<<",\"warmup\":"<<warmup<<",\"generated_tokens\":"<<tokens
+       <<",\"mean_seconds\":"<<total/iterations<<",\"min_seconds\":"<<fastest
+       <<",\"max_seconds\":"<<slowest<<",\"tokens_per_second\":"<<(total?tokens/total:0)
+       <<",\"peak_rss_bytes\":"<<metrics056::peak_bytes()
+       <<",\"backend_before\":"<<before<<",\"backend_after\":"<<gpu::stats(false)<<"}";
+    m->result=out.str();return m->result.c_str();
+  },(const char *)nullptr);
+}
+const char *nl50_predict(nl50 *m,const char *task,const char *input,const char *question,int limit) {
+  return guard([&]()->const char * {
+    util::need(m && task && input && question && limit>=1 && limit<=512,"Invalid 050 prediction");
+    auto &s=*m->model;std::string t=task,p=input,q=question;
+    if(t=="image_class" || t=="audio_class") {
+      util::need(!p.empty(),"Missing media path");m->result=s.classify(t=="image_class"?"image":"audio",p);
+    } else {
+      std::string text;
+      if(t=="transcribe") {util::need(!p.empty(),"Missing audio path");text=s.transcribe_file(p);}
+      else {
+        util::need(t=="caption" || t=="vqa" || t=="chat","Unknown 050 task");
+        util::need((t=="chat" || !p.empty()) && (t=="caption" || !q.empty()),"Missing input or question");
+        text=s.generate_text(t,p,q,limit);
+      }
+      m->result="{\"text\":"+util::quote(text)+"}";
+    }
+    return m->result.c_str();
+  },(const char *)nullptr);
+}
+int nl50_render(nl50 *m,int kind,const char *prompt,const char *out,int limit) {
+  return guard([&] {
+    util::need(m && prompt && out && (kind==0 || kind==1) && limit>=1 && limit<=512,"Invalid 050 render");
+    m->model->render(kind,prompt,out,limit);return 0;
+  },-1);
 }

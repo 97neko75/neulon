@@ -1,0 +1,70 @@
+0.6.2-alpha Linux manual GCC 14.2 verification, AMD EPYC 9V74
+int8_kernel max_abs=1.7881393e-07 rows=5 output=407
+int8_pack_ms=0.29 cache_bytes=44092
+int8_logits max_abs=0.010033935 rms=0.002731968 relative_l2=0.0072188999 top1=4/4
+int8_pack_ms=12.10 cache_bytes=1546536
+int8_logits max_abs=0.032771289 rms=0.0098011278 relative_l2=0.012758272 top1=4/4
+int8 checks passed
+int8_kernel max_abs=1.7881393e-07 rows=5 output=407
+int8_pack_ms=0.26 cache_bytes=44092
+int8_logits max_abs=0.010033637 rms=0.0027319451 relative_l2=0.0072188389 top1=4/4
+int8_pack_ms=7.52 cache_bytes=1546536
+int8_logits max_abs=0.032770082 rms=0.0098011635 relative_l2=0.012758319 top1=4/4
+int8 checks passed
+parity width=32 layers=2 vocab=407 threads=1 steps=12 max_abs=5.364418e-07 top1=12/12
+prefill_and_cached_decode width=32 threads=1 max_abs=5.5134296e-07 passed
+parity width=192 layers=3 vocab=426 threads=1 steps=12 max_abs=3.0994415e-06 top1=12/12
+prefill_and_cached_decode width=192 threads=1 max_abs=3.0994415e-06 passed
+parity width=32 layers=2 vocab=407 threads=4 steps=12 max_abs=5.364418e-07 top1=12/12
+packed_parity width=32 max_abs=5.364418e-07 passed
+prefill_and_cached_decode width=32 threads=4 max_abs=5.5134296e-07 passed
+parity width=192 layers=3 vocab=426 threads=4 steps=12 max_abs=3.0994415e-06 top1=12/12
+packed_parity width=192 max_abs=3.0994415e-06 passed
+prefill_and_cached_decode width=192 threads=4 max_abs=3.0994415e-06 passed
+parity width=32 layers=2 vocab=407 threads=8 steps=12 max_abs=5.364418e-07 top1=12/12
+prefill_and_cached_decode width=32 threads=8 max_abs=5.5134296e-07 passed
+parity width=192 layers=3 vocab=426 threads=8 steps=12 max_abs=3.0994415e-06 top1=12/12
+prefill_and_cached_decode width=192 threads=8 max_abs=3.0994415e-06 passed
+inference parity passed
+native checkpoint, chat, caption, audio, packed parity and int8 execution passed
+compact INT8 release, chat, caption, audio and pinned-mode checks passed
+int8_pack_ms=0.16 cache_bytes=40960
+int8_logits max_abs=0.052222967 rms=0.010643527 relative_l2=0.0040036861 top1=4/4
+int8 model comparison passed
+e2e mode=fast
+050 pipeline, C ABI, source isolation and checkpoint recovery passed
+e2e mode=int8
+050 pipeline, C ABI, source isolation and checkpoint recovery passed
+e2e mode=int8-compact
+050 pipeline, C ABI, source isolation and checkpoint recovery passed
+Additional INT8 vs compact rendering byte comparisons and trained-fixture pipeline passed.
+
+Benchmark against optimized FP32, 4 threads, 64 prompt tokens, 16 decode tokens, 3 runs.
+PROFILE s8m
+int8_pack_ms=40.45 cache_bytes=5679616
+run=1 reference_prefill_ms=18.65 fast_prefill_ms=10.24 reference_decode_ms=21.31 fast_decode_ms=14.09 checksum_delta=0.0242699
+run=2 reference_prefill_ms=13.90 fast_prefill_ms=11.17 reference_decode_ms=17.69 fast_decode_ms=12.58 checksum_delta=0.0242699
+run=3 reference_prefill_ms=11.85 fast_prefill_ms=10.58 reference_decode_ms=19.61 fast_decode_ms=12.53 checksum_delta=0.0242699
+reference=fast_fp32 fast=int8_weight_only
+profile=s8m threads=4 prompt=64 decode=16 runs=3
+median_reference_prefill_ms=13.90 median_fast_prefill_ms=10.58 speedup=1.314x
+median_reference_decode_tok_s=815.86 median_fast_decode_tok_s=1272.14 speedup=1.559x
+PROFILE s42m
+int8_pack_ms=283.19 cache_bytes=36398080
+run=1 reference_prefill_ms=90.73 fast_prefill_ms=45.44 reference_decode_ms=126.98 fast_decode_ms=96.79 checksum_delta=0.0762293
+run=2 reference_prefill_ms=63.61 fast_prefill_ms=35.63 reference_decode_ms=127.28 fast_decode_ms=77.42 checksum_delta=0.0762293
+run=3 reference_prefill_ms=55.53 fast_prefill_ms=48.66 reference_decode_ms=124.50 fast_decode_ms=77.44 checksum_delta=0.0762293
+reference=fast_fp32 fast=int8_weight_only
+profile=s42m threads=4 prompt=64 decode=16 runs=3
+median_reference_prefill_ms=63.61 median_fast_prefill_ms=45.44 speedup=1.400x
+median_reference_decode_tok_s=126.00 median_fast_decode_tok_s=206.62 speedup=1.640x
+PROFILE s100m
+int8_pack_ms=645.18 cache_bytes=91303936
+run=1 reference_prefill_ms=221.36 fast_prefill_ms=110.14 reference_decode_ms=321.09 fast_decode_ms=215.71 checksum_delta=0.0933283
+run=2 reference_prefill_ms=163.14 fast_prefill_ms=97.55 reference_decode_ms=324.49 fast_decode_ms=239.28 checksum_delta=0.0933283
+run=3 reference_prefill_ms=150.14 fast_prefill_ms=104.41 reference_decode_ms=343.96 fast_decode_ms=222.50 checksum_delta=0.0933283
+reference=fast_fp32 fast=int8_weight_only
+profile=s100m threads=4 prompt=64 decode=16 runs=3
+median_reference_prefill_ms=163.14 median_fast_prefill_ms=104.41 speedup=1.562x
+median_reference_decode_tok_s=49.31 median_fast_decode_tok_s=71.91 speedup=1.458x
+Windows and Vulkan hardware tests remain unverified. Quantization quality requires independent evaluation.

@@ -302,11 +302,11 @@ struct Parser {
     }
     return v;
   }
-  Json parse() {
+  Json parse(char root = '{') {
     need(s.find('\0') == string::npos, "Invalid JSON");
     auto v = value(0);
     ws();
-    need(pos == s.size() && v.type == '{', "Expected JSON object");
+    need(pos == s.size() && v.type == root, "Unexpected JSON root");
     return v;
   }
 };

@@ -6,8 +6,8 @@ using Ids = std::vector<int>;
 struct Config {
   int vocab, d, layers, heads, context;
   void validate() const {
-    check(vocab >= 260 && vocab <= 4096 && d >= 16 && d <= 256 && layers > 0 &&
-          layers <= 10 && heads > 0 && heads <= 16 && d % (heads * 2) == 0 &&
+    check(vocab >= 260 && vocab <= 4096 && d >= 16 && d <= 512 && layers > 0 &&
+          layers <= 26 && heads > 0 && heads <= 16 && d % (heads * 2) == 0 &&
           context >= 16 && context <= 512);
   }
 };

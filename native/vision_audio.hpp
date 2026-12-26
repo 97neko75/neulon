@@ -90,10 +90,7 @@ inline void fft(std::complex<double> *f, int n) {
   }
 }
 
-inline void audio_features(const std::string &path, Media &m, bool floor_padding=false) {
-  if (path.empty())
-    return;
-  auto b = util::read(path);
+inline int audio_features_bytes(const std::string &b, Media &m, bool floor_padding=false) {
   using adapter::u16;
   using adapter::u32;
   need(b.size() >= 12 && b.substr(0, 4) == "RIFF" && b.substr(8, 4) == "WAVE",
@@ -162,6 +159,10 @@ inline void audio_features(const std::string &path, Media &m, bool floor_padding
           float(std::log(std::max(energy, 1e-8)) / 10.);
     }
   }
+  return nf;
+}
+inline void audio_features(const std::string &path, Media &m, bool floor_padding=false) {
+  if(!path.empty()) audio_features_bytes(util::read(path),m,floor_padding);
 }
 inline Media media(const std::string &image, const std::string &audio) {
   Media m;

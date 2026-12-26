@@ -43,6 +43,7 @@ struct TempDir {
 };
 using SynthHandle=std::unique_ptr<nl_synth,decltype(&nl_synth_close)>;
 using UnifiedHandle=std::unique_ptr<nl20,decltype(&nl20_close)>;
+using RealHandle=std::unique_ptr<nl50,decltype(&nl50_close)>;
 static nl20_options options20(const Json &body) {
   nl20_options o{64,24,0,.9f,1.08f,97};
   auto num=[&](const string &k) -> string {
@@ -73,7 +74,7 @@ struct Connection {
     }
   }
   void handle(nl_model *m, int port, SynthHandle &synth, const string &synth_dir,
-              UnifiedHandle &unified,const string &dir20) {
+              UnifiedHandle &unified,const string &dir20,RealHandle &real50,const string &dir50) {
     string data;
     auto receive = [&]() {
       char buf[4096];
@@ -121,6 +122,12 @@ struct Connection {
       if(!unified) unified.reset(nl20_open(dir20.c_str()));
       if(!unified) throw std::runtime_error(nl_error());
     };
+    auto get50=[&] {
+      need(!dir50.empty(),"Start server with --model50 DIR");
+      if(!real50) real50.reset(nl50_open(dir50.c_str()));
+      if(!real50) throw std::runtime_error(nl_error());
+    };
+    if(line=="GET /v5/model HTTP/1.1") {get50();reply(200,nl50_info(real50.get()));return;}
     if(line=="GET /v2/model HTTP/1.1" || line=="GET /v3/model HTTP/1.1") {
       get20();reply(200,nl20_info(unified.get()));return;
     }
@@ -135,8 +142,9 @@ struct Connection {
     }
     bool render=line=="POST /v1/render HTTP/1.1";
     bool chat20=line=="POST /v2/chat HTTP/1.1", render20=line=="POST /v2/render HTTP/1.1";
+    bool predict50=line=="POST /v5/predict HTTP/1.1",render50=line=="POST /v5/render HTTP/1.1";
     bool embed30=line=="POST /v3/embed HTTP/1.1";
-    if (line != "POST /v1/chat HTTP/1.1" && !render && !chat20 && !render20 && !embed30) {
+    if (line != "POST /v1/chat HTTP/1.1" && !render && !chat20 && !render20 && !embed30 && !predict50 && !render50) {
       reply(404, R"({"error":"Unknown route"})");
       return;
     }
@@ -146,6 +154,32 @@ struct Connection {
     while (data.size() < end + 4 + n)
       receive();
     auto body = Parser{data.substr(end + 4, n)}.parse();
+    if(predict50 || render50) {
+      for(auto &[key,_]:body.obj)
+        need(key=="task" || key=="input" || key=="question" || key=="max_tokens" ||
+          (render50 && (key=="kind" || key=="prompt")),"Unsupported v5 field");
+      int limit=64;
+      if(body.obj.count("max_tokens")) {
+        need(body.at("max_tokens").type=='n',"Expected numeric max_tokens");
+        limit=integer(body.at("max_tokens").val,1,512);
+      }
+      get50();
+      if(predict50) {
+        string task=body.at("task").str(),input=body.get("input"),question=body.get("question");
+        const char *result=nl50_predict(real50.get(),task.c_str(),input.c_str(),question.c_str(),limit);
+        if(!result) throw std::runtime_error(nl_error());
+        reply(200,result);
+      } else {
+        string kind=body.at("kind").str(),prompt=body.at("prompt").str();
+        need(kind=="image" || kind=="audio","Expected image or audio");
+        TempDir tmp;string file=path(tmp.dir/(kind=="image"?"output.png":"output.wav"));
+        if(nl50_render(real50.get(),kind=="audio",prompt.c_str(),file.c_str(),limit)<0)
+          throw std::runtime_error(nl_error());
+        reply(200,"{\"mime\":"+quote(kind=="image"?"image/png":"audio/wav")+
+          ",\"data_base64\":"+quote(base64(read(file)))+"}");
+      }
+      return;
+    }
     if(embed30) {
       need(body.obj.size()==2 && body.obj.count("kind") && body.obj.count("input"),
            "Expected kind and input");
@@ -245,12 +279,12 @@ int main(int argc, char **argv) try {
   auto a = args(argc, argv);
   int port = 8713;
   string dir = join(assets(), "demo16/model"), synth_dir=join(assets(),"demo17/model"),
-         dir20=join(assets(),"demo20/model");
+         dir20=join(assets(),"demo20/model"),dir50;
   auto preferred=join(assets(),"demo30/model/best");
   if(fs::exists(util::u8(join(preferred,"model.bin")))) dir20=preferred;
   for (size_t i = 1; i < a.size(); i++) {
     if (a[i] == "--help") {
-      puts("neulon-server [--port 8713] [--model DIR] [--synth-model DIR] [--model20 DIR]");
+      puts("neulon-server [--port 8713] [--model DIR] [--synth-model DIR] [--model20 DIR] [--model50 DIR]");
       return 0;
     }
     auto key = a[i], val = take(a, i);
@@ -260,12 +294,14 @@ int main(int argc, char **argv) try {
       dir = val;
     else if(key=="--synth-model") synth_dir=val;
     else if(key=="--model20") dir20=val;
+    else if(key=="--model50") dir50=val;
     else
       throw std::runtime_error("Unknown option");
   }
   auto m = load_model(dir);
   SynthHandle synth(nullptr,nl_synth_close);
   UnifiedHandle unified(nullptr,nl20_close);
+  RealHandle real50(nullptr,nl50_close);
 #ifdef _WIN32
   WSADATA ws;
   need(WSAStartup(MAKEWORD(2, 2), &ws) == 0, "Winsock initialization failed");
@@ -294,7 +330,7 @@ int main(int argc, char **argv) try {
     setsockopt(c.fd, SOL_SOCKET, SO_SNDTIMEO, (const char *)&timeout,
                sizeof timeout);
     try {
-      c.handle(m.get(), port, synth, synth_dir,unified,dir20);
+      c.handle(m.get(), port, synth, synth_dir,unified,dir20,real50,dir50);
     } catch (const std::exception &e) {
       c.reply(400, "{\"error\":" + quote(e.what()) + "}");
     }

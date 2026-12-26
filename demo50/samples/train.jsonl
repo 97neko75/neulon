@@ -1,0 +1,16 @@
+{"source": "train-recording-0", "license": "synthetic-generated", "task": "image_class", "image": "train-0.png", "label": "红色"}
+{"source": "train-recording-0", "license": "synthetic-generated", "task": "audio_class", "audio": "train-0.wav", "label": "低音"}
+{"source": "train-recording-0", "license": "synthetic-generated", "task": "transcribe", "audio": "train-0.wav", "text": "一"}
+{"source": "train-recording-0", "license": "synthetic-generated", "task": "caption", "image": "train-0.png", "text": "一张红色图片。"}
+{"source": "train-recording-0", "license": "synthetic-generated", "task": "vqa", "image": "train-0.png", "question": "这是什么颜色？", "text": "红色"}
+{"source": "train-recording-0", "license": "synthetic-generated", "task": "chat", "question": "说出第1个颜色", "text": "红色"}
+{"source": "train-recording-0", "license": "synthetic-generated", "task": "generate_image", "image": "train-0.png", "prompt": "生成红色图片"}
+{"source": "train-recording-0", "license": "synthetic-generated", "task": "generate_audio", "audio": "train-0.wav", "prompt": "生成低音"}
+{"source": "train-recording-1", "license": "synthetic-generated", "task": "image_class", "image": "train-1.png", "label": "蓝色"}
+{"source": "train-recording-1", "license": "synthetic-generated", "task": "audio_class", "audio": "train-1.wav", "label": "高音"}
+{"source": "train-recording-1", "license": "synthetic-generated", "task": "transcribe", "audio": "train-1.wav", "text": "二"}
+{"source": "train-recording-1", "license": "synthetic-generated", "task": "caption", "image": "train-1.png", "text": "一张蓝色图片。"}
+{"source": "train-recording-1", "license": "synthetic-generated", "task": "vqa", "image": "train-1.png", "question": "这是什么颜色？", "text": "蓝色"}
+{"source": "train-recording-1", "license": "synthetic-generated", "task": "chat", "question": "说出第2个颜色", "text": "蓝色"}
+{"source": "train-recording-1", "license": "synthetic-generated", "task": "generate_image", "image": "train-1.png", "prompt": "生成蓝色图片"}
+{"source": "train-recording-1", "license": "synthetic-generated", "task": "generate_audio", "audio": "train-1.wav", "prompt": "生成高音"}

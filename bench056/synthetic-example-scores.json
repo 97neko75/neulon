@@ -1,0 +1,35 @@
+{
+  "protocol": "NFKC + casefold + whitespace exact match",
+  "samples": 24,
+  "seconds": 0.02615152699945611,
+  "categories": {
+    "zh_qa": {
+      "samples": 6,
+      "correct": 0,
+      "errors": 0,
+      "accuracy": 0.0,
+      "mean_seconds": 0.00102697483346977
+    },
+    "en_qa": {
+      "samples": 6,
+      "correct": 0,
+      "errors": 0,
+      "accuracy": 0.0,
+      "mean_seconds": 0.000850228833314759
+    },
+    "math": {
+      "samples": 6,
+      "correct": 0,
+      "errors": 0,
+      "accuracy": 0.0,
+      "mean_seconds": 0.0010455504999905922
+    },
+    "multi_turn": {
+      "samples": 6,
+      "correct": 0,
+      "errors": 0,
+      "accuracy": 0.0,
+      "mean_seconds": 0.001335000166818645
+    }
+  }
+}

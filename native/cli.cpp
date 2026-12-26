@@ -3,6 +3,8 @@
 #include "synth_cli.hpp"
 #include "cli20.hpp"
 #include "search030_cli.hpp"
+#include "real050_cli.hpp"
+#include "scale056_cli.hpp"
 int main(int argc, char **argv) try {
   BackendScope backend_scope;
   auto a = args(argc, argv);
@@ -21,6 +23,9 @@ int main(int argc, char **argv) try {
     if(!result) throw std::runtime_error(nl_error());
     puts(result);return 0;
   }
+  if(cmd=="scale-info") return scale056_cli(a);
+  if(cmd=="chat50" || cmd=="bench50") return chat056_cli(a);
+  if(cmd=="info50" || cmd=="predict50" || cmd=="render50") return real50_cli(a);
   if(cmd=="embed30" || cmd=="search30") return search030_cli(a);
   if(cmd=="info20" || cmd=="verify20" || cmd=="convert20" || cmd=="chat20" || cmd=="ask20" || cmd=="render20") return cli20(a);
   if (cmd=="selftest") {char *p=a[0].data();return nl_legacy(1, &p);}
@@ -39,6 +44,10 @@ int main(int argc, char **argv) try {
          "  --model DIR --output NEW_FILE --image INPUT --audio INPUT --limit N --temp T --top-k K --seed N\n"
          "unified: info20 MODEL | verify20 MODEL | convert20 MODEL NEW_DIR | chat20 MODEL | ask20 MODEL TEXT | render20 MODEL image|audio TEXT\n"
          "alignment: embed30 MODEL text|image|audio INPUT | search30 MODEL QUERY_KIND QUERY CANDIDATE_KIND CANDIDATES...\n"
+         "scale-info [all|s1m|s3m|s8m|s13m|s27m|s42m|s62m|s100m] [--vocab N] [--image-classes N] [--audio-classes N] [--ctc-chars N]\n"
+         "media: info50 MODEL | predict50 MODEL TASK INPUT [QUESTION] | render50 MODEL image|audio PROMPT OUTPUT\n"
+         "  predict50 MODEL chat QUESTION; optional --max-tokens N\n"
+         "chat50 MODEL MESSAGES.json [--max-tokens N] | bench50 MODEL PROMPT [--max-tokens N] [--warmup N] [--iterations N]\n"
          "Vulkan: vk-info | vk-check | vk-bench [size] [iterations] | vk-stats\n"
          "engine: bench | omni-info FILE | omni-check FILE | eval MODEL DATA | "
          "score MODEL DATA");

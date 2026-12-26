@@ -201,7 +201,7 @@ inline T norm(T a) {
   return y;
 }
 // Rows are packed sequences. Only non-padding keys participate in softmax.
-inline T attention(T q, T k, T v, int length, int heads,
+inline T attention_dense(T q, T k, T v, int length, int heads,
                    std::vector<int> lengths, bool causal = false) {
   int n = q->n, d = q->d;
   check(length > 0 && heads > 0 && n % length == 0 && d % heads == 0 &&
@@ -270,6 +270,64 @@ inline T attention(T q, T k, T v, int length, int heads,
     });
   };
   return y;
+}
+// CPU attention stores two scalars per query/head and reconstructs scores
+// during backward. No quadratic probability tensor is retained.
+inline T attention_streamed(T q,T k,T v,int length,int heads,
+                            const std::vector<int> &lengths,bool causal=false) {
+  int n=q->n,d=q->d;
+  check(length>0 && heads>0 && n%length==0 && d%heads==0 &&
+        k->n==n && v->n==n && k->d==d && v->d==d &&
+        int(lengths.size())==n/length);
+  for(int l:lengths) check(l>0 && l<=length);
+  int h=d/heads;float scale=1/std::sqrt(float(h));
+  auto y=tensor(n,d);y->inputs={q,k,v};
+  V maxima(size_t(n)*heads),inverse(size_t(n)*heads);
+  auto count=[=](int i) {int l=lengths[i/length];return causal?std::min(l,i%length+1):l;};
+  long long work=1LL*n*length*d;
+  cpu::rows(n*heads,work,[&](int lo,int hi) {
+    V scores(length);
+    for(int z=lo;z<hi;z++) {
+      int i=z/heads,b=z%heads,base=(i/length)*length*d+b*h;
+      int a=i*d+b*h,L=count(i);float mx=-INFINITY,sum=0;
+      for(int j=0;j<L;j++) {
+        scores[j]=scale*cpu::dot(q->x.data()+a,k->x.data()+base+j*d,h);
+        mx=std::max(mx,scores[j]);
+      }
+      for(int j=0;j<L;j++) sum+=(scores[j]=std::exp(scores[j]-mx));
+      maxima[z]=mx;inverse[z]=1/sum;
+      for(int j=0;j<L;j++)
+        cpu::axpy(y->x.data()+a,v->x.data()+base+j*d,scores[j]*inverse[z],h);
+    }
+  });
+  y->grad=[=,zout=y->x](const V &g) {
+    // Each (sequence, head) owns disjoint gradient coordinates.
+    cpu::rows((n/length)*heads,work,[&](int lo,int hi) {
+      for(int z=lo;z<hi;z++) {
+        int seq=z/heads,b=z%heads,base=seq*length*d+b*h;
+        for(int t=0;t<length;t++) {
+          int i=seq*length+t,a=i*d+b*h,row=i*heads+b,L=count(i);
+          float gy=cpu::dot(g.data()+a,zout.data()+a,h);
+          for(int j=0;j<L;j++) {
+            int p=base+j*d;
+            float prob=std::exp(scale*cpu::dot(q->x.data()+a,k->x.data()+p,h)-maxima[row])*inverse[row];
+            float ds=prob*(cpu::dot(g.data()+a,v->x.data()+p,h)-gy)*scale;
+            cpu::axpy(q->g.data()+a,k->x.data()+p,ds,h);
+            cpu::axpy(k->g.data()+p,q->x.data()+a,ds,h);
+            cpu::axpy(v->g.data()+p,g.data()+a,prob,h);
+          }
+        }
+      }
+    });
+  };
+  return y;
+}
+inline T attention(T q,T k,T v,int length,int heads,
+                   std::vector<int> lengths,bool causal=false) {
+  if(length>=64 && gpu::current_mode()!=gpu::Mode::Vulkan &&
+     (gpu::current_mode()==gpu::Mode::Cpu || !gpu::requested()))
+    return attention_streamed(q,k,v,length,heads,lengths,causal);
+  return attention_dense(q,k,v,length,heads,std::move(lengths),causal);
 }
 struct Block {
   Model::Linear q, k, v, proj, up, down;

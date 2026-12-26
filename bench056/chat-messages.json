@@ -1,0 +1,5 @@
+[
+  {"role":"user","content":"我喜欢蓝色。"},
+  {"role":"assistant","content":"记住了。"},
+  {"role":"user","content":"我喜欢什么颜色？"}
+]

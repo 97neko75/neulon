@@ -1,0 +1,76 @@
+Linux / AMD EPYC 9V74 / GCC 14.2
+=== parity and native model checks ===
+parity width=32 layers=2 vocab=407 threads=1 steps=12 max_abs=5.364418e-07 top1=12/12
+prefill_and_cached_decode width=32 threads=1 max_abs=5.5134296e-07 passed
+parity width=192 layers=3 vocab=426 threads=1 steps=12 max_abs=3.0994415e-06 top1=12/12
+prefill_and_cached_decode width=192 threads=1 max_abs=3.0994415e-06 passed
+parity width=32 layers=2 vocab=407 threads=4 steps=12 max_abs=5.364418e-07 top1=12/12
+packed_parity width=32 max_abs=5.364418e-07 passed
+prefill_and_cached_decode width=32 threads=4 max_abs=5.5134296e-07 passed
+parity width=192 layers=3 vocab=426 threads=4 steps=12 max_abs=3.0994415e-06 top1=12/12
+packed_parity width=192 max_abs=3.0994415e-06 passed
+prefill_and_cached_decode width=192 threads=4 max_abs=3.0994415e-06 passed
+parity width=32 layers=2 vocab=407 threads=8 steps=12 max_abs=5.364418e-07 top1=12/12
+prefill_and_cached_decode width=32 threads=8 max_abs=5.5134296e-07 passed
+parity width=192 layers=3 vocab=426 threads=8 steps=12 max_abs=3.0994415e-06 top1=12/12
+prefill_and_cached_decode width=192 threads=8 max_abs=3.0994415e-06 passed
+inference parity passed
+parity width=32 layers=2 vocab=407 threads=1 steps=12 max_abs=0 top1=12/12
+prefill_and_cached_decode width=32 threads=1 max_abs=0 passed
+parity width=192 layers=3 vocab=426 threads=1 steps=12 max_abs=0 top1=12/12
+prefill_and_cached_decode width=192 threads=1 max_abs=0 passed
+parity width=32 layers=2 vocab=407 threads=4 steps=12 max_abs=0 top1=12/12
+packed_parity width=32 max_abs=0 passed
+prefill_and_cached_decode width=32 threads=4 max_abs=0 passed
+parity width=192 layers=3 vocab=426 threads=4 steps=12 max_abs=0 top1=12/12
+packed_parity width=192 max_abs=0 passed
+prefill_and_cached_decode width=192 threads=4 max_abs=0 passed
+parity width=32 layers=2 vocab=407 threads=8 steps=12 max_abs=0 top1=12/12
+prefill_and_cached_decode width=32 threads=8 max_abs=0 passed
+parity width=192 layers=3 vocab=426 threads=8 steps=12 max_abs=0 top1=12/12
+prefill_and_cached_decode width=192 threads=8 max_abs=0 passed
+inference parity passed
+native checkpoint, chat, caption, audio and packed parity passed
+parity width=512 layers=26 vocab=4096 threads=4 steps=4 max_abs=2.0265579e-06 top1=4/4
+packed_parity width=512 max_abs=2.5033951e-06 passed
+prefill_and_cached_decode width=512 threads=4 max_abs=2.5033951e-06 passed
+large inference parity passed
+=== full pipeline modes ===
+mode=reference
+050 pipeline, C ABI, source isolation and checkpoint recovery passed
+mode=fast
+050 pipeline, C ABI, source isolation and checkpoint recovery passed
+mode=packed
+050 pipeline, C ABI, source isolation and checkpoint recovery passed
+=== fixed-token benchmark, 3 runs ===
+run=1 reference_prefill_ms=879.33 fast_prefill_ms=140.71 reference_decode_ms=824.07 fast_decode_ms=724.11 checksum_delta=2.23517e-06
+run=2 reference_prefill_ms=828.06 fast_prefill_ms=128.12 reference_decode_ms=828.54 fast_decode_ms=736.03 checksum_delta=2.23517e-06
+run=3 reference_prefill_ms=959.71 fast_prefill_ms=166.95 reference_decode_ms=976.41 fast_decode_ms=978.75 checksum_delta=2.23517e-06
+profile=s100m threads=4 prompt=32 decode=32 runs=3
+median_reference_prefill_ms=879.33 median_fast_prefill_ms=140.71 speedup=6.249x
+median_reference_decode_tok_s=38.62 median_fast_decode_tok_s=43.48 speedup=1.126x
+run=1 reference_prefill_ms=3674.19 fast_prefill_ms=327.51 reference_decode_ms=980.64 fast_decode_ms=764.70 checksum_delta=5.14649e-06
+run=2 reference_prefill_ms=3530.52 fast_prefill_ms=388.19 reference_decode_ms=912.11 fast_decode_ms=755.25 checksum_delta=5.14649e-06
+run=3 reference_prefill_ms=3693.38 fast_prefill_ms=334.92 reference_decode_ms=1115.32 fast_decode_ms=741.83 checksum_delta=5.14649e-06
+profile=s100m threads=4 prompt=128 decode=32 runs=3
+median_reference_prefill_ms=3674.19 median_fast_prefill_ms=334.92 speedup=10.970x
+median_reference_decode_tok_s=32.63 median_fast_decode_tok_s=42.37 speedup=1.298x
+packing_ms=439.09
+run=1 reference_prefill_ms=811.64 fast_prefill_ms=110.72 reference_decode_ms=773.30 fast_decode_ms=465.49 checksum_delta=2.69711e-06
+run=2 reference_prefill_ms=754.14 fast_prefill_ms=104.54 reference_decode_ms=753.76 fast_decode_ms=547.47 checksum_delta=2.69711e-06
+run=3 reference_prefill_ms=746.04 fast_prefill_ms=96.79 reference_decode_ms=780.39 fast_decode_ms=490.21 checksum_delta=2.69711e-06
+profile=s100m threads=4 prompt=32 decode=32 runs=3
+median_reference_prefill_ms=754.14 median_fast_prefill_ms=104.54 speedup=7.214x
+median_reference_decode_tok_s=41.38 median_fast_decode_tok_s=65.28 speedup=1.577x
+packing_ms=255.85
+run=1 reference_prefill_ms=3094.08 fast_prefill_ms=314.54 reference_decode_ms=891.96 fast_decode_ms=551.03 checksum_delta=6.52298e-06
+run=2 reference_prefill_ms=3260.28 fast_prefill_ms=353.46 reference_decode_ms=925.82 fast_decode_ms=588.61 checksum_delta=6.52298e-06
+run=3 reference_prefill_ms=3410.98 fast_prefill_ms=317.40 reference_decode_ms=1002.62 fast_decode_ms=633.12 checksum_delta=6.52298e-06
+profile=s100m threads=4 prompt=128 decode=32 runs=3
+median_reference_prefill_ms=3260.28 median_fast_prefill_ms=317.40 speedup=10.272x
+median_reference_decode_tok_s=34.56 median_fast_decode_tok_s=54.36 speedup=1.573x
+=== random initialization load check ===
+profile=s100m width=512 layers=26 heads=16 vocab=283 base_params=96213787
+training_status=initialized completed=0/1 steps=0
+{"format":"NEULM050","params":96257311,"base_params":96213787,"head_params":43524,"decoder_params":88751104,"image_encoder_params":3413504,"audio_encoder_params":3413504,"shared_projection_params":635675,"training_resident_bytes":1540116976,"checkpoint_bytes_per_slot":1155087732,"vocab":283,"layers":26,"heads":16,"context":512,"width":512,"image_classes":0,"audio_classes":0,"ctc_characters":0,"tile_side":64,"max_tiles":4,"epochs":0,"steps":0}
+load_seconds=5.80 peak_rss_mib=738.0

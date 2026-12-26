@@ -1,0 +1,6 @@
+{"task":"dialogue","source":"example-train-01","license":"synthetic","messages":[{"role":"user","content":"你好。"},{"role":"assistant","content":"你好！有什么可以帮你？"}]}
+{"task":"dialogue","source":"example-train-02","license":"synthetic","messages":[{"role":"user","content":"我喜欢绿色。"},{"role":"assistant","content":"记住了。"},{"role":"user","content":"我喜欢什么颜色？"},{"role":"assistant","content":"你喜欢绿色。"}]}
+{"task":"dialogue","source":"example-train-03","license":"synthetic","messages":[{"role":"user","content":"小林有三本书，又买了两本。现在有几本？"},{"role":"assistant","content":"现在有五本。"}]}
+{"task":"dialogue","source":"example-train-04","license":"synthetic","messages":[{"role":"user","content":"What is the capital of Italy?"},{"role":"assistant","content":"Rome."}]}
+{"task":"dialogue","source":"example-train-05","license":"synthetic","messages":[{"role":"user","content":"My favorite animal is a dog."},{"role":"assistant","content":"I will remember that."},{"role":"user","content":"What animal do I like?"},{"role":"assistant","content":"You like dogs."}]}
+{"task":"dialogue","source":"example-train-06","license":"synthetic","messages":[{"role":"user","content":"把“早上好”翻译成英文。"},{"role":"assistant","content":"Good morning."}]}

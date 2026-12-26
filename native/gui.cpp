@@ -38,6 +38,9 @@ wstring status = L"就绪", pic, snd, custom;
 Handle model(nullptr, nl_close);
 using Handle20=std::unique_ptr<nl20,decltype(&nl20_close)>;
 Handle20 model20(nullptr,nl20_close);
+using Handle50=std::unique_ptr<nl50,decltype(&nl50_close)>;
+Handle50 model50(nullptr,nl50_close);
+std::vector<std::pair<std::string,std::string>> history50;
 int custom_kind=0;
 std::thread job;
 bool busy = false;
@@ -45,7 +48,8 @@ int mode = 0;
 int selected = 0;
 struct Answer {
   wstring text;
-  bool error = false, uncertain = false, saved = false, streamed = false;
+  std::string user50, assistant50;
+  bool error = false, uncertain = false, saved = false, streamed = false, chat50 = false;
 };
 HFONT makefont(int size, int weight,
                const wchar_t *face = L"Microsoft YaHei UI") {
@@ -72,15 +76,18 @@ void refresh() { InvalidateRect(win, nullptr, FALSE); }
 void clear() {
   if (model) nl_reset(model.get());
   if (model20) nl20_reset(model20.get());
+  history50.clear();
   SetWindowTextW(logbox, L"");
   status = L"就绪";
   refresh();
   SetFocus(input);
 }
 bool unified() {return selected==0 || (selected==5 && custom_kind==20);}
+bool realmodel() {return selected==6 || (selected==5 && custom_kind==50);}
 bool synthesis() {return selected==4 || (selected==5 && custom_kind==17);}
 string folder() {
   if(selected==5) return utf(custom);
+  if(selected==6) return join(assets(),"demo50/model-example");
   if(selected==0) {
     auto preferred=join(assets(),"demo30/model/best");
     if(fs::exists(util::u8(join(preferred,"model.bin")))) return preferred;
@@ -94,6 +101,11 @@ int stream20(const char *chunk,void *) {
   text.release();return 0;
 }
 void mode_label() {
+  if(realmodel()) {
+    const wchar_t *labels50[]={L"模式    对话 / 图像问答",L"模式    图像描述",L"模式    生成图像",
+      L"模式    生成音频",L"模式    语音转写",L"模式    图像分类",L"模式    音频分类"};
+    SetWindowTextW(GetDlgItem(win,Raw),labels50[mode]);return;
+  }
   const wchar_t *labels[]={L"模式    对话",L"模式    文本续写",L"模式    生成图像",L"模式    生成音频"};
   SetWindowTextW(GetDlgItem(win,Raw),labels[mode]);
 }
@@ -116,13 +128,16 @@ void submit() {
   std::vector<wchar_t> buffer(GetWindowTextLengthW(input) + 2);
   GetWindowTextW(input, buffer.data(), int(buffer.size()));
   wstring question = buffer.data();
-  if (question.find_first_not_of(L" \n\r\t") == wstring::npos)
-    return;
+  if (question.find_first_not_of(L" \n\r\t") == wstring::npos) {
+    if(!realmodel() || (mode!=1 && mode<4)) return;
+    question=L"执行任务";
+  }
   auto name = folder();
   int current_mode=mode;
-  bool use20=unified();
+  bool use20=unified(),use50=realmodel();
+  auto history=history50;
   wstring destination;
-  if(current_mode>=2) {
+  if(current_mode==2 || current_mode==3) {
     destination=save_media(current_mode==3);
     if(destination.empty()) return;
   }
@@ -137,10 +152,46 @@ void submit() {
     EnableWindow(GetDlgItem(win, id), FALSE);
   refresh();
   if(use20 && current_mode==0) append(L"neulon    ");
-  job = std::thread([name, q, image, audio, out, current_mode,use20] {
+  job = std::thread([name, q, image, audio, out, current_mode,use20,use50,history] {
     auto response = std::make_unique<Answer>();
     try {
-      if(use20) {
+      if(use50) {
+        if(!model50) model50.reset(nl50_open(name.c_str()));
+        if(!model50) throw std::runtime_error(nl_error());
+        if(current_mode==2 || current_mode==3) {
+          if(!image.empty() || !audio.empty()) throw std::runtime_error("050 render does not support attachments");
+          if(nl50_render(model50.get(),current_mode==3,q.c_str(),out.c_str(),64)<0)
+            throw std::runtime_error(nl_error());
+          response->text=L"已保存 "+wide(out);response->saved=true;
+        } else {
+          string task,input_path,question_text;
+          if(current_mode==1) {task="caption";input_path=image;}
+          else if(current_mode==4) {task="transcribe";input_path=audio;}
+          else if(current_mode==5) {task="image_class";input_path=image;}
+          else if(current_mode==6) {task="audio_class";input_path=audio;}
+          else if(!image.empty() && !audio.empty()) throw std::runtime_error("050 accepts one attachment per task");
+          else if(!image.empty()) {task="vqa";input_path=image;question_text=q;}
+          else if(!audio.empty()) {task="transcribe";input_path=audio;}
+          else {task="chat";question_text=q;}
+          const char *result=nullptr;
+          if(task=="chat") {
+            std::vector<nl20_message> messages;
+            for(auto &turn:history) {
+              messages.push_back({"user",turn.first.c_str()});
+              messages.push_back({"assistant",turn.second.c_str()});
+            }
+            messages.push_back({"user",q.c_str()});
+            result=nl50_complete(model50.get(),messages.data(),int(messages.size()),64);
+          } else result=nl50_predict(model50.get(),task.c_str(),input_path.c_str(),question_text.c_str(),64);
+          if(!result) throw std::runtime_error(nl_error());
+          auto json=util::Parser{std::string(result)}.parse();
+          response->text=wide(json.get("text").empty()?json.get("label"):json.get("text"));
+          response->saved=true;
+          if(task=="chat" && !json.get("text").empty()) {
+            response->chat50=true;response->user50=q;response->assistant50=json.get("text");
+          }
+        }
+      } else if(use20) {
         if(!model20) model20.reset(nl20_open(name.c_str()));
         if(!model20) throw std::runtime_error(nl_error());
         nl20_options opt{64,24,0,.9f,1.08f,97};
@@ -210,6 +261,7 @@ void command(int id, int event) {
     return;
   }
   if (id == Raw && !busy) {
+    if(realmodel()) {mode=(mode+1)%7;mode_label();clear();return;}
     mode=(mode+1)%4;
     if(unified() && mode==1) mode=2;
     if(!unified() && selected!=5) {
@@ -218,29 +270,33 @@ void command(int id, int event) {
       SendMessageW(modelbox,CB_SETCURSEL,selected,0);
     }
     if(selected==5 && !unified() && !synthesis() && mode>=2) mode=0;
-    model.reset();model20.reset();mode_label();clear();
+    model.reset();model20.reset();model50.reset();mode_label();clear();
   }
   if (id == Model && !busy && event == CBN_SELCHANGE) {
     selected=int(SendMessageW(modelbox,CB_GETCURSEL,0,0));
-    if(selected==4 && mode<2) mode=2;
+    if(selected==5 && custom.empty()) {
+      selected=0;SendMessageW(modelbox,CB_SETCURSEL,0,0);
+    }
+    if(realmodel()) mode=0;
+    if(selected==4 && (mode<2 || mode>3)) mode=2;
     if(selected<4 && mode>=2) mode=0;
     if(unified() && mode==1) mode=0;
-    mode_label();model.reset();model20.reset();clear();
+    mode_label();model.reset();model20.reset();model50.reset();clear();
   }
   if (id == Open && !busy) {
-    auto p=choose(L"neulon model.bin\0model.bin\0\0");
+    auto p=choose(L"neulon model.bin or 050 CURRENT\0model.bin;CURRENT\0\0");
     if(p.empty()) return;
     custom=fs::path(p).parent_path().wstring();
     auto f=util::file(utf(p).c_str(),"rb");char magic[8]{};
     if(f) {fread(magic,1,8,f);fclose(f);}
-    custom_kind=(!memcmp(magic,"NEULM020",8) || !memcmp(magic,"NEULM021",8) ||
+    custom_kind=fs::path(p).filename()==L"CURRENT"?50:(!memcmp(magic,"NEULM020",8) || !memcmp(magic,"NEULM021",8) ||
                  !memcmp(magic,"NEULM030",8))?20:
                 !memcmp(magic,"NEULM017",8)?17:0;
     SendMessageW(modelbox,CB_DELETESTRING,5,0);
-    SendMessageW(modelbox,CB_ADDSTRING,0,(LPARAM)L"自定义模型");
+    SendMessageW(modelbox,CB_INSERTSTRING,5,(LPARAM)L"自定义模型");
     selected=5;mode=custom_kind==17?2:0;
     SendMessageW(modelbox,CB_SETCURSEL,5,0);
-    model.reset();model20.reset();mode_label();clear();
+    model.reset();model20.reset();model50.reset();mode_label();clear();
   }
   if (id == Picture) {
     auto p = choose(L"PNG / JPEG / BMP\0*.png;*.jpg;*.jpeg;*.bmp\0\0");
@@ -260,6 +316,16 @@ void command(int id, int event) {
     PlaySoundW(nullptr, nullptr, 0);
   }
   if (id == Demo) {
+    if(realmodel()) {
+      pic.clear();snd.clear();
+      if(mode==2 || mode==3) fill(mode==2?L"生成红色横条":L"生成先低后高的声音");
+      else if(mode==4 || mode==6) {
+        snd=wide(join(assets(),"demo50/samples/valid-0.wav"));fill(L"识别音频");
+      } else {
+        pic=wide(join(assets(),"demo50/samples/valid-0.png"));fill(L"图里是什么？");
+      }
+      refresh();return;
+    }
     if(mode>=2) {
       pic.clear(); snd.clear();
       fill(mode==2?L"生成红色横条":L"生成先低后高的声音");
@@ -323,9 +389,11 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM w, LPARAM l) {
       return item;
     };
     modelbox = child(L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL, Model);
-    for (auto s : {L"统一模型", L"AV16 示例", L"joint-1m 旧版", L"joint 旧版", L"AV17 生成示例"})
+    for (auto s : {L"统一模型", L"AV16 示例", L"joint-1m 旧版", L"joint 旧版", L"AV17 生成示例",
+                   L"自定义模型", L"0.5 合成示例"})
       SendMessageW(modelbox, CB_ADDSTRING, 0, (LPARAM)s);
-    SendMessageW(modelbox, CB_SETCURSEL, 0, 0);
+    if(fs::exists(util::u8(join(assets(),"demo50/model-example/CURRENT")))) selected=6;
+    SendMessageW(modelbox, CB_SETCURSEL, selected, 0);
     logbox = child(L"EDIT", L"",
                    ES_READONLY | ES_MULTILINE | WS_VSCROLL | ES_AUTOVSCROLL, 0);
     input =
@@ -387,7 +455,7 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM w, LPARAM l) {
       const char *info=nl_backend_info();
       bool vk=info && std::strstr(info,"\"available\":true") &&
               !std::strstr(info,"\"mode\":\"cpu\"");
-      return wstring(vk?L"0.4.0-alpha    /    Vulkan":L"0.4.0-alpha    /    CPU");
+      return wstring(vk?L"0.6.2-alpha    /    Vulkan":L"0.6.2-alpha    /    CPU");
     }();
     label(dc, backend_label,
           {px(20), area.bottom - px(50), px(221), area.bottom - px(12)}, muted,
@@ -445,6 +513,10 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM w, LPARAM l) {
     std::unique_ptr<Answer> answer((Answer *)l);
     job.join();
     busy = false;
+    if(!answer->error && answer->chat50) {
+      history50.emplace_back(answer->user50,answer->assistant50);
+      if(history50.size()>32) history50.erase(history50.begin());
+    }
     if(answer->streamed) append(L"\r\n\r\n");
     else append((answer->error ? L"错误    " : L"neulon    ") + answer->text + L"\r\n\r\n");
     status = answer->error ? L"生成失败" : answer->uncertain ? L"低置信度"

@@ -1,0 +1,25 @@
+neulon 0.6.0-alpha validation
+Linux GCC 14.2, AMD EPYC 9V74. Windows and Vulkan hardware not tested.
+CPU inference tests below are from the same implementation before release version metadata changes.
+parity width=32 layers=2 vocab=407 threads=1 steps=12 max_abs=5.364418e-07 top1=12/12
+prefill_and_cached_decode width=32 threads=1 max_abs=5.5134296e-07 passed
+parity width=192 layers=3 vocab=426 threads=1 steps=12 max_abs=3.0994415e-06 top1=12/12
+prefill_and_cached_decode width=192 threads=1 max_abs=3.0994415e-06 passed
+parity width=32 layers=2 vocab=407 threads=4 steps=12 max_abs=5.364418e-07 top1=12/12
+packed_parity width=32 max_abs=5.364418e-07 passed
+prefill_and_cached_decode width=32 threads=4 max_abs=5.5134296e-07 passed
+parity width=192 layers=3 vocab=426 threads=4 steps=12 max_abs=3.0994415e-06 top1=12/12
+packed_parity width=192 max_abs=3.0994415e-06 passed
+prefill_and_cached_decode width=192 threads=4 max_abs=3.0994415e-06 passed
+parity width=32 layers=2 vocab=407 threads=8 steps=12 max_abs=5.364418e-07 top1=12/12
+prefill_and_cached_decode width=32 threads=8 max_abs=5.5134296e-07 passed
+parity width=192 layers=3 vocab=426 threads=8 steps=12 max_abs=3.0994415e-06 top1=12/12
+prefill_and_cached_decode width=192 threads=8 max_abs=3.0994415e-06 passed
+inference parity passed
+native checkpoint, chat, caption, audio and packed parity passed
+
+Large model parity and timing details are in INFERENCE-CPU.md.
+
+Release metadata verification, Linux GCC
+neulon-cli --version: 0.6.0-alpha
+neulon-cli selftest: gradient checks and CPU parity passed

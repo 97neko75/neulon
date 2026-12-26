@@ -9,7 +9,7 @@ GPU 版动态加载 Windows 的 vulkan-1.dll，或 Linux 的 libvulkan.so.1。�
 | NEULON_BACKEND | auto、cpu、vulkan | 默认 auto。auto 遇到不支持的运算、预算不足或 Vulkan 错误时回退 CPU。vulkan 遇到错误立即报错。 |
 | NEULON_VK_DEVICE | 从 0 开始的设备编号 | 指定 Vulkan 枚举顺序中的设备，也允许显式选择软件设备。 |
 | NEULON_VK_MEMORY_MB | 4 至 1024 | 单个复用存储缓冲区的预算，默认 128 MiB，并受设备存储范围和主机可见堆限制。进程总内存可能更高。 |
-| NEULON_GPU_STATS | 任意非空值 | train30、resume30、eval30 结束后向标准错误输出设备与计算统计。 |
+| NEULON_GPU_STATS | 任意非空值 | train30、resume30、eval30 和 train50、resume50、eval50 结束后向标准错误输出设备与计算统计。 |
 | NEULON_THREADS | 1 至 32 | CPU 并行线程数，默认 4。 |
 
 ```powershell

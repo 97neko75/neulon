@@ -121,6 +121,32 @@ NL int nl30_train(const char *mode,const char *corpus,const char *directory,
 /* kind 0=text, 1=image path, 2=audio path. Query dimension with out=NULL, capacity=0.
  * Returns dimension on success or -1 on failure. Embeddings are L2 normalized. */
 NL int nl30_embed(nl20 *model,int kind,const char *input,float *out,int capacity);
+/* NEULM050 tiled vision, CTC speech and multimodal task model.
+ * Strings are UTF-8. A handle is not thread-safe. */
+typedef struct nl50 nl50;
+typedef struct nl50_options {
+  uint32_t size;
+  const char *init, *validation, *profile;
+  uint32_t epochs, seed, accumulation, tile_side, max_tiles, limit_epochs;
+  float lr;
+} nl50_options;
+NL void nl50_default_options(nl50_options *options);
+NL int nl50_train(const char *mode,const char *manifest,const char *directory,
+                  const nl50_options *options);
+NL nl50 *nl50_open(const char *directory);
+NL void nl50_close(nl50 *model);
+NL const char *nl50_info(nl50 *model);
+/* Multi-turn chat. Messages alternate user and assistant, with an optional
+ * initial system message. Result is handle-owned JSON. */
+NL const char *nl50_complete(nl50 *model,const nl20_message *messages,int count,int max_tokens);
+/* Greedy chat latency and token throughput, with optional warmup runs. */
+NL const char *nl50_bench(nl50 *model,const char *prompt,int max_tokens,int warmup,int iterations);
+/* task is image_class, audio_class, transcribe, caption, vqa or chat.
+ * input is a UTF-8 path; question is used by vqa/chat. JSON result belongs
+ * to the handle until the next call. max_tokens controls text generation. */
+NL const char *nl50_predict(nl50 *model,const char *task,const char *input,
+                            const char *question,int max_tokens);
+NL int nl50_render(nl50 *model,int kind,const char *prompt,const char *output,int max_tokens);
 NL int nl_legacy(int argc, char **argv);
 #ifdef __cplusplus
 }

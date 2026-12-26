@@ -1,69 +1,50 @@
-# neulon 0.4.0-alpha
+# neulon 0.6.2-alpha
 
-neulon 是原生 C++ 多模态深度学习框架，提供语言、图像、音频的训练、推理和本地服务。本版增加可选 Vulkan 计算后端，保留独立 CPU 构建。现有 NEULM030 模型和优化器检查点可在 CPU 与 Vulkan 之间加载和续训，无需转换。
+neulon 是原生 C++ 图像、音频与语言深度学习框架。0.6.x 为性能优化系列。首个版本聚焦 CPU 推理的提示词处理、解码与加载内存，沿用 NEULM050 模型格式和已有训练流程。
 
-## Windows 使用
+## Windows 编译
 
-解压完整便携包，保留子目录。图形客户端可直接运行。GPU 版需要支持 Vulkan 的显卡驱动，运行时不需要 Vulkan SDK 或 Visual Studio。
+使用 MinGW-w64 GCC/G++、CMake 3.20 以上和 Ninja，无需 Visual Studio。Python 3 用于扩展测试。可选 Vulkan 构建还需 Vulkan SDK 头文件和驱动。
 
-```powershell
-.\neulon-cli.exe --version
-.\neulon-cli.exe vk-info
-.\neulon-cli.exe vk-check
-.\neulon-cli.exe vk-bench 256 5
-.\check.cmd -Vulkan
-.\neulon.exe
-```
-
-| 程序 | 用途 |
-|---|---|
-| neulon.exe | Win32 图形客户端 |
-| neulon-cli.exe | 推理、生成、检索、GPU 检查与基准 |
-| neulon-train.exe | 训练、续训和评估 |
-| neulon-server.exe | 本机 HTTP API |
-| neulon.dll | C ABI 框架接口 |
-
-默认自动选择可用硬件 GPU。需要强制 Vulkan 以发现错误时，可先设置下列环境变量。选回 CPU 可将值改为 `cpu`。
-
-```powershell
-$env:NEULON_BACKEND = "vulkan"
-$env:NEULON_GPU_STATS = "1"
-.\neulon-train.exe train30 demo30/replay.jsonl my-run --init demo20/model/best --pairs demo30/train.jsonl --validation demo30/replay-valid.jsonl --pair-validation demo30/valid.jsonl --epochs 2 --batch 4
-Remove-Item Env:NEULON_BACKEND, Env:NEULON_GPU_STATS
-```
-
-后端选项、内存预算、性能限制和排错见 [VULKAN.md](VULKAN.md)。
-
-## 模型与服务
-
-```powershell
-.\neulon-cli.exe chat20 demo30/model/best
-.\neulon-cli.exe search30 demo30/model/best text "红色横条" image demo16/assets/0-0-0-0.png demo16/assets/1-0-0-0.png
-.\neulon-server.exe --model20 demo30/model/best --port 8713
-```
-
-服务仅监听 IPv4 回环。GET /v3/model 返回模型信息，POST /v3/embed 支持 text、image、audio，原有 /v2/chat、/v2/render、/v2/model 继续可用。训练数据、参数与断点恢复见 [demo30/TRAINING.md](demo30/TRAINING.md)。SDK 文档见 [sdk/API.md](sdk/API.md)。
-
-## 从源码构建
-
-安装 MinGW-w64 GCC/G++、CMake 3.20 以上和 Ninja。Python 3 可选，用于扩展测试。无需 Visual Studio。
-
-```powershell
+~~~powershell
 .\build.cmd
-# 输出 portable-040-cpu
-```
+cd portable-062-cpu
+.\neulon-cli.exe --version
+.\neulon-infer-bench.exe --bench s100m 4 32 32 3
+~~~
 
-GPU 版还需要 Vulkan 头文件，可安装 Vulkan SDK 并设置 `VULKAN_SDK`。源码已包含编译好的 SPIR-V，普通构建无需运行着色器编译器。
+从源码根目录执行 .\build-vulkan.cmd 可构建 portable-062-vulkan。构建脚本会运行 CTest。图形客户端为 neulon.exe，其他程序为 neulon-cli.exe、neulon-train.exe、neulon-server.exe 和 neulon.dll。
 
-```powershell
-.\build-vulkan.cmd
-# 输出 portable-040-vulkan
-```
+## 推理模式
 
-也可用 CMake 的 `-DNEULON_VULKAN=ON` 启用后端，默认为 OFF。若 CMake 找不到头文件，传入 `-DNEULON_VULKAN_INCLUDE_DIR=C:\VulkanSDK\版本\Include`。修改着色器后运行 `python gpu/compile_shaders.py`，需要 glslc。
+~~~powershell
+$env:NEULON_BACKEND = "cpu"
+$env:NEULON_INFER = "packed"
+.\neulon.exe
+~~~
 
-## 能力范围
+默认 CPU 路径不复制权重。packed 模式缓存重排权重，首次生成有额外耗时并增加内存占用。reference 模式保留原始逐 token 路径。性能随硬件和模型而变化。
 
-随包模型主要使用合成图像、音调配对和小型对话数据训练，不能据此判断开放领域聊天、真实照片理解或语音转写能力。0.4 的 Vulkan 后端按运算传输数据，支持计算链中的主要张量算子和 AdamW，尚未实现跨算子常驻显存。小模型和核显可能因传输与同步开销变慢。请以目标设备实测为准。
+## 文档
 
-旧版兼容说明见 [README-030.md](README-030.md)。验证范围见 [verification-040.txt](verification-040.txt)。许可证见 LICENSE 和 third_party/stb/LICENSE。
+- [CPU 推理构建、基准和测试](INFERENCE-CPU.md)
+- [0.6.x 性能路线](PERFORMANCE-ROADMAP.md)
+- [0.6.0 变更](CHANGELOG-060.md)
+- [Linux 验证记录](verification-060.txt)
+- [训练和模型配置](SCALE-059.md)
+- [图文音任务与数据格式](REAL-MULTIMODAL-050.md)
+- [Vulkan](VULKAN.md)
+- [C 接口](sdk/API.md)
+
+随机初始化模型可用于测量运行速度。聊天质量需要经过训练并独立评估的权重。随包的示例权重为小型合成示例。
+
+## 0.6.2 INT8
+
+可设置 NEULON_INFER=int8 或 int8-compact。后者在打开推理句柄时量化并释放部分 FP32 权重。量化误差、内存限制和基准命令见 [INT8-062.md](INT8-062.md)。
+
+## 版本记录
+
+- [0.6.1 内核优化](CHANGELOG-061.md)
+- [0.6.1 验证与基准](verification-061.txt)
+- [0.6.2 变更](CHANGELOG-062.md)
+- [0.6.2 验证与基准](verification-062.txt)

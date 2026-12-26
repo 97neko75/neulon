@@ -1,4 +1,5 @@
 #pragma once
+#include <climits>
 #include "vision_audio.hpp"
 
 namespace av16 {
@@ -43,8 +44,9 @@ struct Decoder : Model {
     params.push_back(t);
     return t;
   }
+  static Config checked(Config cfg) {cfg.validate();return cfg;}
   explicit Decoder(Config cfg,uint32_t seed=97)
-      : Model(seed), c(cfg), image(linear(image_dim, c.d)), audio(linear(audio_dim, c.d)),
+      : Model(seed), c(checked(cfg)), image(linear(image_dim, c.d)), audio(linear(audio_dim, c.d)),
         head(linear(c.d, c.vocab)), image_encoder(*this, c.d, c.heads),
         audio_encoder(*this, c.d, c.heads) {
     c.validate();
@@ -135,7 +137,9 @@ struct Session {
   int epoch = 0;
   Decoder model;
   Adam opt;
-  explicit Session(Config c,uint32_t seed=97) : model(c,seed), opt(model) {}
+  bool inference_only=false;
+  explicit Session(Config c,uint32_t seed=97,bool inference_only=false)
+      : model(c,seed),opt(model,!inference_only),inference_only(inference_only) {}
   void state(FILE *f, bool writing, bool require_eof = true) {
     auto transfer = [&](void *p, size_t size) {
       check((writing ? std::fwrite(p, 1, size, f) : std::fread(p, 1, size, f)) == size);
@@ -143,6 +147,18 @@ struct Session {
     transfer(&epoch, 4);
     transfer(&opt.t, 4);
     check(epoch >= 0 && epoch < 100000000 && opt.t >= 0 && opt.t < INT_MAX);
+    if(inference_only) {
+      check(!writing);
+      for(auto p:model.params) {
+        transfer(p->x.data(),p->x.size()*sizeof(float));
+        for(float x:p->x) check(std::isfinite(x));
+        size_t skip=2*p->x.size()*sizeof(float);
+        check(skip<=LONG_MAX && std::fseek(f,long(skip),SEEK_CUR)==0);
+        V().swap(p->g);
+      }
+      if(require_eof) check(std::fgetc(f)==EOF && !std::ferror(f));
+      return;
+    }
     for (size_t i = 0; i < model.params.size(); ++i)
       for (V *v : {&model.params[i]->x, &opt.m[i], &opt.v[i]}) {
         transfer(v->data(), v->size() * sizeof(float));
@@ -154,6 +170,7 @@ struct Session {
       check(std::fgetc(f) == EOF && !std::ferror(f));
   }
   void save(const char *path) {
+    check(!inference_only);
     std::string tmp = std::string(path) + ".tmp";
     auto f = open_file(tmp.c_str(), "wb");
     check(std::fwrite("NEULM016", 1, 8, f.get()) == 8 &&

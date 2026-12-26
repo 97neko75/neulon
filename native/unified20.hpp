@@ -2,6 +2,8 @@
 // Unified text, image and audio model, NEULM020 / NEULM021 / NEULM030.
 #include <unordered_map>
 #include <tuple>
+#include "bpe055.hpp"
+#include "budget056.hpp"
 #include "checkpoint021.hpp"
 #include "trainer_state030.hpp"
 namespace uni20 {
@@ -80,8 +82,8 @@ struct Tokenizer {
     }
     return ids;
   }
-  void fit(std::vector<Ids> samples,int limit) {
-    need(limit>=0 && limit<=2048,"Invalid BPE merge count");
+  void fit(std::vector<Ids> samples,int limit,bool incremental=false) {
+    need(limit>=0 && limit<=3072,"Invalid BPE merge count");
     std::map<unsigned,int> freq;
     std::vector<string> texts;
     for(auto &ids:samples) {
@@ -96,6 +98,14 @@ struct Tokenizer {
     need(capacity>=0,"BPE vocabulary exceeds limit");
     for(int i=0;i<std::min(capacity,int(ordered.size()));i++) add_char(ordered[i].first);
     for(size_t i=0;i<samples.size();i++) samples[i]=symbols(texts[i]);
+    if(incremental) {
+      bpe055::fit(samples,limit,[&](int a,int b) {
+        return !raw_byte(a) && !raw_byte(b) && pieces[a].size()+pieces[b].size()<=256;
+      },[&](int a,int b) {
+        int id=int(pieces.size());append(a,b);return id;
+      });
+      return;
+    }
     for(int step=0;step<limit;step++) {
       std::unordered_map<uint64_t,int> counts;
       for(auto &ids:samples) for(size_t i=1;i<ids.size();i++) {
@@ -160,9 +170,10 @@ struct Session {
   Session(int side,int codes):book(side,codes),tok(codes) {}
   void init(int d,int layers,int heads,uint32_t seed=97) {
     omni::Config c{int(tok.pieces.size()),d,layers,heads,512}; c.validate();
+    budget056::check(scale056::base_params(d,layers,c.vocab));
     weights=std::make_unique<av16::Session>(c,seed);
   }
-  void save(const string &path) {
+  uint64_t save(const string &path,bool hash_file=false) {
     string tmp=path+".tmp";
     auto f=open_file(tmp.c_str(),"wb+");
     auto put=[&](const void *p,size_t n){need(fwrite(p,1,n,f.get())==n,"Checkpoint write failed");};
@@ -174,7 +185,7 @@ struct Session {
     put(book.img.data(),book.img.size()*4); put(book.aud.data(),book.aud.size()*4);
     weights->state(f.get(),true);
     if(trainer.active) trainstate030::transfer(f.get(),trainer,true);
-    checkpoint021::seal(f.get(),trainer.active?"NLCRC030":checkpoint021::marker);
+    uint64_t hash=checkpoint021::seal(f.get(),trainer.active?"NLCRC030":checkpoint021::marker,hash_file);
     need(fclose(f.release())==0,"Checkpoint close failed");
 #ifdef _WIN32
     need(MoveFileExW(util::wide(tmp).c_str(),util::wide(path).c_str(),
@@ -182,17 +193,21 @@ struct Session {
 #else
     need(std::rename(tmp.c_str(),path.c_str())==0,"Checkpoint rename failed");
 #endif
+    return hash;
   }
-  static std::unique_ptr<Session> load(const string &path) {
+  static std::unique_ptr<Session> load(const string &path,const uint64_t *expected_hash=nullptr,
+                                      bool inference_only=false) {
     auto f=open_file(path.c_str(),"rb"); char magic[8]; omni::Config c{};
-    int sealed=checkpoint021::inspect(f.get());
+    uint64_t hash=0;
+    int sealed=checkpoint021::inspect(f.get(),expected_hash?&hash:nullptr);
+    if(expected_hash) need(hash==*expected_hash,"050 base and head mismatch");
     auto get=[&](void *p,size_t n){need(fread(p,1,n,f.get())==n,"Truncated unified checkpoint");};
     get(magic,8);
     bool modern=!memcmp(magic,"NEULM021",8), training=!memcmp(magic,"NEULM030",8);
     need(modern || training || !memcmp(magic,"NEULM020",8),"Expected NEULM020, 021 or 030 checkpoint");
     need(sealed==(training?30:modern?21:0),"Missing or unexpected checkpoint checksum");
     get(&c,sizeof c); c.validate(); int h[5]; get(h,sizeof h);
-    need(h[2]>=0 && h[2]<=7 && h[3]>=0 && h[3]<=2048 && h[4]>=0 && h[4]<=1536,
+    need(h[2]>=0 && h[2]<=7 && h[3]>=0 && h[3]<=3072 && h[4]>=0 && h[4]<=1536,
          "Invalid checkpoint metadata");
     auto s=std::make_unique<Session>(h[0],h[1]); s->flags=h[2];
     get(&s->best,sizeof s->best); need(!std::isnan(s->best) && s->best>=0,"Invalid validation score");
@@ -203,7 +218,20 @@ struct Session {
       get(v->data(),v->size()*4);
       for(float x:*v) need(std::isfinite(x) && std::abs(x)<=100,"Invalid codebook");
     }
-    s->weights=std::make_unique<av16::Session>(c);
+    {
+      // Each trainable value is saved as weight, Adam first and second moment.
+      // Reject truncated files before constructing large tensor allocations.
+      const uint64_t d=c.d, v=c.vocab, l=c.layers;
+      const uint64_t count=13*(l+2)*d*d+(11*l+697)*d+2*v*d+v;
+      const auto pos=std::ftell(f.get());
+      need(pos>=0 && std::fseek(f.get(),0,SEEK_END)==0,"Checkpoint seek failed");
+      const auto end=std::ftell(f.get());
+      need(end>=pos && uint64_t(end-pos)>=count*12+8+(sealed?12:0),
+           "Truncated checkpoint tensor payload");
+      need(std::fseek(f.get(),pos,SEEK_SET)==0,"Checkpoint seek failed");
+    }
+    budget056::check(scale056::base_params(c.d,c.layers,c.vocab),inference_only?8:16);
+    s->weights=std::make_unique<av16::Session>(c,97,inference_only);
     s->weights->state(f.get(),false,false);
     if(training) trainstate030::transfer(f.get(),s->trainer,false);
     checkpoint021::finish(f.get(),sealed);
@@ -256,7 +284,7 @@ inline int complete(Session &s,const std::vector<Message> &messages,const string
     for(int id:recent) scores[id]=scores[id]>0?scores[id]/o.penalty:scores[id]*o.penalty;
     std::vector<int> choices;
     if(carry.empty()) choices.push_back(1);
-    for(int id=4;id<int(s.tok.pieces.size());id++) if(!s.tok.pieces[id].empty() && !Tokenizer::raw_byte(id)) {
+    for(int id=4;id<int(s.tok.pieces.size());id++) if(!s.tok.pieces[id].empty()) {
       size_t n=0; if(prefix(carry+s.tok.pieces[id],n)) choices.push_back(id);
     }
     int id=choose(scores,std::move(choices),o,rng);

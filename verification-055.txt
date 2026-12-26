@@ -1,0 +1,20 @@
+neulon 0.5.5-alpha verification
+
+Linux x86-64, GCC, CMake and Ninja
+CPU build: 24/24 CTest passed.
+Vulkan build: 26/26 CTest passed using SwiftShader software Vulkan.
+Recomputed shared-layer gradients: max error 0 on CPU and SwiftShader.
+Incremental BPE: matched reference on 200 randomized corpora.
+Scaled training pipeline: s1m and s8m train, resume, reload, predict and recover previous slot.
+init50 and resume50: passed.
+Optional s27m smoke: one training example, one epoch, save, reload and predict.
+  Actual vocabulary 283, actual total parameters 24,449,567.
+Optional s27m full-vocabulary initialization: 4096 vocabulary entries,
+  26,893,700 actual parameters with no labeled media classes or transcript characters.
+Reference configuration with two classes per modality and two CTC characters:
+  26,894,663 parameters. The full-vocabulary test initializes weights only.
+Windows x64: four executables and DLL cross-compiled with Zig 0.13.0
+  targeting x86_64-windows-gnu. PE imports inspected.
+  Windows execution and Intel UHD hardware tests remain unverified.
+  Use check.cmd and check.cmd -Vulkan on Windows.
+No pretrained 27M general-purpose model is included.

@@ -93,8 +93,8 @@ inline std::vector<Sample> snapshot() {
   return results;
 }
 inline std::string check() {
-  auto old=gpu::mode;
-  struct Restore {gpu::Mode m;~Restore(){gpu::mode=m;}} restore{old};
+  auto old=gpu::current_mode();
+  struct Restore {gpu::Mode m;~Restore(){gpu::current_mode()=m;}} restore{old};
   gpu::set_mode("cpu");auto cpu=snapshot();
   gpu::set_mode("vulkan");gpu::stats(true);auto vk=snapshot();
   double maxerr=0;std::string worst;
@@ -115,13 +115,13 @@ inline std::string check() {
 inline std::string bench(int size,int iterations) {
   if(size<16 || size>1024 || iterations<1 || iterations>30)
     throw std::runtime_error("Benchmark size must be 16..1024 and iterations 1..30");
-  auto old=gpu::mode;
-  struct Restore {gpu::Mode m;~Restore(){gpu::mode=m;}} restore{old};
+  auto old=gpu::current_mode();
+  struct Restore {gpu::Mode m;~Restore(){gpu::current_mode()=m;}} restore{old};
   std::mt19937 rng(91);std::uniform_real_distribution<float> dist(-1,1);
   V a(size_t(size)*size),b(a.size()),c(a.size()),reference(a.size());
   for(auto p:{&a,&b}) for(float &x:*p) x=dist(rng);
   auto measure=[&](gpu::Mode mode,V &out) {
-    gpu::mode=mode;
+    gpu::current_mode()=mode;
     auto multiply=[&] {
       std::fill(out.begin(),out.end(),0.f);
       cpu::gemm(a.data(),b.data(),out.data(),size,size,size);

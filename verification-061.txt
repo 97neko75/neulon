@@ -1,0 +1,96 @@
+0.6.1-alpha Linux manual GCC 14.2 verification, AMD EPYC 9V74
+Scalar, AVX2, native checkpoint and packed parity checks:
+parity width=32 layers=2 vocab=407 threads=1 steps=12 max_abs=5.364418e-07 top1=12/12
+prefill_and_cached_decode width=32 threads=1 max_abs=5.5134296e-07 passed
+parity width=192 layers=3 vocab=426 threads=1 steps=12 max_abs=3.0994415e-06 top1=12/12
+prefill_and_cached_decode width=192 threads=1 max_abs=3.0994415e-06 passed
+parity width=32 layers=2 vocab=407 threads=4 steps=12 max_abs=5.364418e-07 top1=12/12
+packed_parity width=32 max_abs=5.364418e-07 passed
+prefill_and_cached_decode width=32 threads=4 max_abs=5.5134296e-07 passed
+parity width=192 layers=3 vocab=426 threads=4 steps=12 max_abs=3.0994415e-06 top1=12/12
+packed_parity width=192 max_abs=3.0994415e-06 passed
+prefill_and_cached_decode width=192 threads=4 max_abs=3.0994415e-06 passed
+parity width=32 layers=2 vocab=407 threads=8 steps=12 max_abs=5.364418e-07 top1=12/12
+prefill_and_cached_decode width=32 threads=8 max_abs=5.5134296e-07 passed
+parity width=192 layers=3 vocab=426 threads=8 steps=12 max_abs=3.0994415e-06 top1=12/12
+prefill_and_cached_decode width=192 threads=8 max_abs=3.0994415e-06 passed
+inference parity passed
+parity width=32 layers=2 vocab=407 threads=1 steps=12 max_abs=0 top1=12/12
+prefill_and_cached_decode width=32 threads=1 max_abs=0 passed
+parity width=192 layers=3 vocab=426 threads=1 steps=12 max_abs=0 top1=12/12
+prefill_and_cached_decode width=192 threads=1 max_abs=0 passed
+parity width=32 layers=2 vocab=407 threads=4 steps=12 max_abs=0 top1=12/12
+packed_parity width=32 max_abs=0 passed
+prefill_and_cached_decode width=32 threads=4 max_abs=0 passed
+parity width=192 layers=3 vocab=426 threads=4 steps=12 max_abs=0 top1=12/12
+packed_parity width=192 max_abs=0 passed
+prefill_and_cached_decode width=192 threads=4 max_abs=0 passed
+parity width=32 layers=2 vocab=407 threads=8 steps=12 max_abs=0 top1=12/12
+prefill_and_cached_decode width=32 threads=8 max_abs=0 passed
+parity width=192 layers=3 vocab=426 threads=8 steps=12 max_abs=0 top1=12/12
+prefill_and_cached_decode width=192 threads=8 max_abs=0 passed
+inference parity passed
+native checkpoint, chat, caption, audio and packed parity passed
+
+Benchmark comparison against 0.6.0, 4 threads, 64 prompt tokens, 16 decode tokens, 3 runs. Timing varies with host load.
+s8m --bench 060
+run=1 reference_prefill_ms=107.51 fast_prefill_ms=16.68 reference_decode_ms=33.03 fast_decode_ms=30.38 checksum_delta=1.00583e-06
+run=2 reference_prefill_ms=118.74 fast_prefill_ms=18.07 reference_decode_ms=29.07 fast_decode_ms=24.36 checksum_delta=1.00583e-06
+run=3 reference_prefill_ms=107.75 fast_prefill_ms=16.98 reference_decode_ms=34.74 fast_decode_ms=27.76 checksum_delta=1.00583e-06
+profile=s8m threads=4 prompt=64 decode=16 runs=3
+median_reference_prefill_ms=107.75 median_fast_prefill_ms=16.98 speedup=6.344x
+median_reference_decode_tok_s=484.41 median_fast_decode_tok_s=576.38 speedup=1.190x
+s8m --bench 061
+run=1 reference_prefill_ms=101.92 fast_prefill_ms=19.19 reference_decode_ms=34.10 fast_decode_ms=24.75 checksum_delta=1.00583e-06
+run=2 reference_prefill_ms=108.84 fast_prefill_ms=17.22 reference_decode_ms=30.48 fast_decode_ms=30.18 checksum_delta=1.00583e-06
+run=3 reference_prefill_ms=110.20 fast_prefill_ms=14.28 reference_decode_ms=28.71 fast_decode_ms=29.41 checksum_delta=1.00583e-06
+profile=s8m threads=4 prompt=64 decode=16 runs=3
+median_reference_prefill_ms=108.84 median_fast_prefill_ms=17.22 speedup=6.320x
+median_reference_decode_tok_s=524.85 median_fast_decode_tok_s=543.97 speedup=1.036x
+s8m --bench-packed 060
+packing_ms=24.74
+run=1 reference_prefill_ms=118.21 fast_prefill_ms=13.92 reference_decode_ms=29.56 fast_decode_ms=24.23 checksum_delta=1.01328e-06
+run=2 reference_prefill_ms=100.75 fast_prefill_ms=13.05 reference_decode_ms=31.01 fast_decode_ms=19.08 checksum_delta=1.01328e-06
+run=3 reference_prefill_ms=94.66 fast_prefill_ms=16.31 reference_decode_ms=123.41 fast_decode_ms=20.05 checksum_delta=1.01328e-06
+profile=s8m threads=4 prompt=64 decode=16 runs=3
+median_reference_prefill_ms=100.75 median_fast_prefill_ms=13.92 speedup=7.239x
+median_reference_decode_tok_s=516.00 median_fast_decode_tok_s=797.82 speedup=1.546x
+s8m --bench-packed 061
+packing_ms=19.23
+run=1 reference_prefill_ms=110.90 fast_prefill_ms=12.48 reference_decode_ms=29.35 fast_decode_ms=16.95 checksum_delta=1.01328e-06
+run=2 reference_prefill_ms=114.22 fast_prefill_ms=12.86 reference_decode_ms=28.97 fast_decode_ms=20.00 checksum_delta=1.01328e-06
+run=3 reference_prefill_ms=105.92 fast_prefill_ms=12.72 reference_decode_ms=29.08 fast_decode_ms=21.01 checksum_delta=1.01328e-06
+profile=s8m threads=4 prompt=64 decode=16 runs=3
+median_reference_prefill_ms=110.90 median_fast_prefill_ms=12.72 speedup=8.717x
+median_reference_decode_tok_s=550.12 median_fast_decode_tok_s=799.82 speedup=1.454x
+s42m --bench 060
+run=1 reference_prefill_ms=735.37 fast_prefill_ms=89.30 reference_decode_ms=266.23 fast_decode_ms=164.22 checksum_delta=4.38094e-06
+run=2 reference_prefill_ms=780.87 fast_prefill_ms=70.37 reference_decode_ms=173.88 fast_decode_ms=150.11 checksum_delta=4.38094e-06
+run=3 reference_prefill_ms=663.41 fast_prefill_ms=168.51 reference_decode_ms=204.58 fast_decode_ms=144.91 checksum_delta=4.38094e-06
+profile=s42m threads=4 prompt=64 decode=16 runs=3
+median_reference_prefill_ms=735.37 median_fast_prefill_ms=89.30 speedup=8.235x
+median_reference_decode_tok_s=78.21 median_fast_decode_tok_s=106.59 speedup=1.363x
+s42m --bench 061
+run=1 reference_prefill_ms=684.12 fast_prefill_ms=62.03 reference_decode_ms=170.69 fast_decode_ms=208.78 checksum_delta=2.11596e-06
+run=2 reference_prefill_ms=716.55 fast_prefill_ms=112.20 reference_decode_ms=176.01 fast_decode_ms=174.41 checksum_delta=2.11596e-06
+run=3 reference_prefill_ms=624.21 fast_prefill_ms=75.20 reference_decode_ms=266.55 fast_decode_ms=131.66 checksum_delta=2.11596e-06
+profile=s42m threads=4 prompt=64 decode=16 runs=3
+median_reference_prefill_ms=684.12 median_fast_prefill_ms=75.20 speedup=9.097x
+median_reference_decode_tok_s=90.90 median_fast_decode_tok_s=91.74 speedup=1.009x
+s42m --bench-packed 060
+packing_ms=274.41
+run=1 reference_prefill_ms=693.35 fast_prefill_ms=74.72 reference_decode_ms=166.42 fast_decode_ms=118.95 checksum_delta=3.03984e-06
+run=2 reference_prefill_ms=781.87 fast_prefill_ms=93.41 reference_decode_ms=192.33 fast_decode_ms=123.08 checksum_delta=3.03984e-06
+run=3 reference_prefill_ms=696.59 fast_prefill_ms=88.42 reference_decode_ms=196.56 fast_decode_ms=145.05 checksum_delta=3.03984e-06
+profile=s42m threads=4 prompt=64 decode=16 runs=3
+median_reference_prefill_ms=696.59 median_fast_prefill_ms=88.42 speedup=7.878x
+median_reference_decode_tok_s=83.19 median_fast_decode_tok_s=129.99 speedup=1.563x
+s42m --bench-packed 061
+packing_ms=273.23
+run=1 reference_prefill_ms=679.56 fast_prefill_ms=60.42 reference_decode_ms=168.52 fast_decode_ms=131.47 checksum_delta=3.24845e-06
+run=2 reference_prefill_ms=631.42 fast_prefill_ms=58.67 reference_decode_ms=160.17 fast_decode_ms=106.81 checksum_delta=3.24845e-06
+run=3 reference_prefill_ms=617.47 fast_prefill_ms=59.33 reference_decode_ms=163.25 fast_decode_ms=108.03 checksum_delta=3.24845e-06
+profile=s42m threads=4 prompt=64 decode=16 runs=3
+median_reference_prefill_ms=631.42 median_fast_prefill_ms=59.33 speedup=10.642x
+median_reference_decode_tok_s=98.01 median_fast_decode_tok_s=148.11 speedup=1.511x
+Windows and Vulkan hardware tests remain unverified.

@@ -54,15 +54,18 @@ inline Mode parse_mode(const std::string &s) {
   if(s=="vulkan") return Mode::Vulkan;
   throw std::runtime_error("Backend must be auto, cpu or vulkan");
 }
-inline thread_local Mode mode=[] {
-  auto p=std::getenv("NEULON_BACKEND");
-  if(p && std::strcmp(p,"cpu")==0) return Mode::Cpu;
-  if(p && std::strcmp(p,"vulkan")==0) return Mode::Vulkan;
-  return Mode::Auto;
-}();
+inline Mode &current_mode() {
+  static thread_local Mode value=[] {
+    auto p=std::getenv("NEULON_BACKEND");
+    if(p && std::strcmp(p,"cpu")==0) return Mode::Cpu;
+    if(p && std::strcmp(p,"vulkan")==0) return Mode::Vulkan;
+    return Mode::Auto;
+  }();
+  return value;
+}
 inline bool requested() {
 #ifdef NEULON_VK
-  return mode!=Mode::Cpu;
+  return current_mode()!=Mode::Cpu;
 #else
   return false;
 #endif
@@ -383,21 +386,21 @@ inline void release() {
 }
 inline bool run(uint32_t op,size_t count,std::initializer_list<Buffer> buffers,
                 std::initializer_list<uint32_t> params={}) {
-  if(mode==Mode::Cpu) return false;
+  if(current_mode()==Mode::Cpu) return false;
   auto &r=runtime();std::lock_guard lock(r.mutex);
-  auto d=r.get(mode==Mode::Vulkan);
+  auto d=r.get(current_mode()==Mode::Vulkan);
   if(!d) {++r.rejected;return false;}
   try {d->dispatch(op,count,std::vector<Buffer>(buffers),params);return true;}
   catch(const std::exception &e) {
     ++r.rejected;r.error=e.what();
-    if(mode==Mode::Vulkan) throw;
+    if(current_mode()==Mode::Vulkan) throw;
     return false;
   }
 }
 inline std::string info() {
   auto &r=runtime();std::lock_guard lock(r.mutex);
-  auto d=r.get(mode==Mode::Vulkan);std::ostringstream s;
-  s<<"{\"compiled\":true,\"mode\":"<<quote(name(mode))<<",\"available\":"<<(d?"true":"false");
+  auto d=r.get(current_mode()==Mode::Vulkan);std::ostringstream s;
+  s<<"{\"compiled\":true,\"mode\":"<<quote(name(current_mode()))<<",\"available\":"<<(d?"true":"false");
   if(d) s<<",\"device\":"<<quote(d->props.deviceName)<<",\"device_index\":"<<d->selected
     <<",\"device_count\":"<<d->device_count<<",\"device_type\":"<<int(d->props.deviceType)
     <<",\"vendor_id\":"<<d->props.vendorID<<",\"budget_bytes\":"<<d->budget
@@ -416,10 +419,10 @@ inline std::string stats(bool reset=false) {
 #else
 inline void release() {}
 inline bool run(uint32_t,size_t,std::initializer_list<Buffer>,std::initializer_list<uint32_t> params={}) {
-  if(mode==Mode::Vulkan) throw std::runtime_error("This build has no Vulkan backend");
+  if(current_mode()==Mode::Vulkan) throw std::runtime_error("This build has no Vulkan backend");
   return false;
 }
-inline std::string info() {return "{\"compiled\":false,\"available\":false,\"mode\":"+quote(name(mode))+"}";}
+inline std::string info() {return "{\"compiled\":false,\"available\":false,\"mode\":"+quote(name(current_mode()))+"}";}
 inline std::string stats(bool=false) {return "{\"dispatches\":0,\"uploaded_bytes\":0,\"downloaded_bytes\":0,\"peak_bytes\":0,\"dispatch_ms\":0,\"fallbacks\":0}";}
 #endif
 inline Buffer raw_input(const float *p,size_t n) {return {p,nullptr,n};}
@@ -438,6 +441,6 @@ inline void set_mode(const std::string &s) {
 #ifndef NEULON_VK
   if(m==Mode::Vulkan) throw std::runtime_error("This build has no Vulkan backend");
 #endif
-  mode=m;
+  current_mode()=m;
 }
 } // namespace neulon::gpu

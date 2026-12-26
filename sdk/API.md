@@ -81,3 +81,20 @@ gcc -std=c11 sdk/train030_example.c ./neulon.dll -o embed-example.exe
 `nl_backend_check` 执行 CPU 和 Vulkan 数值对照。`nl_backend_bench(size, iterations)` 比较端到端矩阵乘法，size 为 16 至 1024，iterations 为 1 至 30。失败返回 NULL 并设置 nl_error。调用期间临时切换后端，结束后恢复当前线程原模式。
 
 Windows SDK 调用方在所有调用结束、卸载 neulon.dll 之前调用 nl_backend_release()，释放进程级 Vulkan 资源。释放时不得有其他线程正在调用框架。后续计算可重新初始化后端。随包程序退出时自动释放。
+
+## 0.5 多模态接口
+
+`nl50_default_options` 初始化带 size 字段的 nl50_options。训练调用 `nl50_train(mode, manifest, directory, &options)`，mode 为 init50、train50、resume50 或 eval50。成功返回 0，失败返回 -1 并设置 nl_error。字符串使用 UTF-8。训练同步执行并打印进度。续训使用检查点中的设置，validation 须与首次训练一致。
+
+`nl50_open` 加载包含 CURRENT 的模型目录，`nl50_close` 释放句柄。`nl50_info` 返回模型信息 JSON。`nl50_predict` 的 task 为 image_class、audio_class、transcribe、caption、vqa 或 chat。input 为媒体路径，question 用于 vqa 和 chat。返回 JSON 字符串由句柄拥有，下次调用前复制。句柄不能并发调用。max_tokens 范围为 1–512。
+
+`nl50_render` 的 kind 为 0 时生成 PNG，为 1 时生成 WAV。输出文件须尚不存在。成功返回 0，失败返回 -1。输出质量依赖对应生成任务的训练。
+
+```powershell
+gcc -std=c11 sdk/real050_example.c ./neulon.dll -o real050-example.exe
+.\real050-example.exe my-model image_class photos/cat.jpg ""
+```
+
+0.5.9 增加 `nl50_complete` 和 `nl50_bench`。前者接收 `nl20_message` 数组，角色交替，最后一条必须为 user，开头可有 system。返回由句柄持有的 JSON，包含 text 字段。后者接收提示词、最大 token 数、预热次数和测量次数，返回 JSON 格式的生成耗时、吞吐、峰值进程内存和后端计数。失败均返回 NULL，可通过 nl_error 查询原因。调用方应在下一次调用前复制结果。
+
+GUI 在 0.5 模型的纯文字对话中保留最近 32 轮。新对话、切换模型或模式会清空历史。图像问答、语音转写和生成任务各自处理当前附件。

@@ -1,9 +1,18 @@
 #include "apps.hpp"
 #include "train20_cli.hpp"
 #include "train030_cli.hpp"
+#include "real050_cli.hpp"
+#include <climits>
 int main(int argc, char **argv) try {
   BackendScope backend_scope;
   auto a = args(argc, argv);
+  if(a.size()>1 && (a[1]=="init50" || a[1]=="train50" || a[1]=="resume50" || a[1]=="eval50")) {
+    int rc=real50_train_cli(a);
+    if(std::getenv("NEULON_GPU_STATS")) {
+      auto stats=nl_backend_stats(0);if(stats) fprintf(stderr,"backend_stats=%s\n",stats);
+    }
+    return rc;
+  }
   if(a.size()>1 && (a[1]=="train30" || a[1]=="resume30" || a[1]=="eval30")) {
     int rc=train030_cli(a);
     if(std::getenv("NEULON_GPU_STATS")) {
@@ -20,6 +29,9 @@ int main(int argc, char **argv) try {
          "train30|resume30|eval30 CORPUS|- MODEL_DIR [--pairs FILE] [--validation FILE] [--pair-validation FILE]\n"
          "train30 options --init DIR --profile micro|small|1m|3m --epochs N --batch 2..16 --accum N\n"
          "  --lr RATE --warmup STEPS --decay RATE --align-weight W --temperature T --clip N --patience N --seed N\n"
+         "init50|train50|resume50|eval50 MANIFEST MODEL_DIR [--validation FILE]\n"
+         "init50/train50 options --init DIR --profile micro|small|1m|s1m|s3m|s8m|s13m|s27m|s42m|s62m|s100m --epochs N --accum N --lr RATE --seed N --tile-side 64|128 --tiles N\n"
+         "train50/resume50 options --limit-epochs N\n"
          "Options --epochs N --batch N --accum N --lr RATE --side N --codes N --merges N");
     return 0;
   }

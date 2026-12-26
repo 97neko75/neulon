@@ -29,8 +29,9 @@ inline T tensor(int n, int d) {
   check(n > 0 && d > 0 && n <= 100000000 / d);
   return std::make_shared<Node>(Node{n, d, V(n * d), V(n * d), {}, {}, {n, d}});
 }
-inline void backward(T y) {
-  check(y->x.size() == 1);
+using LeafSet=std::unordered_set<Node *>;
+inline void backward_impl(T y, const V &seed,const LeafSet *preserve) {
+  check(y && y->x.size() == seed.size());
   std::unordered_set<Node *> seen;
   std::vector<T> order;
   std::function<void(T)> visit = [&](T a) {
@@ -38,15 +39,25 @@ inline void backward(T y) {
       return;
     for (auto b : a->inputs)
       visit(b);
-    std::fill(a->g.begin(), a->g.end(), 0);
+    if(!preserve || !preserve->count(a.get()))
+      std::fill(a->g.begin(), a->g.end(), 0);
     order.push_back(a);
   };
   visit(y);
-  y->g[0] = 1;
+  y->g = seed;
   std::reverse(order.begin(), order.end());
   for (auto a : order)
     if (a->grad)
       a->grad(a->g);
+}
+inline void backward_seed(T y,const V &seed) {backward_impl(y,seed,nullptr);}
+// Leaves in preserve accumulate gradients across independent backward passes.
+inline void backward_accumulate(T y,const V &seed,const LeafSet &preserve) {
+  backward_impl(y,seed,&preserve);
+}
+inline void backward(T y) {
+  check(y && y->x.size() == 1);
+  backward_seed(y, V{1.f});
 }
 inline T matmul(T a, T b) {
   check(a->d == b->n);
@@ -174,13 +185,15 @@ struct Adam {
   std::vector<T> params;
   std::vector<V> m, v;
   int t = 0;
-  explicit Adam(const Model &model) : params(model.params) {
+  explicit Adam(const Model &model,bool allocate_state=true) : params(model.params) {
+    if(!allocate_state) return;
     for (auto a : params) {
       m.emplace_back(a->x.size());
       v.emplace_back(a->x.size());
     }
   }
   void step(float lr,float decay=0) {
+    check(m.size()==params.size() && v.size()==params.size());
     ++t;
     float c1 = 1 - std::pow(.9, t), c2 = 1 - std::pow(.999, t);
     for (size_t k = 0; k < params.size(); k++) {
