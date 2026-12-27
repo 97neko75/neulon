@@ -108,7 +108,7 @@ static bool readable(Sock fd,int milliseconds) {
 // On rejection, consume a bounded request first. A client may still be writing
 // its body when accept returns, and closing early can produce EPIPE or a reset.
 static void read_rejected_request(Sock fd) {
-  auto until=scheduler065::Clock::now()+std::chrono::milliseconds(50);
+  auto until=scheduler065::Clock::now()+std::chrono::milliseconds(1000);
   std::string data;data.reserve(4096);
   size_t expected=std::string::npos;
   while(data.size()<64*1024) {
@@ -143,7 +143,7 @@ static void finish_rejected(Sock fd) {
 #else
   shutdown(fd,SHUT_WR);
 #endif
-  auto until=scheduler065::Clock::now()+std::chrono::milliseconds(20);
+  auto until=scheduler065::Clock::now()+std::chrono::milliseconds(100);
   size_t remaining=64*1024;char buf[4096];
   while(remaining && scheduler065::Clock::now()<until && readable(fd,5)) {
     int n=recv(fd,buf,int(std::min(remaining,sizeof buf)),0);
@@ -507,6 +507,50 @@ struct Connection {
 };
 
 struct Job {Sock fd;scheduler065::Time accepted;};
+// Keep rejected requests off the accept loop so a client sending its body
+// slowly cannot block admission of other clients.
+class RejectionPool {
+  std::mutex mutex_;
+  std::condition_variable ready_;
+  std::deque<Sock> queue_;
+  std::vector<std::thread> workers_;
+  bool stopping_=false;
+  void worker() {
+    for(;;) {
+      Sock fd;
+      {
+        std::unique_lock lock(mutex_);
+        ready_.wait(lock,[&]{return stopping_ || !queue_.empty();});
+        if(stopping_) return;
+        fd=queue_.front();queue_.pop_front();
+      }
+      read_rejected_request(fd);
+      Connection rejected{fd};rejected.reply(503,R"({"error":"Request queue full"})");
+      finish_rejected(fd);
+    }
+  }
+public:
+  RejectionPool() {
+    try {for(int i=0;i<2;i++) workers_.emplace_back([this]{worker();});}
+    catch(...) {stop();throw;}
+  }
+  ~RejectionPool() {stop();}
+  bool enqueue(Sock fd) {
+    std::lock_guard lock(mutex_);
+    if(stopping_ || queue_.size()>=256) return false;
+    queue_.push_back(fd);ready_.notify_one();return true;
+  }
+  void stop() {
+    {
+      std::lock_guard lock(mutex_);stopping_=true;
+      for(auto fd:queue_) CLOSE(fd);
+      queue_.clear();
+    }
+    ready_.notify_all();
+    for(auto &t:workers_) if(t.joinable()) t.join();
+    workers_.clear();
+  }
+};
 class ServerPool {
   nl_model *model_;
   int port_,limit_,timeout_,kv_idle_ms_;
@@ -639,11 +683,12 @@ int main(int argc,char **argv) try {
   need(server.fd!=Sock(-1),"Cannot create socket");
   sockaddr_in addr{};addr.sin_family=AF_INET;addr.sin_port=htons(port);
   addr.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
-  need(!bind(server.fd,(sockaddr *)&addr,sizeof addr) && !listen(server.fd,queue+workers),
+  need(!bind(server.fd,(sockaddr *)&addr,sizeof addr) && !listen(server.fd,std::max(64,queue+workers)),
        "Cannot bind local port");
   scheduler065::Metrics metrics;metrics.workers=workers;metrics.queue_limit=queue;
   metrics.kv_budget=uint64_t(kv_mb)*1024*1024;metrics.kv_idle_ms=kv_idle_ms;
   ServerPool pool(model.get(),port,workers,queue,timeout_ms,kv_idle_ms,registry,metrics);
+  RejectionPool rejections;
   printf("neulon %s | http://127.0.0.1:%d | workers=%d queue=%d | Ctrl+C to stop\n",
          nl_version(),port,workers,queue);fflush(stdout);
   while(!stop_signal) {
@@ -651,8 +696,7 @@ int main(int argc,char **argv) try {
     Sock fd=accept(server.fd,nullptr,nullptr);if(fd==Sock(-1)) continue;
     setsockopt(fd,SOL_SOCKET,SO_RCVTIMEO,(const char *)&timeout,sizeof timeout);
     setsockopt(fd,SOL_SOCKET,SO_SNDTIMEO,(const char *)&timeout,sizeof timeout);
-    if(!pool.enqueue(fd)) {
-      read_rejected_request(fd);
+    if(!pool.enqueue(fd) && !rejections.enqueue(fd)) {
       Connection rejected{fd};rejected.reply(503,R"({"error":"Request queue full"})");
       finish_rejected(fd);
     }

@@ -43,6 +43,7 @@ using Handle50=std::unique_ptr<nl50,decltype(&nl50_close)>;
 Handle50 model50(nullptr,nl50_close);
 std::vector<std::pair<std::string,std::string>> history50;
 int custom_kind=0;
+bool custom_quant=false;
 std::thread job;
 bool busy = false;
 int mode = 0;
@@ -87,11 +88,21 @@ bool unified() {return selected==5 && custom_kind==20;}
 bool has_chat075() {return fs::exists(util::u8(join(assets(),"demo075/chat/CURRENT")));}
 bool has_core075() {return fs::exists(util::u8(join(assets(),"examples/core075/train-sft.jsonl")));}
 bool search_mode() {return selected==8;}
+bool experimental076() {return selected>=9 && selected<=11;}
+bool has_model076(const char *name) {return fs::exists(util::u8(join(assets(),name)));}
+int add_model(const wchar_t *label,int id) {
+  int i=int(SendMessageW(modelbox,CB_ADDSTRING,0,(LPARAM)label));
+  if(i>=0) SendMessageW(modelbox,CB_SETITEMDATA,i,id);
+  return i;
+}
 bool text075() {return selected==6 && has_chat075();}
-bool realmodel() {return selected==6 || selected==7 || (selected==5 && custom_kind==50);}
+bool realmodel() {return selected==6 || selected==7 || experimental076() || (selected==5 && custom_kind==50);}
 bool synthesis() {return selected==5 && custom_kind==17;}
 string folder() {
   if(selected==5) return utf(custom);
+  if(selected==9) return join(assets(),"demo076/general");
+  if(selected==10) return join(assets(),"demo076/general-q8.nlq");
+  if(selected==11) return join(assets(),"demo076/general-q4.nlq");
   if(search_mode()) return join(assets(),"examples/core075/train-sft.jsonl");
   if(selected==6 && has_chat075()) return join(assets(),"demo075/chat");
   return join(assets(),"demo50/model-example");
@@ -103,7 +114,7 @@ int stream20(const char *chunk,void *) {
 }
 void mode_label() {
   if(search_mode()) {SetWindowTextW(GetDlgItem(win,Raw),L"模式    本地知识检索");return;}
-  if(text075()) {SetWindowTextW(GetDlgItem(win,Raw),L"模式    文本对话");return;}
+  if(text075() || experimental076()) {SetWindowTextW(GetDlgItem(win,Raw),L"模式    文本对话");return;}
   if(realmodel()) {
     const wchar_t *labels50[]={L"模式    对话 / 图像问答",L"模式    图像描述",L"模式    生成图像",
       L"模式    生成音频",L"模式    语音转写",L"模式    图像分类",L"模式    音频分类"};
@@ -275,7 +286,7 @@ void command(int id, int event) {
     return;
   }
   if (id == Raw && !busy) {
-    if(text075() || search_mode()) return;
+    if(text075() || experimental076() || search_mode()) return;
     if(realmodel()) {mode=(mode+1)%7;mode_label();clear();return;}
     mode=(mode+1)%4;
     if(unified() && mode==1) mode=2;
@@ -284,36 +295,37 @@ void command(int id, int event) {
   }
   if (id == Model && !busy && event == CBN_SELCHANGE) {
     int index=int(SendMessageW(modelbox,CB_GETCURSEL,0,0));
-    selected=index==0?6:(has_chat075() && index==1)?7:
-      (has_core075() && index==(has_chat075()?2:1))?8:5;
+    if(index<0) return;
+    selected=int(SendMessageW(modelbox,CB_GETITEMDATA,index,0));
     mode=synthesis()?2:0;
-    if(text075() || search_mode()) {pic.clear();snd.clear();}
+    if(text075() || experimental076() || search_mode()) {pic.clear();snd.clear();}
     mode_label();model.reset();model20.reset();model50.reset();clear();
   }
   if (id == Open && !busy) {
-    auto p=choose(L"neulon model.bin or 050 CURRENT\0model.bin;CURRENT\0\0");
+    auto p=choose(L"neulon model or quantized model\0model.bin;CURRENT;*.nlq\0\0");
     if(p.empty()) return;
-    custom=fs::path(p).parent_path().wstring();
+    bool quant=fs::path(p).extension()==L".nlq";
+    custom_quant=quant;
+    custom=quant?p:fs::path(p).parent_path().wstring();
     auto f=util::file(utf(p).c_str(),"rb");char magic[8]{};
     if(f) {fread(magic,1,8,f);fclose(f);}
-    custom_kind=fs::path(p).filename()==L"CURRENT"?50:(!memcmp(magic,"NEULM020",8) || !memcmp(magic,"NEULM021",8) ||
+    custom_kind=(quant || fs::path(p).filename()==L"CURRENT")?50:(!memcmp(magic,"NEULM020",8) || !memcmp(magic,"NEULM021",8) ||
                  !memcmp(magic,"NEULM030",8))?20:
                 !memcmp(magic,"NEULM017",8)?17:0;
-    int custom_index=(has_chat075()?2:1)+(has_core075()?1:0);
-    if(SendMessageW(modelbox,CB_GETCOUNT,0,0)==custom_index)
-      SendMessageW(modelbox,CB_ADDSTRING,0,(LPARAM)L"自定义模型");
+    int custom_index=int(SendMessageW(modelbox,CB_FINDSTRINGEXACT,-1,(LPARAM)L"自定义模型"));
+    if(custom_index==CB_ERR) custom_index=add_model(L"自定义模型",5);
     selected=5;mode=custom_kind==17?2:0;
     SendMessageW(modelbox,CB_SETCURSEL,custom_index,0);
     model.reset();model20.reset();model50.reset();mode_label();clear();
   }
   if (id == Picture) {
-    if(text075() || search_mode()) {status=L"当前模式仅支持文本，请切换模型";refresh();return;}
+    if(text075() || experimental076() || search_mode()) {status=L"当前模式仅支持文本，请切换模型";refresh();return;}
     auto p = choose(L"PNG / JPEG / BMP\0*.png;*.jpg;*.jpeg;*.bmp\0\0");
     if (!p.empty())
       pic = p;
   }
   if (id == Sound) {
-    if(text075() || search_mode()) {status=L"当前模式仅支持文本，请切换模型";refresh();return;}
+    if(text075() || experimental076() || search_mode()) {status=L"当前模式仅支持文本，请切换模型";refresh();return;}
     auto p = choose(L"WAV\0*.wav\0\0");
     if (!p.empty())
       snd = p;
@@ -326,7 +338,7 @@ void command(int id, int event) {
     PlaySoundW(nullptr, nullptr, 0);
   }
   if (id == Demo) {
-    if(text075() || search_mode()) {pic.clear();snd.clear();fill(L"你好");refresh();return;}
+    if(text075() || experimental076() || search_mode()) {pic.clear();snd.clear();fill(L"你好");refresh();return;}
     if(realmodel()) {
       pic.clear();snd.clear();
       if(mode==2 || mode==3) fill(mode==2?L"生成红色横条":L"生成先低后高的声音");
@@ -400,10 +412,13 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM w, LPARAM l) {
       return item;
     };
     modelbox = child(L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL, Model);
-    if(has_chat075()) SendMessageW(modelbox, CB_ADDSTRING, 0, (LPARAM)L"0.7 基础对话实验");
-    SendMessageW(modelbox, CB_ADDSTRING, 0, (LPARAM)L"0.5 合成示例");
-    if(has_core075()) SendMessageW(modelbox, CB_ADDSTRING, 0, (LPARAM)L"0.7 本地知识检索");
-    selected=6;
+    if(has_chat075()) add_model(L"0.7 基础对话实验",6);
+    add_model(L"0.5 合成示例",7);
+    if(has_core075()) add_model(L"0.7 本地知识检索",8);
+    if(has_model076("demo076/general/CURRENT")) add_model(L"0.7.12 扩层实验",9);
+    if(has_model076("demo076/general-q8.nlq")) add_model(L"0.7.12 Q8 实验",10);
+    if(has_model076("demo076/general-q4.nlq")) add_model(L"0.7.12 Q4 实验",11);
+    selected=has_chat075()?6:7;
     SendMessageW(modelbox, CB_SETCURSEL, 0, 0);
     logbox = child(L"EDIT", L"",
                    ES_READONLY | ES_MULTILINE | WS_VSCROLL | ES_AUTOVSCROLL, 0);
@@ -468,9 +483,11 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM w, LPARAM l) {
       const char *info=nl_backend_info();
       bool vk=info && std::strstr(info,"\"available\":true") &&
               !std::strstr(info,"\"mode\":\"cpu\"");
-      return wstring(vk?L"0.7.5-alpha    /    Vulkan":L"0.7.5-alpha    /    CPU");
+      return wstring(vk?L"0.7.12-alpha    /    Vulkan":L"0.7.12-alpha    /    CPU");
     }();
-    label(dc, backend_label,
+    const wstring cpu_label=L"0.7.12-alpha    /    CPU";
+    const wstring &active_label=(selected==10 || selected==11 || (selected==5 && custom_quant))?cpu_label:backend_label;
+    label(dc, active_label,
           {px(20), area.bottom - px(50), px(221), area.bottom - px(12)}, muted,
           small);
     label(dc, L"本地对话", {px(254), px(6), px(410), px(45)}, ink, heading);

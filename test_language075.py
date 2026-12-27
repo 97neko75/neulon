@@ -45,7 +45,7 @@ with tempfile.TemporaryDirectory(prefix="neulon075-") as tmp:
     full, split, tuned = root / "full", root / "split", root / "tuned"
     opts = ["--epochs", "2", "--context", "32", "--accum", "2", "--warmup", "2",
             "--validation", str(valid)]
-    assert "0.7.5-alpha" in run([cli, "--version"])
+    assert "0.7.12-alpha" in run([cli, "--version"])
     run([train, "pretrain075", str(pre), str(full), *opts])
     run([train, "pretrain075", str(pre), str(split), *opts, "--limit-epochs", "1"])
     run([train, "resume075", str(pre), str(split), "--validation", str(valid)])

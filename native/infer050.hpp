@@ -8,6 +8,7 @@
 #include <mutex>
 #include <thread>
 #include "attention068.hpp"
+#include "memory076.hpp"
 
 namespace infer050 {
 using namespace neulon;
@@ -32,7 +33,7 @@ inline int context_limit(int trained) {
 }
 inline int prefill_chunk_size() {
   const char *s=std::getenv("NEULON_PREFILL_CHUNK");
-  if(!s || !*s) return 128;
+  if(!s || !*s) return memory076::low()?16:128;
   char *end=nullptr;long n=std::strtol(s,&end,10);
   check(end!=s && !*end && n>=1 && n<=1024);
   return int(n);
@@ -76,7 +77,7 @@ class Pool {
   }
 public:
   Pool() {
-    int n=std::clamp(neulon::cpu::threads,1,8);
+    int n=std::clamp(neulon::cpu::threads,1,memory076::low() && !std::getenv("NEULON_THREADS")?2:8);
     try {
       workers_.reserve(n-1);
       for(int i=1;i<n;i++) workers_.emplace_back([this,i]{worker(i);});
@@ -368,10 +369,25 @@ class Stream {
   PrefillAttention prefill_attention_=PrefillAttention::Auto;
   uint64_t parallel_rows_=0,serial_rows_=0;
   Pool pool_;
+  bool half_=false;
   std::unique_ptr<float[]> keys_,values_;
+  std::unique_ptr<uint16_t[]> hkeys_,hvalues_;
+  V hk_scratch_,hv_scratch_;
   V x_,norm_,q_,k_,v_,mix_,proj_,gate_,up_,down_,scores_,cos_,sin_;
   float *cache(std::unique_ptr<float[]> &p,int layer,int pos) {
     return p.get()+(size_t(layer)*capacity_+pos)*d_;
+  }
+  uint16_t *hcache(std::unique_ptr<uint16_t[]> &p,int layer,int pos) {
+    return p.get()+(size_t(layer)*capacity_+pos)*d_;
+  }
+  void store_kv(int layer,int pos,const float *k,const float *v) {
+    if(half_) {
+      auto a=hcache(hkeys_,layer,pos),b=hcache(hvalues_,layer,pos);
+      for(int j=0;j<d_;j++) {a[j]=memory076::half(k[j]);b[j]=memory076::half(v[j]);}
+    } else {
+      std::copy_n(k,d_,cache(keys_,layer,pos));
+      std::copy_n(v,d_,cache(values_,layer,pos));
+    }
   }
   void rotate_at(float *x,int pos) {
     const int pairs=h_/2;
@@ -383,8 +399,35 @@ class Stream {
     }
   }
   void attention_cached(int layer,int pos,const float *q,float *out_all,float *scores) {
-    const float *k=cache(keys_,layer,0),*v=cache(values_,layer,0);
     float scale=1.f/std::sqrt(float(h_));
+    if(half_) {
+      auto k=hcache(hkeys_,layer,0),v=hcache(hvalues_,layer,0);
+      for(int head=0;head<heads_;head++) {
+        int off=head*h_;
+        for(int t=0;t<=pos;t++) {
+          memory076::unpack(k+size_t(t)*d_+off,hk_scratch_.data()+size_t(t)*h_,h_,neulon::cpu::simd);
+          memory076::unpack(v+size_t(t)*d_+off,hv_scratch_.data()+size_t(t)*h_,h_,neulon::cpu::simd);
+        }
+#if defined(__x86_64__) && defined(__GNUC__)
+        if(fused_attention_) {
+          attention068::dispatch(h_,q+off,hk_scratch_.data(),hv_scratch_.data(),h_,
+                                 pos+1,scores,out_all+off);
+          continue;
+        }
+#endif
+        float mx=-INFINITY,sum=0;
+        for(int t=0;t<=pos;t++) {
+          scores[t]=neulon::cpu::dot(q+off,hk_scratch_.data()+size_t(t)*h_,h_)*scale;
+          mx=std::max(mx,scores[t]);
+        }
+        for(int t=0;t<=pos;t++) sum+=(scores[t]=std::exp(scores[t]-mx));
+        std::fill_n(out_all+off,h_,0.f);
+        for(int t=0;t<=pos;t++)
+          neulon::cpu::axpy(out_all+off,hv_scratch_.data()+size_t(t)*h_,scores[t]/sum,h_);
+      }
+      return;
+    }
+    const float *k=cache(keys_,layer,0),*v=cache(values_,layer,0);
     for(int head=0;head<heads_;head++) {
       int offset=head*h_;float mx=-INFINITY,total=0;
 #if defined(__x86_64__) && defined(__GNUC__)
@@ -412,8 +455,7 @@ class Stream {
   }
   void attention_at(int layer,int pos,const float *q,const float *key,
                     const float *value,float *out_all) {
-    std::copy_n(key,d_,cache(keys_,layer,pos));
-    std::copy_n(value,d_,cache(values_,layer,pos));
+    store_kv(layer,pos,key,value);
     attention_cached(layer,pos,q,out_all,scores_.data());
   }
   void step(const float *input) {
@@ -462,9 +504,14 @@ public:
       ",\"serial_rows\":"+std::to_string(serial_rows_)+
       ",\"workers\":"+std::to_string(pool_.size())+"}";
   }
-  size_t kv_bytes() const {return size_t(2)*m_.blocks.size()*capacity_*d_*sizeof(float);}
+  size_t kv_bytes() const {
+    return size_t(2)*m_.blocks.size()*capacity_*d_*(half_?sizeof(uint16_t):sizeof(float))
+      +(hk_scratch_.size()+hv_scratch_.size())*sizeof(float);
+  }
   static uint64_t kv_estimate(const av16::Decoder &m,int capacity) {
-    return uint64_t(2)*m.blocks.size()*uint64_t(capacity)*m.c.d*sizeof(float);
+    bool half=memory076::half_kv();
+    return uint64_t(2)*m.blocks.size()*uint64_t(capacity)*m.c.d*(half?2:4)
+      +(half?uint64_t(2)*capacity*(m.c.d/m.c.heads)*sizeof(float):0);
   }
   // Rewind only changes the visible length. Later steps overwrite old entries.
   void rewind(int n) {check(n>=0 && n<=pos_);pos_=n;}
@@ -473,12 +520,23 @@ public:
     if(cap==capacity_) return;
     int old_capacity=capacity_;
     size_t elements=size_t(m_.blocks.size())*cap*d_;
-    std::unique_ptr<float[]> k(new float[elements]),v(new float[elements]);
-    for(size_t l=0;l<m_.blocks.size();l++) {
-      std::copy_n(keys_.get()+l*capacity_*d_,size_t(pos_)*d_,k.get()+l*cap*d_);
-      std::copy_n(values_.get()+l*capacity_*d_,size_t(pos_)*d_,v.get()+l*cap*d_);
+    if(half_) {
+      std::unique_ptr<uint16_t[]> k(new uint16_t[elements]),v(new uint16_t[elements]);
+      for(size_t l=0;l<m_.blocks.size();l++) {
+        std::copy_n(hkeys_.get()+l*capacity_*d_,size_t(pos_)*d_,k.get()+l*cap*d_);
+        std::copy_n(hvalues_.get()+l*capacity_*d_,size_t(pos_)*d_,v.get()+l*cap*d_);
+      }
+      hkeys_=std::move(k);hvalues_=std::move(v);
+      hk_scratch_.resize(size_t(cap)*h_);hv_scratch_.resize(size_t(cap)*h_);
+    } else {
+      std::unique_ptr<float[]> k(new float[elements]),v(new float[elements]);
+      for(size_t l=0;l<m_.blocks.size();l++) {
+        std::copy_n(keys_.get()+l*capacity_*d_,size_t(pos_)*d_,k.get()+l*cap*d_);
+        std::copy_n(values_.get()+l*capacity_*d_,size_t(pos_)*d_,v.get()+l*cap*d_);
+      }
+      keys_=std::move(k);values_=std::move(v);
     }
-    keys_=std::move(k);values_=std::move(v);capacity_=cap;
+    capacity_=cap;
     scores_.resize(cap);cos_.resize(size_t(cap)*h_/2);sin_.resize(cos_.size());
     for(int pos=old_capacity;pos<cap;pos++) for(int j=0;j<h_;j+=2) {
       float angle=pos*std::pow(10000.f,-float(j)/h_);
@@ -498,7 +556,11 @@ public:
       else throw std::runtime_error("NEULON_PREFILL_ATTN must be auto, parallel or serial");
     }
     size_t elements=size_t(m.blocks.size())*capacity*d_;
-    keys_.reset(new float[elements]);values_.reset(new float[elements]);
+    half_=memory076::half_kv();
+    if(half_) {
+      hkeys_.reset(new uint16_t[elements]);hvalues_.reset(new uint16_t[elements]);
+      hk_scratch_.resize(size_t(capacity)*h_);hv_scratch_.resize(size_t(capacity)*h_);
+    } else {keys_.reset(new float[elements]);values_.reset(new float[elements]);}
     scores_.resize(capacity);cos_.resize(size_t(capacity)*h_/2);sin_.resize(cos_.size());
     for(int pos=0;pos<capacity;pos++) for(int j=0;j<h_;j+=2) {
       float freq=std::pow(10000.f,-float(j)/h_),angle=pos*freq;
@@ -555,12 +617,11 @@ public:
       for(int r=0;r<n;r++) {
         rotate_at(q.data()+size_t(r)*d_,first+r);
         rotate_at(k.data()+size_t(r)*d_,first+r);
-        std::copy_n(k.data()+size_t(r)*d_,d_,cache(keys_,layer,first+r));
-        std::copy_n(v.data()+size_t(r)*d_,d_,cache(values_,layer,first+r));
+        store_kv(layer,first+r,k.data()+size_t(r)*d_,v.data()+size_t(r)*d_);
       }
       int workers=std::min(n,pool_.size());
       uint64_t work=uint64_t(n)*uint64_t(first+n)*uint64_t(d_);
-      bool parallel=workers>1 && prefill_attention_!=PrefillAttention::Serial &&
+      bool parallel=!half_ && workers>1 && prefill_attention_!=PrefillAttention::Serial &&
         (prefill_attention_==PrefillAttention::Parallel || work>=200000);
       if(parallel) {
         w.attention_scores.resize(workers);

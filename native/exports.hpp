@@ -16,6 +16,9 @@
 #include "checkpoint050.hpp"
 #include "train050.hpp"
 #include "language075.hpp"
+#include "packed076.hpp"
+#include "grow076.hpp"
+#include "compare076.hpp"
 static thread_local std::string last_error;
 template <class F, class R> static R guard(F fn, R failure) noexcept {
   try {
@@ -28,7 +31,7 @@ template <class F, class R> static R guard(F fn, R failure) noexcept {
   }
   return failure;
 }
-const char *nl_version() { return "0.7.5-alpha"; }
+const char *nl_version() { return "0.7.12-alpha"; }
 const char *nl_error() { return last_error.c_str(); }
 nl_model *nl_open(const char *path) {
   return guard(
@@ -308,16 +311,19 @@ struct nl50 {
   std::unique_ptr<real050::Model50> model;
   std::string info,result;
   explicit nl50(real050::Model50 *unused) {}
-  explicit nl50(const std::string &path):model(real050::load(path,true)) {
+  explicit nl50(const std::string &path):model(packed076::is_file(path)?
+      packed076::load(path):real050::load(path,true)) {
+    if(model->disk_bits) util::need(gpu::current_mode()!=gpu::Mode::Vulkan,
+      "NEULQ076 requires CPU or auto backend");
     model->inference_handle=true;model->init_sampler();
     auto c=model->base->weights->model.c;
     uint64_t base=0,heads=0;
-    for(auto p:model->base->weights->model.params) base+=p->x.size();
+    for(auto p:model->base->weights->model.params) base+=uint64_t(p->n)*p->d;
     for(auto p:model->heads->params) heads+=p->x.size();
     auto layer_count=[](const omni::Layer &l) {
       uint64_t n=0;
       for(auto p:{l.q.w,l.q.b,l.k.w,l.k.b,l.v.w,l.v.b,l.proj.w,l.proj.b,
-                  l.gate.w,l.gate.b,l.up.w,l.up.b,l.down.w,l.down.b}) n+=p->x.size();
+                  l.gate.w,l.gate.b,l.up.w,l.up.b,l.down.w,l.down.b}) n+=uint64_t(p->n)*p->d;
       return n;
     };
     auto &decoder=model->base->weights->model;
@@ -340,7 +346,11 @@ struct nl50 {
       ",\"max_tiles\":"+std::to_string(model->state.tiles)+
       ",\"epochs\":"+std::to_string(model->state.completed)+
       ",\"steps\":"+std::to_string(model->state.steps)+"}";
-    if(infer050::wants_compact()) {
+    if(model->disk_bits) {
+      info.pop_back();
+      info+=",\"container\":\"NEULQ076\",\"inference_mode\":\"q"+std::to_string(model->disk_bits)+
+        "\",\"quant_cache_bytes\":"+std::to_string(model->quant->bytes())+"}";
+    } else if(infer050::wants_compact()) {
       model->enable_compact_quant();
       info.pop_back();
       info+=",\"inference_mode\":\"int8-compact\",\"quant_cache_bytes\":"+std::to_string(model->quant->bytes())+
@@ -348,6 +358,21 @@ struct nl50 {
     }
   }
 };
+int nl076_pack(const char *source,const char *output,int bits) {
+  return guard([&] {util::need(source && output,"Missing pack arguments");
+    packed076::pack(source,output,bits);return 0;},-1);
+}
+int nl076_grow(const char *source,const char *output,int layers) {
+  return guard([&] {util::need(source && output,"Missing growth arguments");
+    grow076::run(source,output,layers);return 0;},-1);
+}
+const char *nl076_compare(const char *source,const char *packed,const char *prompt,int steps) {
+  static thread_local std::string result;
+  return guard([&]()->const char * {
+    util::need(source && packed && prompt,"Missing comparison arguments");
+    result=compare076::run(source,packed,prompt,steps);return result.c_str();
+  },(const char *)nullptr);
+}
 void nl50_default_options(nl50_options *o) {
   if(o) *o={sizeof(nl50_options),nullptr,nullptr,"micro",10,97,1,64,4,0,.001f};
 }

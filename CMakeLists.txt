@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(neulon VERSION 0.7.5 LANGUAGES C CXX)
+project(neulon VERSION 0.7.12 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(Threads REQUIRED)
@@ -45,17 +45,20 @@ foreach(prog IN LISTS programs)
   endif()
 endforeach()
 install(TARGETS engine ${programs} RUNTIME DESTINATION . LIBRARY DESTINATION . ARCHIVE DESTINATION sdk)
-install(DIRECTORY demo50 demo075 benchmarks examples DESTINATION .
+install(DIRECTORY demo50 demo075 demo076 benchmarks examples DESTINATION .
         PATTERN "__pycache__" EXCLUDE PATTERN "*.pyc" EXCLUDE)
 install(FILES sdk/neulon.h sdk/real050_example.c sdk/chat075_example.c sdk/API.md DESTINATION sdk)
-install(FILES README.md LICENSE check.cmd check-lite.cmd verify.ps1 verify-lite.ps1 verify075.ps1
-        evaluate056.py test_scale056_large.py bench072.py bench_service065.py
+install(FILES README.md LICENSE check.cmd check-lite.cmd verify.ps1 verify-lite.ps1 verify075.ps1 verify076.ps1
+        evaluate056.py test_scale056_large.py bench072.py bench076.py bench_service065.py
         prepare075.py prepare_oasst075.py make_core075.py expand_focus075.py make_dialogue075.py
         benchmark075.py DESTINATION .)
 install(DIRECTORY docs DESTINATION .)
 install(FILES third_party/stb/LICENSE third_party/stb/SOURCE.txt DESTINATION third_party/stb)
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(memory076_test test_memory076.cpp)
+  target_link_libraries(memory076_test PRIVATE neulon_core)
+  add_test(NAME memory076 COMMAND memory076_test)
   add_executable(cache072_test test_cache_bytes072.c)
   target_link_libraries(cache072_test PRIVATE engine)
   add_test(NAME cache_bytes072 COMMAND cache072_test "${CMAKE_CURRENT_SOURCE_DIR}/demo50/model-example")
@@ -173,6 +176,9 @@ if(BUILD_TESTING)
   add_test(NAME chat075_c_api COMMAND chat075_c_api "${CMAKE_CURRENT_SOURCE_DIR}/demo50/model-example")
   find_package(Python3 COMPONENTS Interpreter QUIET)
   if(Python3_Interpreter_FOUND)
+    add_test(NAME optimization076 COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_optimization076.py"
+      "$<TARGET_FILE:neulon-cli>" "$<TARGET_FILE:neulon-train>" "$<TARGET_FILE:neulon-server>" "${CMAKE_CURRENT_SOURCE_DIR}")
+    set_tests_properties(optimization076 PROPERTIES TIMEOUT 600)
     add_test(NAME retrieve075 COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_retrieve075.py"
       "$<TARGET_FILE:neulon-cli>")
     add_test(NAME language075_pipeline COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/test_language075.py"

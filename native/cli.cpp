@@ -8,10 +8,25 @@
 #include "chat075_cli.hpp"
 #include "retrieve075.hpp"
 #include "default075.hpp"
+#include "plan076_cli.hpp"
 int main(int argc, char **argv) try {
   BackendScope backend_scope;
   auto a = args(argc, argv);
   string cmd = a.size() > 1 ? a[1] : "chat";
+  if(cmd=="plan076") return plan076_cli(a);
+  if(cmd=="pack076") {
+    need(a.size()==5,"pack076 MODEL_DIR OUTPUT.nlq q8|q4");
+    need(a[4]=="q8" || a[4]=="q4","Expected q8 or q4");
+    if(nl076_pack(a[2].c_str(),a[3].c_str(),a[4]=="q8"?8:4)) throw std::runtime_error(nl_error());
+    puts("Packed model written.");return 0;
+  }
+  if(cmd=="compare076") {
+    need(a.size()==5 || a.size()==6,"compare076 MODEL_DIR MODEL.nlq PROMPT [STEPS]");
+    int steps=a.size()==6?integer(a[5],1,128):8;
+    const char *r=nl076_compare(a[2].c_str(),a[3].c_str(),a[4].c_str(),steps);
+    if(!r) throw std::runtime_error(nl_error());
+    puts(r);return 0;
+  }
   if(cmd=="vk-info" || cmd=="vk-check" || cmd=="vk-bench" || cmd=="vk-stats") {
     const char *result=nullptr;
     if(cmd=="vk-info") result=nl_backend_info();
@@ -49,6 +64,8 @@ int main(int argc, char **argv) try {
   if (cmd == "--help" || cmd == "help") {
     puts("neulon-cli [chat | ask TEXT | generate TEXT | model-info]\n"
          "  Default: bundled 075 chat if present, otherwise 050 synthetic. --model DIR --image PNG/JPEG/BMP --audio WAV --limit N\n"
+         "  pack076 MODEL_DIR OUTPUT.nlq q8|q4 | compare076 MODEL_DIR MODEL.nlq PROMPT [STEPS]\n"
+         "  plan076 PROFILE VOCAB CONTEXT fp32|q8|q4 f32|f16 [PREFILL]\n"
          "  chat075 MODEL MESSAGES.json|- [--temp N --stream 0|1] | search075 INDEX.jsonl QUERY\n"
          "  Legacy models: --temp T --top-k K "
          "--top-p P --penalty R\n"
@@ -105,7 +122,8 @@ int main(int argc, char **argv) try {
     else
       throw std::runtime_error("Unknown option " + key);
   }
-  bool is50=fs::exists(util::u8(join(folder,"CURRENT")));
+  bool is50=(fs::is_regular_file(util::u8(folder)) && util::u8(folder).extension()==".nlq") ||
+    fs::exists(util::u8(join(folder,"CURRENT")));
   Handle m(nullptr,nl_close);
   std::unique_ptr<nl50,decltype(&nl50_close)> m50(nullptr,nl50_close);
   std::vector<std::pair<string,string>> history50;

@@ -1,4 +1,4 @@
-# neulon C ABI 0.7.5-alpha
+# neulon C ABI 0.7.12-alpha
 
 接口使用 UTF-8 字符串、C 调用约定和 32 位 int、float。DLL 与程序置于同目录。句柄不可跨线程并发调用，也不可在执行期间关闭。失败时检查空指针或负值，然后读取同线程的 `nl_error()`。DLL 返回的字符串由 DLL 管理。
 
@@ -112,3 +112,8 @@ nl50_profile 返回 CPU/Vulkan 对比 JSON。可选策略路径仅在输出一�
 用 nl50_open 打开训练输出或 best 目录，使用 nl070_chat_defaults 初始化聊天选项。nl070_chat 接收交替排列的消息，可在开头添加 system，最后一条应为 user。temperature 为 0 时使用贪心。回调为 NULL 时只返回结果，非空时逐段接收完整 UTF-8 内容。回调或取消函数返回非零会终止生成。结果归模型句柄所有，下次调用前请复制。失败返回 NULL。
 
 示例源码位于 chat075_example.c。每个句柄同一时间只由一个线程使用。
+
+
+## 0.7.12 压缩与扩层
+
+nl076_pack(source, output, bits) 将模型目录导出到新 .nlq 文件，bits 为 4 或 8。nl50_open 可打开该文件用于推理。nl076_grow(source, output, layers) 生成新模型目录，随后使用 nl070_train 的 init 选项微调。两者成功返回 0，失败返回 -1。nl076_compare(source, packed, prompt, steps) 在 CPU 上返回 JSON，字符串由线程局部缓冲区持有，下次调用前复制。失败返回 NULL。压缩格式不支持训练或 Vulkan 解码。详情见 docs/optimization076.md。

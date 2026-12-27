@@ -45,8 +45,8 @@ struct Decoder : Model {
     return t;
   }
   static Config checked(Config cfg) {cfg.validate();return cfg;}
-  explicit Decoder(Config cfg,uint32_t seed=97)
-      : Model(seed), c(checked(cfg)), image(linear(image_dim, c.d)), audio(linear(audio_dim, c.d)),
+  explicit Decoder(Config cfg,uint32_t seed=97,bool defer=false)
+      : Model(seed,defer), c(checked(cfg)), image(linear(image_dim, c.d)), audio(linear(audio_dim, c.d)),
         head(linear(c.d, c.vocab)), image_encoder(*this, c.d, c.heads),
         audio_encoder(*this, c.d, c.heads) {
     c.validate();
@@ -138,8 +138,10 @@ struct Session {
   Decoder model;
   Adam opt;
   bool inference_only=false;
-  explicit Session(Config c,uint32_t seed=97,bool inference_only=false)
-      : model(c,seed),opt(model,!inference_only),inference_only(inference_only) {}
+  explicit Session(Config c,uint32_t seed=97,bool inference_only=false,bool defer=false)
+      : model(c,seed,defer),opt(model,!inference_only),inference_only(inference_only) {
+    check(!defer || inference_only);
+  }
   void state(FILE *f, bool writing, bool require_eof = true) {
     auto transfer = [&](void *p, size_t size) {
       check((writing ? std::fwrite(p, 1, size, f) : std::fread(p, 1, size, f)) == size);

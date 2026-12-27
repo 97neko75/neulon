@@ -22,7 +22,7 @@ try {
             if (-not (Test-Path -LiteralPath $name -PathType Leaf)) { throw "Missing $name" }
         }
         $version = & .\neulon-cli.exe --version
-        if ($LASTEXITCODE -ne 0 -or $version -ne "0.7.5-alpha") { throw "Unexpected version $version" }
+        if ($LASTEXITCODE -ne 0 -or $version -ne "0.7.12-alpha") { throw "Unexpected version $version" }
         $scaleText = & .\neulon-cli.exe scale-info s100m
         if ($LASTEXITCODE -ne 0) { throw "Scale query failed" }
         $scale = ($scaleText -join "`n") | ConvertFrom-Json
@@ -30,6 +30,7 @@ try {
         Invoke-Tool ".\neulon-cli.exe" @("selftest")
         New-Item -ItemType Directory -Path $tmp | Out-Null
         & (Join-Path $PSScriptRoot "verify075.ps1") -Root $PSScriptRoot -Temp $tmp
+        & (Join-Path $PSScriptRoot "verify076.ps1") -Root $PSScriptRoot -Temp $tmp
         $model = Join-Path $tmp "模型"
         $train = Join-Path $PSScriptRoot "demo50/samples/train.jsonl"
         $valid = Join-Path $PSScriptRoot "demo50/samples/valid.jsonl"

@@ -1,0 +1,188 @@
+{
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "threads": 2,
+  "prompt": "Hello, what is neulon?",
+  "max_tokens": 32,
+  "results": [
+    {
+      "model": "demo076/general",
+      "profile": "balanced",
+      "stats": {
+        "iterations": 3,
+        "warmup": 1,
+        "generated_tokens": 96,
+        "mean_seconds": 0.00324266,
+        "min_seconds": 0.00218321,
+        "max_seconds": 0.00410332,
+        "tokens_per_second": 9868.43,
+        "peak_rss_bytes": 8368128,
+        "backend_before": {
+          "dispatches": 0,
+          "uploaded_bytes": 0,
+          "downloaded_bytes": 0,
+          "peak_bytes": 0,
+          "dispatch_ms": 0,
+          "fallbacks": 0
+        },
+        "backend_after": {
+          "dispatches": 0,
+          "uploaded_bytes": 0,
+          "downloaded_bytes": 0,
+          "peak_bytes": 0,
+          "dispatch_ms": 0,
+          "fallbacks": 0
+        }
+      }
+    },
+    {
+      "model": "demo076/general",
+      "profile": "low",
+      "stats": {
+        "iterations": 3,
+        "warmup": 1,
+        "generated_tokens": 96,
+        "mean_seconds": 0.00318748,
+        "min_seconds": 0.00309953,
+        "max_seconds": 0.00326031,
+        "tokens_per_second": 10039.3,
+        "peak_rss_bytes": 8212480,
+        "backend_before": {
+          "dispatches": 0,
+          "uploaded_bytes": 0,
+          "downloaded_bytes": 0,
+          "peak_bytes": 0,
+          "dispatch_ms": 0,
+          "fallbacks": 0
+        },
+        "backend_after": {
+          "dispatches": 0,
+          "uploaded_bytes": 0,
+          "downloaded_bytes": 0,
+          "peak_bytes": 0,
+          "dispatch_ms": 0,
+          "fallbacks": 0
+        }
+      }
+    },
+    {
+      "model": "demo076/general-q8.nlq",
+      "profile": "balanced",
+      "stats": {
+        "iterations": 3,
+        "warmup": 1,
+        "generated_tokens": 96,
+        "mean_seconds": 0.00187955,
+        "min_seconds": 0.00142518,
+        "max_seconds": 0.00246451,
+        "tokens_per_second": 17025.3,
+        "peak_rss_bytes": 5255168,
+        "backend_before": {
+          "dispatches": 0,
+          "uploaded_bytes": 0,
+          "downloaded_bytes": 0,
+          "peak_bytes": 0,
+          "dispatch_ms": 0,
+          "fallbacks": 0
+        },
+        "backend_after": {
+          "dispatches": 0,
+          "uploaded_bytes": 0,
+          "downloaded_bytes": 0,
+          "peak_bytes": 0,
+          "dispatch_ms": 0,
+          "fallbacks": 0
+        }
+      }
+    },
+    {
+      "model": "demo076/general-q8.nlq",
+      "profile": "low",
+      "stats": {
+        "iterations": 3,
+        "warmup": 1,
+        "generated_tokens": 96,
+        "mean_seconds": 0.00437656,
+        "min_seconds": 0.00274289,
+        "max_seconds": 0.00701605,
+        "tokens_per_second": 7311.68,
+        "peak_rss_bytes": 5218304,
+        "backend_before": {
+          "dispatches": 0,
+          "uploaded_bytes": 0,
+          "downloaded_bytes": 0,
+          "peak_bytes": 0,
+          "dispatch_ms": 0,
+          "fallbacks": 0
+        },
+        "backend_after": {
+          "dispatches": 0,
+          "uploaded_bytes": 0,
+          "downloaded_bytes": 0,
+          "peak_bytes": 0,
+          "dispatch_ms": 0,
+          "fallbacks": 0
+        }
+      }
+    },
+    {
+      "model": "demo076/general-q4.nlq",
+      "profile": "balanced",
+      "stats": {
+        "iterations": 3,
+        "warmup": 1,
+        "generated_tokens": 96,
+        "mean_seconds": 0.00432565,
+        "min_seconds": 0.00256497,
+        "max_seconds": 0.00681387,
+        "tokens_per_second": 7397.73,
+        "peak_rss_bytes": 5087232,
+        "backend_before": {
+          "dispatches": 0,
+          "uploaded_bytes": 0,
+          "downloaded_bytes": 0,
+          "peak_bytes": 0,
+          "dispatch_ms": 0,
+          "fallbacks": 0
+        },
+        "backend_after": {
+          "dispatches": 0,
+          "uploaded_bytes": 0,
+          "downloaded_bytes": 0,
+          "peak_bytes": 0,
+          "dispatch_ms": 0,
+          "fallbacks": 0
+        }
+      }
+    },
+    {
+      "model": "demo076/general-q4.nlq",
+      "profile": "low",
+      "stats": {
+        "iterations": 3,
+        "warmup": 1,
+        "generated_tokens": 96,
+        "mean_seconds": 0.00515116,
+        "min_seconds": 0.00327587,
+        "max_seconds": 0.00740735,
+        "tokens_per_second": 6212.19,
+        "peak_rss_bytes": 4980736,
+        "backend_before": {
+          "dispatches": 0,
+          "uploaded_bytes": 0,
+          "downloaded_bytes": 0,
+          "peak_bytes": 0,
+          "dispatch_ms": 0,
+          "fallbacks": 0
+        },
+        "backend_after": {
+          "dispatches": 0,
+          "uploaded_bytes": 0,
+          "downloaded_bytes": 0,
+          "peak_bytes": 0,
+          "dispatch_ms": 0,
+          "fallbacks": 0
+        }
+      }
+    }
+  ]
+}

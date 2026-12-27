@@ -69,7 +69,7 @@ inline std::string cpu_id() {
 #endif
   // Only settings which can change the measured inference path belong here.
   for(auto key:{"NEULON_INFER","NEULON_CONTEXT","NEULON_PREFILL_CHUNK",
-                "NEULON_KV_MB","NEULON_KV_REUSE","NEULON_VK_RESIDENT",
+                "NEULON_KV_MB","NEULON_KV_REUSE","NEULON_KV_FORMAT","NEULON_MEMORY_PROFILE","NEULON_VK_RESIDENT",
                 "NEULON_VK_MEMORY_MB","NEULON_VK_DEVICE","NEULON_SCALAR",
                 "NEULON_VK_PREFILL_CHUNK","NEULON_VK_SYNC","NEULON_SAMPLER","NEULON_VK_MATVEC","NEULON_CPU_ATTENTION","NEULON_PREFILL_ATTN","NEULON_SAMPLER_CACHE","NEULON_VK_BARRIERS"})
     id+="|"+std::string(key)+"="+env(key);

@@ -1,6 +1,7 @@
 #pragma once
 #include <chrono>
 #include <cstdint>
+#include <cstdio>
 #ifdef _WIN32
 #include <windows.h>
 #include <psapi.h>
@@ -21,6 +22,18 @@ inline uint64_t peak_bytes() {
   PROCESS_MEMORY_COUNTERS c{};c.cb=sizeof(c);
   return fn && fn(GetCurrentProcess(),&c,sizeof(c))?uint64_t(c.PeakWorkingSetSize):0;
 #elif defined(__unix__) || defined(__APPLE__)
+#if defined(__linux__)
+  // VmHWM belongs to the current address space and avoids carrying a
+  // Python launcher's pre-exec high water mark into small-model reports.
+  if(FILE *f=std::fopen("/proc/self/status","r")) {
+    char line[256];unsigned long long kb=0;bool found=false;
+    while(std::fgets(line,sizeof line,f)) {
+      if(std::sscanf(line,"VmHWM: %llu kB",&kb)==1) {found=true;break;}
+    }
+    std::fclose(f);
+    if(found) return uint64_t(kb)*1024;
+  }
+#endif
   rusage r{};if(getrusage(RUSAGE_SELF,&r)) return 0;
 #ifdef __APPLE__
   return uint64_t(r.ru_maxrss);

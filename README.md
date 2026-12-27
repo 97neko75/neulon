@@ -1,10 +1,21 @@
-# neulon 0.7.5-alpha
+# neulon 0.7.12-alpha
 
 neulon 是支持语言、图像和音频的 C++ 深度学习框架。此版在 0.6.12 基础上加入文本预训练、对话微调、独立评估和对话流式输出。原有多模态模型、CPU 和可选 Vulkan 后端继续保留。
 
 **当前模型能力仍处于实验阶段。** 随包对话模型从小型原创练习训练，公开留出集表现不足，适合验证流程。另附使用公开数据训练的通用对照模型。图像和音频示例仍主要使用合成数据。请用独立测试集评估自己的模型。
 
-## 本版内容
+## 0.7.6 至 0.7.12 累积更新
+
+新增 Q8/Q4 单文件推理、CPU 半精度 KV、低内存配置、资源估算、保留权重扩层和量化误差比较。压缩解码运行在 CPU，Vulkan 使用原始模型。模型的通用聊天能力仍需独立评估。完整说明见 [性能与权重](docs/optimization076.md)。
+
+~~~powershell
+.\neulon-cli.exe pack076 .\demo075\chat chat-q8.nlq q8
+.\neulon-cli.exe compare076 .\demo075\chat .\chat-q8.nlq "hello" 16
+$env:NEULON_MEMORY_PROFILE = "low"
+.\neulon-cli.exe chat --model .\chat-q8.nlq
+~~~
+
+## 保留的 0.7.0 至 0.7.5 功能
 
 | 阶段 | 已实现 |
 |---|---|

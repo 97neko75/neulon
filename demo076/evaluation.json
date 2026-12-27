@@ -1,0 +1,290 @@
+{
+  "old": {
+    "paraphrase": {
+      "samples": 39,
+      "exact": 0,
+      "empty": 0,
+      "distinct": 34,
+      "most_frequent_answer_count": 5,
+      "seconds_including_load": 0.451,
+      "categories": {
+        "seen-fact-paraphrase": {
+          "total": 39,
+          "exact": 0,
+          "empty": 0
+        }
+      }
+    },
+    "manual": {
+      "samples": 20,
+      "exact": 0,
+      "empty": 0,
+      "distinct": 19,
+      "most_frequent_answer_count": 2,
+      "seconds_including_load": 0.17,
+      "categories": {
+        "zh-qa": {
+          "total": 6,
+          "exact": 0,
+          "empty": 0
+        },
+        "arithmetic": {
+          "total": 2,
+          "exact": 0,
+          "empty": 0
+        },
+        "en-qa": {
+          "total": 4,
+          "exact": 0,
+          "empty": 0
+        },
+        "instruction": {
+          "total": 2,
+          "exact": 0,
+          "empty": 0
+        },
+        "memory": {
+          "total": 6,
+          "exact": 0,
+          "empty": 0
+        }
+      }
+    },
+    "oasst": {
+      "samples": 26,
+      "exact": 0,
+      "empty": 0,
+      "distinct": 25,
+      "most_frequent_answer_count": 2,
+      "seconds_including_load": 0.86,
+      "categories": {
+        "sft": {
+          "total": 26,
+          "exact": 0,
+          "empty": 0
+        }
+      }
+    }
+  },
+  "grown": {
+    "paraphrase": {
+      "samples": 39,
+      "exact": 0,
+      "empty": 0,
+      "distinct": 39,
+      "most_frequent_answer_count": 1,
+      "seconds_including_load": 0.947,
+      "categories": {
+        "seen-fact-paraphrase": {
+          "total": 39,
+          "exact": 0,
+          "empty": 0
+        }
+      }
+    },
+    "manual": {
+      "samples": 20,
+      "exact": 0,
+      "empty": 0,
+      "distinct": 20,
+      "most_frequent_answer_count": 1,
+      "seconds_including_load": 0.364,
+      "categories": {
+        "zh-qa": {
+          "total": 6,
+          "exact": 0,
+          "empty": 0
+        },
+        "arithmetic": {
+          "total": 2,
+          "exact": 0,
+          "empty": 0
+        },
+        "en-qa": {
+          "total": 4,
+          "exact": 0,
+          "empty": 0
+        },
+        "instruction": {
+          "total": 2,
+          "exact": 0,
+          "empty": 0
+        },
+        "memory": {
+          "total": 6,
+          "exact": 0,
+          "empty": 0
+        }
+      }
+    },
+    "oasst": {
+      "samples": 26,
+      "exact": 0,
+      "empty": 0,
+      "distinct": 26,
+      "most_frequent_answer_count": 1,
+      "seconds_including_load": 1.443,
+      "categories": {
+        "sft": {
+          "total": 26,
+          "exact": 0,
+          "empty": 0
+        }
+      }
+    }
+  },
+  "q8": {
+    "paraphrase": {
+      "samples": 39,
+      "exact": 0,
+      "empty": 0,
+      "distinct": 39,
+      "most_frequent_answer_count": 1,
+      "seconds_including_load": 0.568,
+      "categories": {
+        "seen-fact-paraphrase": {
+          "total": 39,
+          "exact": 0,
+          "empty": 0
+        }
+      }
+    },
+    "manual": {
+      "samples": 20,
+      "exact": 0,
+      "empty": 0,
+      "distinct": 20,
+      "most_frequent_answer_count": 1,
+      "seconds_including_load": 0.253,
+      "categories": {
+        "zh-qa": {
+          "total": 6,
+          "exact": 0,
+          "empty": 0
+        },
+        "arithmetic": {
+          "total": 2,
+          "exact": 0,
+          "empty": 0
+        },
+        "en-qa": {
+          "total": 4,
+          "exact": 0,
+          "empty": 0
+        },
+        "instruction": {
+          "total": 2,
+          "exact": 0,
+          "empty": 0
+        },
+        "memory": {
+          "total": 6,
+          "exact": 0,
+          "empty": 0
+        }
+      }
+    },
+    "oasst": {
+      "samples": 26,
+      "exact": 0,
+      "empty": 0,
+      "distinct": 26,
+      "most_frequent_answer_count": 1,
+      "seconds_including_load": 1.0,
+      "categories": {
+        "sft": {
+          "total": 26,
+          "exact": 0,
+          "empty": 0
+        }
+      }
+    },
+    "comparison": {
+      "steps": 16,
+      "bits": 8,
+      "top1_agree": 16,
+      "max_abs": 0.083548069,
+      "rms": 0.015205776,
+      "mean_cosine": 0.99999627,
+      "kv_format": "f32",
+      "quant_bytes": 464224
+    }
+  },
+  "q4": {
+    "paraphrase": {
+      "samples": 39,
+      "exact": 0,
+      "empty": 0,
+      "distinct": 39,
+      "most_frequent_answer_count": 1,
+      "seconds_including_load": 0.932,
+      "categories": {
+        "seen-fact-paraphrase": {
+          "total": 39,
+          "exact": 0,
+          "empty": 0
+        }
+      }
+    },
+    "manual": {
+      "samples": 20,
+      "exact": 0,
+      "empty": 0,
+      "distinct": 20,
+      "most_frequent_answer_count": 1,
+      "seconds_including_load": 0.683,
+      "categories": {
+        "zh-qa": {
+          "total": 6,
+          "exact": 0,
+          "empty": 0
+        },
+        "arithmetic": {
+          "total": 2,
+          "exact": 0,
+          "empty": 0
+        },
+        "en-qa": {
+          "total": 4,
+          "exact": 0,
+          "empty": 0
+        },
+        "instruction": {
+          "total": 2,
+          "exact": 0,
+          "empty": 0
+        },
+        "memory": {
+          "total": 6,
+          "exact": 0,
+          "empty": 0
+        }
+      }
+    },
+    "oasst": {
+      "samples": 26,
+      "exact": 0,
+      "empty": 0,
+      "distinct": 26,
+      "most_frequent_answer_count": 1,
+      "seconds_including_load": 1.934,
+      "categories": {
+        "sft": {
+          "total": 26,
+          "exact": 0,
+          "empty": 0
+        }
+      }
+    },
+    "comparison": {
+      "steps": 16,
+      "bits": 4,
+      "top1_agree": 10,
+      "max_abs": 1.3481379,
+      "rms": 0.27080623,
+      "mean_cosine": 0.99896992,
+      "kv_format": "f32",
+      "quant_bytes": 244320
+    }
+  }
+}

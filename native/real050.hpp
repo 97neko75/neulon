@@ -134,6 +134,7 @@ struct Model50 {
   // must never reuse packed weights after an optimizer update.
   bool inference_handle=false;
   bool compact_quant=false;
+  int disk_bits=0;
   size_t released_bytes=0;
   std::mutex packed_mutex;
   std::shared_ptr<infer050::Packed> packed;
@@ -230,7 +231,7 @@ struct Model50 {
     copy->images=images;copy->audios=audios;copy->alphabet=alphabet;
     copy->heads=heads;copy->state=state;copy->inference_handle=true;
     copy->fingerprint=fingerprint;copy->initial_choices=initial_choices;
-    copy->compact_quant=compact_quant;copy->released_bytes=released_bytes;
+    copy->compact_quant=compact_quant;copy->disk_bits=disk_bits;copy->released_bytes=released_bytes;
     copy->kv_budget_override=kv_budget_override;
     copy->packed=packed;copy->quant=quant;
     return copy;

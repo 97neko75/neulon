@@ -24,3 +24,5 @@
 *.a binary
 *.a.* binary
 *.ps1 text eol=crlf
+
+*.nlq binary

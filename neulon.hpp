@@ -165,17 +165,21 @@ inline T cross_entropy(T a, const std::vector<int> &labels) {
 }
 struct Model {
   std::mt19937 rng;
-  explicit Model(uint32_t seed=97):rng(seed) {}
+  bool defer_linear=false;
+  explicit Model(uint32_t seed=97,bool defer=false):rng(seed),defer_linear(defer) {}
   std::vector<T> params;
   struct Linear {
     T w, b;
     T operator()(T x) const { return add(matmul(x, w), b); }
   };
   Linear linear(int n, int d) {
-    auto w = tensor(n, d), b = tensor(1, d);
-    float s = std::sqrt(6.f / (n + d));
-    for (auto &x : w->x)
-      x = std::uniform_real_distribution<float>(-s, s)(rng);
+    check(n>0 && d>0 && n<=100000000/d);
+    auto w=defer_linear?std::make_shared<Node>(Node{n,d,{},{},{},{},{n,d}}):tensor(n,d);
+    auto b=tensor(1,d);
+    if(!defer_linear) {
+      float s=std::sqrt(6.f/(n+d));
+      for(auto &x:w->x) x=std::uniform_real_distribution<float>(-s,s)(rng);
+    }
     params.push_back(w);
     params.push_back(b);
     return {w, b};

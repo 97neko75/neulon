@@ -200,6 +200,14 @@ NL void nl070_chat_defaults(nl070_chat_options *options);
 NL const char *nl070_chat(nl50 *model,const nl20_message *messages,int count,
                           const nl070_chat_options *options,nl070_stream_fn stream,
                           nl50_cancel_fn cancel,void *user);
+/* NEULQ076 is an inference-only CPU container. bits must be 4 or 8.
+ * Output paths must not exist. Growth appends identity-initialized blocks;
+ * the resulting 050 directory must be trained further. */
+NL int nl076_pack(const char *source,const char *output,int bits);
+NL int nl076_grow(const char *source,const char *output,int layers);
+/* Teacher-forced CPU comparison against the original source. JSON is owned
+ * by the calling thread and replaced by the next comparison. */
+NL const char *nl076_compare(const char *source,const char *packed,const char *prompt,int steps);
 #ifdef __cplusplus
 }
 #endif
