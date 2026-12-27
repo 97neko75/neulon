@@ -14,6 +14,7 @@ using Sock = int;
 #define CLOSE close
 #endif
 #include "apps.hpp"
+#include "default075.hpp"
 #include <random>
 #include <climits>
 #include <csignal>
@@ -188,6 +189,28 @@ struct Connection {
   scheduler065::Metrics *metrics=nullptr;
   bool used_real50=false;
   ~Connection() { CLOSE(fd); }
+  bool send_raw(const string &data) {
+    for(size_t pos=0;pos<data.size();) {
+#ifdef MSG_NOSIGNAL
+      constexpr int flags=MSG_NOSIGNAL;
+#else
+      constexpr int flags=0;
+#endif
+      int n=send(fd,data.data()+pos,int(data.size()-pos),flags);
+      if(n<=0) return false;
+      pos+=size_t(n);
+    }
+    return true;
+  }
+  struct Stream075 {Connection *connection;RequestControl *control;};
+  static int chunk075(const char *chunk,void *p) {
+    auto &s=*static_cast<Stream075 *>(p);
+    return s.connection->send_raw("{\"delta\":"+quote(chunk)+"}\n")?0:1;
+  }
+  static int cancel075(void *p) {
+    auto &s=*static_cast<Stream075 *>(p);
+    return s.control && s.control->cancelled();
+  }
   void reply(int code, const string &body) {
     if(code==200 && control && control->deadline.timed_out()) {
       reply(504,R"({"error":"Request timed out"})");return;
@@ -280,9 +303,10 @@ struct Connection {
     bool render=line=="POST /v1/render HTTP/1.1";
     bool chat20=line=="POST /v2/chat HTTP/1.1", render20=line=="POST /v2/render HTTP/1.1";
     bool chat50=line=="POST /v5/chat HTTP/1.1";
+    bool chat75=line=="POST /v7/chat HTTP/1.1";
     bool predict50=line=="POST /v5/predict HTTP/1.1",render50=line=="POST /v5/render HTTP/1.1";
     bool embed30=line=="POST /v3/embed HTTP/1.1";
-    if (line != "POST /v1/chat HTTP/1.1" && !render && !chat20 && !render20 && !embed30 && !predict50 && !render50 && !chat50) {
+    if (line != "POST /v1/chat HTTP/1.1" && !render && !chat20 && !render20 && !embed30 && !predict50 && !render50 && !chat50 && !chat75) {
       reply(404, R"({"error":"Unknown route"})");
       return;
     }
@@ -292,6 +316,51 @@ struct Connection {
     while (data.size() < end + 4 + n)
       receive();
     auto body = Parser{data.substr(end + 4, n)}.parse();
+    if(chat75) {
+      for(auto &[key,_]:body.obj)
+        need(key=="messages" || key=="max_tokens" || key=="temperature" || key=="top_k" ||
+          key=="top_p" || key=="repetition_penalty" || key=="seed" || key=="stream" ||
+          key=="timeout_ms","Unsupported v7 field");
+      nl070_chat_options opt;nl070_chat_defaults(&opt);
+      auto num=[&](const string &key) -> string {
+        need(body.at(key).type=='n',"Expected numeric option");return body.at(key).val;
+      };
+      if(body.obj.count("max_tokens")) opt.max_tokens=integer(num("max_tokens"),1,512);
+      if(body.obj.count("top_k")) opt.top_k=integer(num("top_k"),1,4096);
+      if(body.obj.count("top_p")) opt.top_p=real(num("top_p"));
+      if(body.obj.count("temperature")) opt.temperature=real(num("temperature"));
+      if(body.obj.count("repetition_penalty")) opt.repetition_penalty=real(num("repetition_penalty"));
+      if(body.obj.count("seed")) opt.seed=integer(num("seed"),0,INT_MAX);
+      bool stream=false;
+      if(body.obj.count("stream")) {
+        auto &v=body.at("stream");need(v.type=='b',"Expected boolean stream");stream=v.val=="true";
+      }
+      if(body.obj.count("timeout_ms")) control->deadline.shorten(integer(num("timeout_ms"),1,600000));
+      auto &items=body.at("messages");
+      need(items.type=='[' && !items.list.empty() && items.list.size()<=128,"Expected messages array");
+      std::vector<string> roles,contents;std::vector<nl20_message> messages;
+      for(auto &item:items.list) {
+        need(item.type=='{' && item.obj.size()==2,"Invalid message");
+        roles.push_back(item.at("role").str());contents.push_back(item.at("content").str());
+      }
+      for(size_t i=0;i<roles.size();i++) messages.push_back({roles[i].c_str(),contents[i].c_str()});
+      get50();used_real50=true;
+      if(stream) {
+        if(!send_raw("HTTP/1.1 200 OK\r\nContent-Type: application/x-ndjson; charset=utf-8\r\n"
+                     "Connection: close\r\nCache-Control: no-store\r\n\r\n")) return;
+        Stream075 state{this,control};
+        const char *result=nl070_chat(real50.get(),messages.data(),int(messages.size()),&opt,
+                                      chunk075,cancel075,&state);
+        if(!result) send_raw("{\"error\":"+quote(nl_error())+"}\n");
+        else send_raw("{\"done\":true}\n");
+      } else {
+        const char *result=nl070_chat(real50.get(),messages.data(),int(messages.size()),&opt,
+                                      nullptr,RequestControl::callback,control);
+        if(!result) throw std::runtime_error(nl_error());
+        reply(200,result);
+      }
+      return;
+    }
     if(predict50 || render50 || chat50) {
       for(auto &[key,_]:body.obj)
         need(key=="max_tokens" || key=="timeout_ms" ||
@@ -535,7 +604,7 @@ int main(int argc,char **argv) try {
   int port=8713,workers=2,queue=16,timeout_ms=30000,kv_mb=512,kv_idle_ms=30000;
   string dir;
   Registry registry;
-  registry.dir50=join(assets(),"demo50/model-example");
+  registry.dir50=default_model075();
   for(size_t i=1;i<a.size();i++) {
     if(a[i]=="--help") {
       puts("neulon-server [--port 8713] [--workers 2] [--queue 16] [--timeout-ms 30000] "

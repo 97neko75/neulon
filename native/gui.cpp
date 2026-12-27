@@ -2,6 +2,7 @@
 #define UNICODE
 #endif
 #include "apps.hpp"
+#include "retrieve075.hpp"
 #include <commdlg.h>
 #include <mmsystem.h>
 #include <thread>
@@ -83,10 +84,17 @@ void clear() {
   SetFocus(input);
 }
 bool unified() {return selected==5 && custom_kind==20;}
-bool realmodel() {return selected==6 || (selected==5 && custom_kind==50);}
+bool has_chat075() {return fs::exists(util::u8(join(assets(),"demo075/chat/CURRENT")));}
+bool has_core075() {return fs::exists(util::u8(join(assets(),"examples/core075/train-sft.jsonl")));}
+bool search_mode() {return selected==8;}
+bool text075() {return selected==6 && has_chat075();}
+bool realmodel() {return selected==6 || selected==7 || (selected==5 && custom_kind==50);}
 bool synthesis() {return selected==5 && custom_kind==17;}
 string folder() {
-  return selected==5 ? utf(custom) : join(assets(),"demo50/model-example");
+  if(selected==5) return utf(custom);
+  if(search_mode()) return join(assets(),"examples/core075/train-sft.jsonl");
+  if(selected==6 && has_chat075()) return join(assets(),"demo075/chat");
+  return join(assets(),"demo50/model-example");
 }
 int stream20(const char *chunk,void *) {
   auto text=std::make_unique<wstring>(wide(chunk));
@@ -94,6 +102,8 @@ int stream20(const char *chunk,void *) {
   text.release();return 0;
 }
 void mode_label() {
+  if(search_mode()) {SetWindowTextW(GetDlgItem(win,Raw),L"模式    本地知识检索");return;}
+  if(text075()) {SetWindowTextW(GetDlgItem(win,Raw),L"模式    文本对话");return;}
   if(realmodel()) {
     const wchar_t *labels50[]={L"模式    对话 / 图像问答",L"模式    图像描述",L"模式    生成图像",
       L"模式    生成音频",L"模式    语音转写",L"模式    图像分类",L"模式    音频分类"};
@@ -127,7 +137,7 @@ void submit() {
   }
   auto name = folder();
   int current_mode=mode;
-  bool use20=unified(),use50=realmodel();
+  bool use20=unified(),use50=realmodel(),use_search=search_mode();
   auto history=history50;
   wstring destination;
   if(current_mode==2 || current_mode==3) {
@@ -144,11 +154,17 @@ void submit() {
   for (int id : {Model, Open, New, Send, Raw})
     EnableWindow(GetDlgItem(win, id), FALSE);
   refresh();
-  if(use20 && current_mode==0) append(L"neulon    ");
-  job = std::thread([name, q, image, audio, out, current_mode,use20,use50,history] {
+  bool stream50=use50 && current_mode==0 && image.empty() && audio.empty();
+  if((use20 && current_mode==0) || stream50) append(L"neulon    ");
+  job = std::thread([name, q, image, audio, out, current_mode,use20,use50,use_search,history] {
     auto response = std::make_unique<Answer>();
     try {
-      if(use50) {
+      if(use_search) {
+        auto hit=retrieve075::search(retrieve075::load(name),q);
+        response->text=hit.found?wide(hit.answer)+L"\r\n  [本地资料 " +wide(hit.source)+L"]":
+                                 L"本地资料中没有可靠匹配，请换一种问法或切换对话模型。";
+        response->saved=true;
+      } else if(use50) {
         if(!model50) model50.reset(nl50_open(name.c_str()));
         if(!model50) throw std::runtime_error(nl_error());
         if(current_mode==2 || current_mode==3) {
@@ -174,7 +190,11 @@ void submit() {
               messages.push_back({"assistant",turn.second.c_str()});
             }
             messages.push_back({"user",q.c_str()});
-            result=nl50_complete(model50.get(),messages.data(),int(messages.size()),64);
+            nl070_chat_options opt;nl070_chat_defaults(&opt);
+            opt.temperature=0;opt.repetition_penalty=1;
+            result=nl070_chat(model50.get(),messages.data(),int(messages.size()),&opt,
+                              stream20,nullptr,nullptr);
+            response->streamed=true;
           } else result=nl50_predict(model50.get(),task.c_str(),input_path.c_str(),question_text.c_str(),64);
           if(!result) throw std::runtime_error(nl_error());
           auto json=util::Parser{std::string(result)}.parse();
@@ -216,6 +236,7 @@ void submit() {
       response->saved = nl_history_saved(model.get());
       }
     } catch (const std::exception &e) {
+      response->streamed=false;
       response->error = true;
       try {
         response->text = wide(e.what());
@@ -254,6 +275,7 @@ void command(int id, int event) {
     return;
   }
   if (id == Raw && !busy) {
+    if(text075() || search_mode()) return;
     if(realmodel()) {mode=(mode+1)%7;mode_label();clear();return;}
     mode=(mode+1)%4;
     if(unified() && mode==1) mode=2;
@@ -261,8 +283,11 @@ void command(int id, int event) {
     model.reset();model20.reset();model50.reset();mode_label();clear();
   }
   if (id == Model && !busy && event == CBN_SELCHANGE) {
-    selected=SendMessageW(modelbox,CB_GETCURSEL,0,0)==1 && !custom.empty()?5:6;
+    int index=int(SendMessageW(modelbox,CB_GETCURSEL,0,0));
+    selected=index==0?6:(has_chat075() && index==1)?7:
+      (has_core075() && index==(has_chat075()?2:1))?8:5;
     mode=synthesis()?2:0;
+    if(text075() || search_mode()) {pic.clear();snd.clear();}
     mode_label();model.reset();model20.reset();model50.reset();clear();
   }
   if (id == Open && !busy) {
@@ -274,18 +299,21 @@ void command(int id, int event) {
     custom_kind=fs::path(p).filename()==L"CURRENT"?50:(!memcmp(magic,"NEULM020",8) || !memcmp(magic,"NEULM021",8) ||
                  !memcmp(magic,"NEULM030",8))?20:
                 !memcmp(magic,"NEULM017",8)?17:0;
-    if(SendMessageW(modelbox,CB_GETCOUNT,0,0)==1)
+    int custom_index=(has_chat075()?2:1)+(has_core075()?1:0);
+    if(SendMessageW(modelbox,CB_GETCOUNT,0,0)==custom_index)
       SendMessageW(modelbox,CB_ADDSTRING,0,(LPARAM)L"自定义模型");
     selected=5;mode=custom_kind==17?2:0;
-    SendMessageW(modelbox,CB_SETCURSEL,1,0);
+    SendMessageW(modelbox,CB_SETCURSEL,custom_index,0);
     model.reset();model20.reset();model50.reset();mode_label();clear();
   }
   if (id == Picture) {
+    if(text075() || search_mode()) {status=L"当前模式仅支持文本，请切换模型";refresh();return;}
     auto p = choose(L"PNG / JPEG / BMP\0*.png;*.jpg;*.jpeg;*.bmp\0\0");
     if (!p.empty())
       pic = p;
   }
   if (id == Sound) {
+    if(text075() || search_mode()) {status=L"当前模式仅支持文本，请切换模型";refresh();return;}
     auto p = choose(L"WAV\0*.wav\0\0");
     if (!p.empty())
       snd = p;
@@ -298,6 +326,7 @@ void command(int id, int event) {
     PlaySoundW(nullptr, nullptr, 0);
   }
   if (id == Demo) {
+    if(text075() || search_mode()) {pic.clear();snd.clear();fill(L"你好");refresh();return;}
     if(realmodel()) {
       pic.clear();snd.clear();
       if(mode==2 || mode==3) fill(mode==2?L"生成红色横条":L"生成先低后高的声音");
@@ -371,7 +400,9 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM w, LPARAM l) {
       return item;
     };
     modelbox = child(L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL, Model);
+    if(has_chat075()) SendMessageW(modelbox, CB_ADDSTRING, 0, (LPARAM)L"0.7 基础对话实验");
     SendMessageW(modelbox, CB_ADDSTRING, 0, (LPARAM)L"0.5 合成示例");
+    if(has_core075()) SendMessageW(modelbox, CB_ADDSTRING, 0, (LPARAM)L"0.7 本地知识检索");
     selected=6;
     SendMessageW(modelbox, CB_SETCURSEL, 0, 0);
     logbox = child(L"EDIT", L"",
@@ -400,9 +431,11 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM w, LPARAM l) {
     button(AskAudio, L"声音怎么变？");
     button(AskImage, L"图里是什么？");
     button(Describe, L"描述图像和声音");
-    append(L"\r\n  欢迎使用 neulon。输入文字，或在左侧载入示例。\r\n\r\n  "
-           L"点击模式可切换图像和音频生成。示例仅学习简单合成样本。\r\n\r"
-           L"\n");
+    mode_label();
+    if(text075()) append(L"\r\n  当前使用小型基础问答实验权重，通用对话能力有限。\r\n\r\n  "
+                         L"图像和音频任务可切换到合适的多模态模型。\r\n\r\n");
+    else append(L"\r\n  欢迎使用 neulon。输入文字，或在左侧载入示例。\r\n\r\n  "
+                L"点击模式可切换图像和音频生成。通用聊天请打开经过对话训练的模型。\r\n\r\n");
     return 0;
   }
   case WM_GETMINMAXINFO: {
@@ -435,7 +468,7 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM w, LPARAM l) {
       const char *info=nl_backend_info();
       bool vk=info && std::strstr(info,"\"available\":true") &&
               !std::strstr(info,"\"mode\":\"cpu\"");
-      return wstring(vk?L"0.6.12-alpha    /    Vulkan":L"0.6.12-alpha    /    CPU");
+      return wstring(vk?L"0.7.5-alpha    /    Vulkan":L"0.7.5-alpha    /    CPU");
     }();
     label(dc, backend_label,
           {px(20), area.bottom - px(50), px(221), area.bottom - px(12)}, muted,

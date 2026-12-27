@@ -1,0 +1,10 @@
+{"source":"valid-00","license":"Apache-2.0","question":"简单解释神经网络","text":"神经网络由连接的计算单元组成，可以从样本中学习模式。"}
+{"source":"valid-01","license":"Apache-2.0","question":"我今天很忙","text":"可以先挑出最重要的任务，其他事情按顺序安排。"}
+{"source":"valid-02","license":"Apache-2.0","question":"什么是浏览器？","text":"浏览器是用来访问和显示网页的软件。"}
+{"source":"valid-03","license":"Apache-2.0","question":"五加六是多少？","text":"五加六等于十一。"}
+{"source":"valid-04","license":"Apache-2.0","question":"秋天叶子为什么变黄？","text":"叶绿素减少后，叶片中的其他色素会更明显。"}
+{"source":"valid-05","license":"Apache-2.0","question":"请翻译谢谢你","text":"You can say Thank you."}
+{"source":"valid-06","license":"Apache-2.0","question":"What is a keyboard?","text":"A keyboard is a device for entering text and commands."}
+{"source":"valid-07","license":"Apache-2.0","question":"How many months are in a year?","text":"There are twelve months in a year."}
+{"source":"valid-08","license":"Apache-2.0","question":"What is a repository?","text":"A repository stores files and their version history."}
+{"source":"valid-09","license":"Apache-2.0","question":"I need a break.","text":"Take a moment to rest, then return when you are ready."}

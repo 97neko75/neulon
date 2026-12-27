@@ -19,3 +19,15 @@ SDK 的 nl50_fork、nl20_fork 和 nl_synth_fork 创建独立推理句柄并共�
 ~~~powershell
 python .\bench_service065.py --requests 32 --concurrency 2 --max-tokens 32
 ~~~
+
+## 0.7 对话接口
+
+POST /v7/chat 接受 messages 以及可选的 max_tokens、temperature、top_k、top_p、repetition_penalty、seed、stream 和 timeout_ms。非流式返回包含 text 的 JSON。stream 为 true 时返回 application/x-ndjson，每行包含 text、done 或 error。客户端应读取至 done 或 error。
+
+服务使用 --model50 指定 0.7 训练输出目录。示例
+
+~~~powershell
+.\neulon-server.exe --model50 .\demo075\chat --port 8713
+$body = @{ messages = @(@{ role = "user"; content = "你好" }); max_tokens = 32 } | ConvertTo-Json -Depth 5
+Invoke-RestMethod -Uri http://127.0.0.1:8713/v7/chat -Method Post -ContentType "application/json; charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($body))
+~~~

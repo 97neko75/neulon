@@ -280,6 +280,12 @@ struct Parser {
       }
     } else if (v.type == '"')
       v.val = quoted();
+    else if(v.type=='t' || v.type=='f' || v.type=='n') {
+      const char *literal=v.type=='t'?"true":v.type=='f'?"false":"null";
+      size_t len=std::strlen(literal);
+      need(s.compare(pos,len,literal)==0,"Invalid JSON literal");
+      pos+=len;v.type=literal[0]=='n'?'z':'b';v.val=literal;
+    }
     else {
       size_t a = pos;
       auto digit = [&] { return pos < s.size() && s[pos] >= '0' && s[pos] <= '9'; };

@@ -5,6 +5,9 @@
 #include "search030_cli.hpp"
 #include "real050_cli.hpp"
 #include "scale056_cli.hpp"
+#include "chat075_cli.hpp"
+#include "retrieve075.hpp"
+#include "default075.hpp"
 int main(int argc, char **argv) try {
   BackendScope backend_scope;
   auto a = args(argc, argv);
@@ -23,6 +26,12 @@ int main(int argc, char **argv) try {
     if(!result) throw std::runtime_error(nl_error());
     puts(result);return 0;
   }
+  if(cmd=="chat075") return chat075_cli(a);
+  if(cmd=="search075") {
+    need(a.size()==4,"search075 INDEX.jsonl QUERY");
+    puts(retrieve075::json(retrieve075::search(retrieve075::load(a[2]),a[3])).c_str());
+    return 0;
+  }
   if(cmd=="perf50") return perf066_cli(a);
   if(cmd=="infer-stats50") return infer_stats066_cli(a);
   if(cmd=="scale-info") return scale056_cli(a);
@@ -39,7 +48,8 @@ int main(int argc, char **argv) try {
   }
   if (cmd == "--help" || cmd == "help") {
     puts("neulon-cli [chat | ask TEXT | generate TEXT | model-info]\n"
-         "  Default: bundled 050 synthetic model. --model DIR --image PNG/JPEG/BMP --audio WAV --limit N\n"
+         "  Default: bundled 075 chat if present, otherwise 050 synthetic. --model DIR --image PNG/JPEG/BMP --audio WAV --limit N\n"
+         "  chat075 MODEL MESSAGES.json|- [--temp N --stream 0|1] | search075 INDEX.jsonl QUERY\n"
          "  Legacy models: --temp T --top-k K "
          "--top-p P --penalty R\n"
          "chat: /reset /image PATH /audio PATH /clear /exit\n"
@@ -68,13 +78,12 @@ int main(int argc, char **argv) try {
   }
   bool single = cmd == "ask" || cmd == "generate";
   need(!single || a.size() > 2, "Provide a prompt");
-  string folder = join(assets(), "demo50/model-example"), image, audio;
+  string folder = default_model075(), image, audio;
   nl_options opt{48, 24, 0, .9f, 1.08f, cmd == "generate", 0};
-  bool legacy_sampling=false;
+  nl070_chat_options chatopt;nl070_chat_defaults(&chatopt);
+  chatopt.temperature=0;chatopt.repetition_penalty=1;
   for (size_t i = single ? 3 : 2; i < a.size(); i++) {
     auto key = a[i], val = take(a, i);
-    if(key=="--temp" || key=="--top-k" || key=="--top-p" || key=="--penalty")
-      legacy_sampling=true;
     if (key == "--model")
       folder = val;
     else if (key == "--image")
@@ -82,15 +91,17 @@ int main(int argc, char **argv) try {
     else if (key == "--audio")
       audio = val;
     else if (key == "--limit")
-      opt.max_tokens = integer(val, 1, 2048);
+      chatopt.max_tokens=opt.max_tokens = integer(val, 1, 2048);
     else if (key == "--temp")
-      opt.temperature = real(val);
+      chatopt.temperature=opt.temperature = real(val);
     else if (key == "--top-k")
-      opt.top_k = integer(val, 1, 4096);
+      chatopt.top_k=opt.top_k = integer(val, 1, 4096);
     else if (key == "--top-p")
-      opt.top_p = real(val);
+      chatopt.top_p=opt.top_p = real(val);
     else if (key == "--penalty")
-      opt.penalty = real(val);
+      chatopt.repetition_penalty=opt.penalty = real(val);
+    else if (key == "--seed")
+      chatopt.seed=uint32_t(integer(val,0,INT_MAX));
     else
       throw std::runtime_error("Unknown option " + key);
   }
@@ -102,8 +113,7 @@ int main(int argc, char **argv) try {
     m50.reset(nl50_open(folder.c_str()));
     if(!m50) throw std::runtime_error(nl_error());
     need(cmd!="generate","Raw generation requires a legacy --model DIR");
-    need(!legacy_sampling,"Sampling options require a legacy --model DIR");
-    need(opt.max_tokens<=512,"050 supports at most 512 tokens");
+    need(chatopt.max_tokens<=512,"050 supports at most 512 tokens");
   } else m=load_model(folder);
   if (cmd == "model-info") {
     puts(is50?nl50_info(m50.get()):nl_info(m.get()));
@@ -175,7 +185,7 @@ int main(int argc, char **argv) try {
           messages.push_back({"assistant",turn.second.c_str()});
         }
         messages.push_back({"user",prompt.c_str()});
-        result=nl50_complete(m50.get(),messages.data(),int(messages.size()),opt.max_tokens);
+        result=nl070_chat(m50.get(),messages.data(),int(messages.size()),&chatopt,nullptr,nullptr,nullptr);
       }
       if(!result) {
         fprintf(stderr,"%s\n",nl_error());

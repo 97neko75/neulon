@@ -15,6 +15,7 @@
 #include "real050.hpp"
 #include "checkpoint050.hpp"
 #include "train050.hpp"
+#include "language075.hpp"
 static thread_local std::string last_error;
 template <class F, class R> static R guard(F fn, R failure) noexcept {
   try {
@@ -27,7 +28,7 @@ template <class F, class R> static R guard(F fn, R failure) noexcept {
   }
   return failure;
 }
-const char *nl_version() { return "0.6.12-alpha"; }
+const char *nl_version() { return "0.7.5-alpha"; }
 const char *nl_error() { return last_error.c_str(); }
 nl_model *nl_open(const char *path) {
   return guard(
@@ -409,6 +410,44 @@ const char *nl50_complete_ex(nl50 *m,const nl20_message *messages,int count,int 
 }
 const char *nl50_complete(nl50 *m,const nl20_message *messages,int count,int limit) {
   return nl50_complete_ex(m,messages,count,limit,nullptr,nullptr);
+}
+void nl070_train_defaults(nl070_train_options *o) {
+  if(o) *o={sizeof(*o),3,97,4,128,20,0,0,.001f,"micro",nullptr,nullptr};
+}
+int nl070_train(const char *mode,const char *data,const char *dir,const nl070_train_options *o) {
+  return guard([&] {
+    util::need(mode && data && dir && o && o->size==sizeof(*o),"Invalid 075 training arguments");
+    lang075::Options v;
+    v.profile=o->profile?o->profile:"micro";v.init=o->init?o->init:"";
+    v.validation=o->validation?o->validation:"";v.epochs=o->epochs;v.seed=o->seed;
+    v.accum=o->accumulation;v.context=o->context;v.warmup=o->warmup;
+    v.patience=o->patience;v.limit=o->limit_epochs;v.lr=o->lr;
+    lang075::run(mode,data,dir,v);return 0;
+  },-1);
+}
+void nl070_chat_defaults(nl070_chat_options *o) {
+  if(o) *o={sizeof(*o),97,128,40,.7f,.9f,1.05f};
+}
+const char *nl070_chat(nl50 *m,const nl20_message *messages,int count,
+                       const nl070_chat_options *o,nl070_stream_fn stream,
+                       nl50_cancel_fn cancel,void *user) {
+  return guard([&]()->const char * {
+    util::need(m && messages && count>=1 && count<=128 && o && o->size==sizeof(*o),
+               "Invalid 075 chat arguments");
+    uni20::Options opt{o->max_tokens,o->top_k,o->temperature,o->top_p,o->repetition_penalty,o->seed};
+    uni20::check_options(opt);std::vector<uni20::Message> ms;
+    for(int i=0;i<count;i++) {
+      util::need(messages[i].role && messages[i].content,"Invalid message");
+      ms.push_back({messages[i].role,messages[i].content});
+    }
+    std::function<bool()> stop;
+    if(cancel) stop=[&] {return cancel(user)!=0;};
+    auto &model=*m->model;
+    auto text=model.generate_messages(model.image_prefix(nullptr),ms,opt.max_tokens,
+                                     nullptr,stop,nullptr,&opt,stream,user);
+    m->result="{\"text\":"+util::quote(text)+"}";
+    return m->result.c_str();
+  },(const char *)nullptr);
 }
 const char *nl50_bench(nl50 *m,const char *prompt,int limit,int warmup,int iterations) {
   return guard([&]()->const char * {

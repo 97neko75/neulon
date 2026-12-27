@@ -2,10 +2,13 @@
 #include "train20_cli.hpp"
 #include "train030_cli.hpp"
 #include "real050_cli.hpp"
+#include "language075_cli.hpp"
 #include <climits>
 int main(int argc, char **argv) try {
   BackendScope backend_scope;
   auto a = args(argc, argv);
+  if(a.size()>1 && (a[1]=="help075" || a[1]=="pretrain075" || a[1]=="sft075" ||
+      a[1]=="resume075" || a[1]=="eval-pretrain075" || a[1]=="eval-sft075")) return train075_cli(a);
   if(a.size()>1 && (a[1]=="init50" || a[1]=="train50" || a[1]=="resume50" || a[1]=="eval50")) {
     int rc=real50_train_cli(a);
     if(std::getenv("NEULON_GPU_STATS")) {
@@ -23,7 +26,8 @@ int main(int argc, char **argv) try {
   }
   if(a.size()>1 && (a[1]=="train20" || a[1]=="resume20" || a[1]=="eval20")) return train20_cli(a);
   if (a.size() == 1 || a[1] == "--help") {
-    puts("neulon-train train|resume|eval CORPUS MODEL_DIR [--profile av16-micro|av16-small|av16-1m|av16-3m]\n"
+    puts("0.7: help075 for pretraining and dialogue tuning\n"
+         "neulon-train train|resume|eval CORPUS MODEL_DIR [--profile av16-micro|av16-small|av16-1m|av16-3m]\n"
          "neulon-train synth|synth-resume|synth-eval CORPUS MODEL_DIR [--profile micro|small|1m] [--side N] [--codes N]\n"
          "train20|resume20|eval20 CORPUS MODEL_DIR [--validation FILE] [--profile micro|small|1m|3m]\n"
          "train30|resume30|eval30 CORPUS|- MODEL_DIR [--pairs FILE] [--validation FILE] [--pair-validation FILE]\n"

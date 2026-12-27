@@ -1,0 +1,20 @@
+{"source": "heldout075-00", "category": "zh-qa", "messages": [{"role": "user", "content": "您好，能和我打个招呼吗？"}], "expected": ["你好！", "你好！今天想聊些什么？", "您好！"]}
+{"source": "heldout075-01", "category": "zh-qa", "messages": [{"role": "user", "content": "一年共有几个自然月？"}], "expected": ["十二个月", "一年有十二个月", "12个月"]}
+{"source": "heldout075-02", "category": "zh-qa", "messages": [{"role": "user", "content": "哪颗星是地球的天然卫星？"}], "expected": ["月球", "月球是地球的天然卫星"]}
+{"source": "heldout075-03", "category": "zh-qa", "messages": [{"role": "user", "content": "在晴朗的白天，地面为什么明亮？"}], "expected": ["太阳光照亮地球朝向太阳的一侧，所以那里是白天"]}
+{"source": "heldout075-04", "category": "zh-qa", "messages": [{"role": "user", "content": "请解释程序中的递归"}], "expected": ["递归让函数调用自身来处理更小的同类问题，并设置结束条件"]}
+{"source": "heldout075-05", "category": "zh-qa", "messages": [{"role": "user", "content": "什么情况下模型会过拟合？"}], "expected": ["模型记住训练样本的细节，却难以处理新样本"]}
+{"source": "heldout075-06", "category": "arithmetic", "messages": [{"role": "user", "content": "七加五等于多少？"}], "expected": ["十二", "12", "七加五等于十二"]}
+{"source": "heldout075-07", "category": "arithmetic", "messages": [{"role": "user", "content": "九减六等于多少？"}], "expected": ["三", "3", "九减六等于三"]}
+{"source": "heldout075-08", "category": "en-qa", "messages": [{"role": "user", "content": "How many days make up a week?"}], "expected": ["Seven", "There are seven days in a week"]}
+{"source": "heldout075-09", "category": "en-qa", "messages": [{"role": "user", "content": "What is a tensor in simple terms?"}], "expected": ["A tensor is a multidimensional array"]}
+{"source": "heldout075-10", "category": "en-qa", "messages": [{"role": "user", "content": "What does a compiler do to source code?"}], "expected": ["A compiler translates source code into another form"]}
+{"source": "heldout075-11", "category": "en-qa", "messages": [{"role": "user", "content": "Translate good night to Chinese."}], "expected": ["晚安"]}
+{"source": "heldout075-12", "category": "instruction", "messages": [{"role": "user", "content": "只输出数字三的阿拉伯数字形式。"}], "expected": ["3"]}
+{"source": "heldout075-13", "category": "instruction", "messages": [{"role": "user", "content": "请把 hello 译成中文。"}], "expected": ["你好"]}
+{"source": "heldout-memory-0", "category": "memory", "messages": [{"role": "user", "content": "我叫周雨，住在武汉。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "我叫什么？"}], "expected": ["你叫周雨"]}
+{"source": "heldout-memory-1", "category": "memory", "messages": [{"role": "user", "content": "我叫陈明，住在重庆。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "我住在哪座城市？"}], "expected": ["你住在重庆"]}
+{"source": "heldout-memory-2", "category": "memory", "messages": [{"role": "user", "content": "我喜欢游泳。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "我喜欢做什么？"}], "expected": ["你喜欢游泳"]}
+{"source": "heldout-memory-3", "category": "memory", "messages": [{"role": "user", "content": "My name is Robin. I live in Dublin."}, {"role": "assistant", "content": "Got it."}, {"role": "user", "content": "Where do I live?"}], "expected": ["You live in Dublin"]}
+{"source": "heldout-memory-4", "category": "memory", "messages": [{"role": "user", "content": "My name is Taylor."}, {"role": "assistant", "content": "Got it."}, {"role": "user", "content": "What is my name?"}], "expected": ["Your name is Taylor"]}
+{"source": "heldout-memory-5", "category": "memory", "messages": [{"role": "user", "content": "我养了一只叫团团的猫。"}, {"role": "assistant", "content": "记住了。"}, {"role": "user", "content": "我的猫叫什么？"}], "expected": ["你的猫叫团团"]}

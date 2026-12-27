@@ -336,7 +336,9 @@ struct Model50 {
   string generate_messages(T pre,const std::vector<uni20::Message> &messages,
                            int limit,int *generated_tokens=nullptr,
                            const std::function<bool()> &cancel={},
-                           perf066::Trace *trace=nullptr) {
+                           perf066::Trace *trace=nullptr,
+                           const uni20::Options *sampling=nullptr,
+                           uni20::Callback stream=nullptr,void *stream_user=nullptr) {
     struct ModeRestore {
       gpu::Mode mode=gpu::current_mode();
       ~ModeRestore() {gpu::current_mode()=mode;}
@@ -478,8 +480,11 @@ struct Model50 {
     };
     check_cancel();
     string out,carry;if(generated_tokens) *generated_tokens=0;
-    std::mt19937 rng(state.seed);uni20::Options opt;
-    bool reference_sampler=sampler067::reference();
+    uni20::Options opt=sampling?*sampling:uni20::Options{};
+    if(sampling) {opt.max_tokens=limit;uni20::check_options(opt);}
+    std::mt19937 rng(sampling?opt.seed:state.seed);
+    std::unordered_set<int> emitted;
+    bool reference_sampler=sampler067::reference() || sampling;
     sampler070::Cache candidate_cache;
     if(!reference_sampler) init_sampler();
     perf066::Clock::time_point first_token{};
@@ -491,7 +496,11 @@ struct Model50 {
       int id;
       if(reference_sampler) {
         auto choices=sampler067::choices(base->tok.pieces,carry,valid);
-        id=uni20::choose(logits->x,std::move(choices),opt,rng);
+        if(sampling && opt.penalty!=1 && !emitted.empty()) {
+          V scores=logits->x;
+          for(int prev:emitted) scores[prev]=scores[prev]<0?scores[prev]*opt.penalty:scores[prev]/opt.penalty;
+          id=uni20::choose(scores,std::move(choices),opt,rng);
+        } else id=uni20::choose(logits->x,std::move(choices),opt,rng);
       } else if(carry.empty()) id=sampler067::greedy(logits->x,*initial_choices);
       else {
         const auto &choices=candidate_cache.get(base->tok.pieces,carry,valid);
@@ -505,7 +514,11 @@ struct Model50 {
       if(trace) ++trace->tokens;
       if(generated_tokens) ++*generated_tokens;
       string bytes=carry+base->tok.pieces[id];size_t n=0;
-      need(uni20::prefix(bytes,n),"Invalid generated UTF-8");out+=bytes.substr(0,n);carry=bytes.substr(n);
+      need(uni20::prefix(bytes,n),"Invalid generated UTF-8");
+      string chunk=bytes.substr(0,n);out+=chunk;carry=bytes.substr(n);
+      if(sampling) emitted.insert(id);
+      if(stream && !chunk.empty() && stream(chunk.c_str(),stream_user))
+        throw std::runtime_error("Request cancelled");
       if(step+1<limit) logits=next(id);
     }
     sampler_hits+=candidate_cache.hits;sampler_misses+=candidate_cache.misses;

@@ -1,0 +1,15 @@
+OpenAssistant OASST1
+Copyright and attribution belong to the OpenAssistant contributors.
+Dataset https://huggingface.co/datasets/OpenAssistant/oasst1
+Project https://github.com/LAION-AI/Open-Assistant
+License Apache-2.0 as declared by the dataset publisher.
+License text https://www.apache.org/licenses/LICENSE-2.0
+
+Source file 2023-04-12_oasst_ready.trees.jsonl.gz
+SHA-256 2a9a8fd343e9b28e04a895a669d3253f82d93e9c174d440199ae19d5fafbdff7
+Converted with prepare_oasst075.py --zh 200 --en 300.
+One ranked alternating human path per tree, at most six messages.
+The script limits message size, removes synthetic or rejected messages, and
+splits by a deterministic hash of the tree ID. Text files join the turns.
+These are selected and transformed excerpts of the upstream dataset.
+Train 454, validation 20, test 26 trees.

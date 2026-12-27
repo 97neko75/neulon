@@ -1,4 +1,4 @@
-# neulon C ABI 0.6.12-alpha
+# neulon C ABI 0.7.5-alpha
 
 接口使用 UTF-8 字符串、C 调用约定和 32 位 int、float。DLL 与程序置于同目录。句柄不可跨线程并发调用，也不可在执行期间关闭。失败时检查空指针或负值，然后读取同线程的 `nl_error()`。DLL 返回的字符串由 DLL 管理。
 
@@ -104,3 +104,11 @@ nl50_profile 返回 CPU/Vulkan 对比 JSON。可选策略路径仅在输出一�
 ## KV 查询
 
 `uint64_t nl50_cache_bytes(nl50 *model)` 返回当前句柄的 KV 分配字节数。空句柄返回零并设置错误信息。句柄遵循原有的单会话调用约定。
+
+## 0.7 语言训练和聊天
+
+调用 nl070_train_defaults 初始化 nl070_train_options，再修改字段。nl070_train 支持 pretrain、sft、resume、eval-pretrain 和 eval-sft。训练数据为 UTF-8 JSONL。resume 必须提供与原训练相同的文件和验证集。成功返回 0，失败返回 -1 并设置 nl_error。调用同步执行。
+
+用 nl50_open 打开训练输出或 best 目录，使用 nl070_chat_defaults 初始化聊天选项。nl070_chat 接收交替排列的消息，可在开头添加 system，最后一条应为 user。temperature 为 0 时使用贪心。回调为 NULL 时只返回结果，非空时逐段接收完整 UTF-8 内容。回调或取消函数返回非零会终止生成。结果归模型句柄所有，下次调用前请复制。失败返回 NULL。
+
+示例源码位于 chat075_example.c。每个句柄同一时间只由一个线程使用。

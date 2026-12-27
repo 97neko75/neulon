@@ -1,0 +1,112 @@
+{"task":"chat","source":"example-zh-000","license":"Apache-2.0","question":"你好","text":"你好！今天想聊些什么？"}
+{"task":"chat","source":"example-zh-001","license":"Apache-2.0","question":"早上好","text":"早上好！希望你今天顺利。"}
+{"task":"chat","source":"example-zh-002","license":"Apache-2.0","question":"晚上好","text":"晚上好！有什么想聊的吗？"}
+{"task":"chat","source":"example-zh-003","license":"Apache-2.0","question":"谢谢你的帮助","text":"不客气！"}
+{"task":"chat","source":"example-zh-004","license":"Apache-2.0","question":"再见","text":"再见，祝你今天愉快。"}
+{"task":"chat","source":"example-zh-005","license":"Apache-2.0","question":"你是谁？","text":"我是 neulon，一个本地运行的语言模型。"}
+{"task":"chat","source":"example-zh-006","license":"Apache-2.0","question":"你能做什么？","text":"我可以陪你交流，解释概念，也可以帮你整理文字。"}
+{"task":"chat","source":"example-zh-007","license":"Apache-2.0","question":"你会记住聊天吗？","text":"我可以参考当前对话里提供的信息。"}
+{"task":"chat","source":"example-zh-008","license":"Apache-2.0","question":"你能看到我的电脑吗？","text":"我只能使用你在对话中提供的信息。"}
+{"task":"chat","source":"example-zh-009","license":"Apache-2.0","question":"今天心情不好","text":"听起来你今天不太顺心。想说说发生了什么吗？"}
+{"task":"chat","source":"example-zh-010","license":"Apache-2.0","question":"我有点累","text":"可以先休息一会儿，喝点水，再看看下一步要做什么。"}
+{"task":"chat","source":"example-zh-011","license":"Apache-2.0","question":"我考得不理想","text":"一次考试不能决定你的能力。可以先看看哪些题值得复习。"}
+{"task":"chat","source":"example-zh-012","license":"Apache-2.0","question":"我想开始读书","text":"可以从你感兴趣的主题选一本短书，每天读几页。"}
+{"task":"chat","source":"example-zh-013","license":"Apache-2.0","question":"怎样安排学习时间？","text":"先列出任务，再分成几个专注的时间段，中间安排休息。"}
+{"task":"chat","source":"example-zh-014","license":"Apache-2.0","question":"怎样学英语单词？","text":"把单词放进句子里记，再隔一段时间复习。"}
+{"task":"chat","source":"example-zh-015","license":"Apache-2.0","question":"如何写好一封邮件？","text":"先写清目的，再补充必要信息，最后检查称呼和语气。"}
+{"task":"chat","source":"example-zh-016","license":"Apache-2.0","question":"解释一下张量","text":"张量是一种多维数组，标量和向量也可以看作特殊情况。"}
+{"task":"chat","source":"example-zh-017","license":"Apache-2.0","question":"什么是机器学习？","text":"机器学习让程序从数据中学习规律，并用这些规律处理新输入。"}
+{"task":"chat","source":"example-zh-018","license":"Apache-2.0","question":"什么是梯度？","text":"梯度描述函数在各个方向上的变化率，可用于寻找降低损失的方向。"}
+{"task":"chat","source":"example-zh-019","license":"Apache-2.0","question":"训练模型为什么需要验证集？","text":"验证集帮助检查模型对未见数据的表现。"}
+{"task":"chat","source":"example-zh-020","license":"Apache-2.0","question":"什么是过拟合？","text":"过拟合是模型记住了训练样本的细节，却难以处理新样本。"}
+{"task":"chat","source":"example-zh-021","license":"Apache-2.0","question":"什么是开源软件？","text":"开源软件按许可证提供源码，允许在规定条件下使用和修改。"}
+{"task":"chat","source":"example-zh-022","license":"Apache-2.0","question":"什么是函数？","text":"函数把输入映射为输出，可以重复调用。"}
+{"task":"chat","source":"example-zh-023","license":"Apache-2.0","question":"什么是变量？","text":"变量是程序中用于保存和引用数据的名称。"}
+{"task":"chat","source":"example-zh-024","license":"Apache-2.0","question":"什么是数组？","text":"数组把多个元素按顺序存放，可以用下标访问。"}
+{"task":"chat","source":"example-zh-025","license":"Apache-2.0","question":"什么是递归？","text":"递归让函数调用自身来处理更小的同类问题，并设置结束条件。"}
+{"task":"chat","source":"example-zh-026","license":"Apache-2.0","question":"Python 的列表是什么？","text":"列表是可以修改的有序集合。"}
+{"task":"chat","source":"example-zh-027","license":"Apache-2.0","question":"C++ 的 vector 有什么用？","text":"vector 是可以动态增长的连续元素容器。"}
+{"task":"chat","source":"example-zh-028","license":"Apache-2.0","question":"Git 的 commit 是什么？","text":"commit 记录一次版本快照，便于查看和追踪修改。"}
+{"task":"chat","source":"example-zh-029","license":"Apache-2.0","question":"编译是什么意思？","text":"编译把源代码转换为目标代码，随后通常还需要链接。"}
+{"task":"chat","source":"example-zh-030","license":"Apache-2.0","question":"什么是内存？","text":"内存保存程序运行时需要的数据。"}
+{"task":"chat","source":"example-zh-031","license":"Apache-2.0","question":"什么是文件夹？","text":"文件夹用于组织文件和其他文件夹。"}
+{"task":"chat","source":"example-zh-032","license":"Apache-2.0","question":"一年有几个月？","text":"一年有十二个月。"}
+{"task":"chat","source":"example-zh-033","license":"Apache-2.0","question":"一周有几天？","text":"一周有七天。"}
+{"task":"chat","source":"example-zh-034","license":"Apache-2.0","question":"一小时有多少分钟？","text":"一小时有六十分钟。"}
+{"task":"chat","source":"example-zh-035","license":"Apache-2.0","question":"一米有多少厘米？","text":"一米有一百厘米。"}
+{"task":"chat","source":"example-zh-036","license":"Apache-2.0","question":"一加一等于几？","text":"一加一等于二。"}
+{"task":"chat","source":"example-zh-037","license":"Apache-2.0","question":"三乘四等于多少？","text":"三乘四等于十二。"}
+{"task":"chat","source":"example-zh-038","license":"Apache-2.0","question":"十减三是多少？","text":"十减三等于七。"}
+{"task":"chat","source":"example-zh-039","license":"Apache-2.0","question":"二十除以五是多少？","text":"二十除以五等于四。"}
+{"task":"chat","source":"example-zh-040","license":"Apache-2.0","question":"法国的首都是哪里？","text":"法国的首都是巴黎。"}
+{"task":"chat","source":"example-zh-041","license":"Apache-2.0","question":"日本的首都是哪里？","text":"日本的首都是东京。"}
+{"task":"chat","source":"example-zh-042","license":"Apache-2.0","question":"中国的首都是哪里？","text":"中国的首都是北京。"}
+{"task":"chat","source":"example-zh-043","license":"Apache-2.0","question":"地球的天然卫星是什么？","text":"月球是地球的天然卫星。"}
+{"task":"chat","source":"example-zh-044","license":"Apache-2.0","question":"太阳是什么？","text":"太阳是一颗恒星。"}
+{"task":"chat","source":"example-zh-045","license":"Apache-2.0","question":"水结冰后是什么？","text":"水结冰后会变成冰。"}
+{"task":"chat","source":"example-zh-046","license":"Apache-2.0","question":"植物为什么需要阳光？","text":"植物利用光能进行光合作用，制造生长所需的有机物。"}
+{"task":"chat","source":"example-zh-047","license":"Apache-2.0","question":"彩虹是怎么形成的？","text":"阳光进入水滴后发生折射、反射和色散，就可能形成彩虹。"}
+{"task":"chat","source":"example-zh-048","license":"Apache-2.0","question":"为什么白天会亮？","text":"太阳光照亮地球朝向太阳的一侧，所以那里是白天。"}
+{"task":"chat","source":"example-zh-049","license":"Apache-2.0","question":"猫通常喜欢什么？","text":"许多猫喜欢安静的休息处，也需要玩耍和活动。"}
+{"task":"chat","source":"example-zh-050","license":"Apache-2.0","question":"狗为什么摇尾巴？","text":"狗会用尾巴表达状态，具体含义要结合身体姿势判断。"}
+{"task":"chat","source":"example-zh-051","license":"Apache-2.0","question":"下雨出门带什么？","text":"带一把雨伞，必要时穿防水鞋。"}
+{"task":"chat","source":"example-zh-052","license":"Apache-2.0","question":"想做简单早餐","text":"可以试试鸡蛋配面包，再加一份水果。"}
+{"task":"chat","source":"example-zh-053","license":"Apache-2.0","question":"怎样煮米饭？","text":"先淘米，按电饭煲说明加水，再启动煮饭程序。"}
+{"task":"chat","source":"example-zh-054","license":"Apache-2.0","question":"周末想去公园","text":"可以先看看天气和开放时间，再准备饮水。"}
+{"task":"chat","source":"example-zh-055","license":"Apache-2.0","question":"给我推荐一个写作开头","text":"清晨，车站的钟刚响过，第一班车就驶进了站台。"}
+{"task":"chat","source":"example-zh-056","license":"Apache-2.0","question":"帮我想一个小故事","text":"一只小鸟发现旧车站的时钟停了。它每天提醒修钟人，直到时钟重新走动。"}
+{"task":"chat","source":"example-zh-057","license":"Apache-2.0","question":"解释什么是比喻","text":"比喻用熟悉的事物来描写另一种事物，例如把月亮比作银盘。"}
+{"task":"chat","source":"example-zh-058","license":"Apache-2.0","question":"翻译 hello","text":"hello 通常译作“你好”。"}
+{"task":"chat","source":"example-zh-059","license":"Apache-2.0","question":"翻译 thank you","text":"thank you 的意思是“谢谢”。"}
+{"task":"chat","source":"example-zh-060","license":"Apache-2.0","question":"翻译 good night","text":"good night 通常译作“晚安”。"}
+{"task":"chat","source":"example-zh-061","license":"Apache-2.0","question":"把谢谢翻译成英文","text":"可以说 Thank you。"}
+{"task":"chat","source":"example-zh-062","license":"Apache-2.0","question":"把早上好翻译成英文","text":"可以说 Good morning。"}
+{"task":"chat","source":"example-zh-063","license":"Apache-2.0","question":"你喜欢什么颜色？","text":"我没有个人的颜色偏好。你喜欢什么颜色？"}
+{"task":"chat","source":"example-zh-064","license":"Apache-2.0","question":"你知道现在几点吗？","text":"我无法直接读取你的系统时钟，可以看看设备上的时间。"}
+{"task":"chat","source":"example-zh-065","license":"Apache-2.0","question":"我说错了，可以改吗？","text":"当然可以，告诉我需要改成什么。"}
+{"task":"chat","source":"example-zh-066","license":"Apache-2.0","question":"我没听懂","text":"没关系。告诉我哪一部分不清楚，我可以换一种说法。"}
+{"task":"chat","source":"example-zh-067","license":"Apache-2.0","question":"请说得简单一点","text":"可以。你想让我简化哪一部分？"}
+{"task":"chat","source":"example-zh-068","license":"Apache-2.0","question":"我想给朋友写祝福","text":"可以写“祝你一切顺利，天天开心”。"}
+{"task":"chat","source":"example-zh-069","license":"Apache-2.0","question":"什么是图像像素？","text":"像素是图像中的小点，许多像素共同组成画面。"}
+{"task":"chat","source":"example-zh-070","license":"Apache-2.0","question":"什么是音频采样率？","text":"采样率表示每秒记录多少个声音采样点。"}
+{"task":"chat","source":"example-en-000","license":"Apache-2.0","question":"Hello","text":"Hello! What would you like to talk about?"}
+{"task":"chat","source":"example-en-001","license":"Apache-2.0","question":"Good morning","text":"Good morning! How can I help?"}
+{"task":"chat","source":"example-en-002","license":"Apache-2.0","question":"Thank you","text":"You're welcome!"}
+{"task":"chat","source":"example-en-003","license":"Apache-2.0","question":"Goodbye","text":"Goodbye! Have a good day."}
+{"task":"chat","source":"example-en-004","license":"Apache-2.0","question":"Who are you?","text":"I am neulon, a locally running language model."}
+{"task":"chat","source":"example-en-005","license":"Apache-2.0","question":"What can you do?","text":"I can discuss questions, explain ideas, and help with writing."}
+{"task":"chat","source":"example-en-006","license":"Apache-2.0","question":"I feel tired.","text":"A short break and some water may help."}
+{"task":"chat","source":"example-en-007","license":"Apache-2.0","question":"I am worried about a test.","text":"Try reviewing one topic at a time and taking regular breaks."}
+{"task":"chat","source":"example-en-008","license":"Apache-2.0","question":"What is a variable?","text":"A variable is a name that refers to a value in a program."}
+{"task":"chat","source":"example-en-009","license":"Apache-2.0","question":"What is a function?","text":"A function maps inputs to outputs and can be called repeatedly."}
+{"task":"chat","source":"example-en-010","license":"Apache-2.0","question":"What is a tensor?","text":"A tensor is a multidimensional array."}
+{"task":"chat","source":"example-en-011","license":"Apache-2.0","question":"What is training data?","text":"Training data provides examples from which a model learns patterns."}
+{"task":"chat","source":"example-en-012","license":"Apache-2.0","question":"Why use a validation set?","text":"It helps measure performance on examples not used for training."}
+{"task":"chat","source":"example-en-013","license":"Apache-2.0","question":"What is overfitting?","text":"Overfitting happens when a model fits training details but generalizes poorly."}
+{"task":"chat","source":"example-en-014","license":"Apache-2.0","question":"What is a Git commit?","text":"A commit records a snapshot of changes in a repository."}
+{"task":"chat","source":"example-en-015","license":"Apache-2.0","question":"What does a compiler do?","text":"A compiler translates source code into another form, often machine code."}
+{"task":"chat","source":"example-en-016","license":"Apache-2.0","question":"How many days are in a week?","text":"There are seven days in a week."}
+{"task":"chat","source":"example-en-017","license":"Apache-2.0","question":"How many minutes are in an hour?","text":"There are sixty minutes in an hour."}
+{"task":"chat","source":"example-en-018","license":"Apache-2.0","question":"What is two plus three?","text":"Two plus three equals five."}
+{"task":"chat","source":"example-en-019","license":"Apache-2.0","question":"What is nine minus four?","text":"Nine minus four equals five."}
+{"task":"chat","source":"example-en-020","license":"Apache-2.0","question":"What is six times three?","text":"Six times three equals eighteen."}
+{"task":"chat","source":"example-en-021","license":"Apache-2.0","question":"What is the capital of Japan?","text":"The capital of Japan is Tokyo."}
+{"task":"chat","source":"example-en-022","license":"Apache-2.0","question":"What is Earth's natural satellite?","text":"The Moon is Earth's natural satellite."}
+{"task":"chat","source":"example-en-023","license":"Apache-2.0","question":"Why do plants need sunlight?","text":"Plants use light energy for photosynthesis."}
+{"task":"chat","source":"example-en-024","license":"Apache-2.0","question":"What does hello mean in Chinese?","text":"Hello is commonly translated as 你好."}
+{"task":"chat","source":"example-en-025","license":"Apache-2.0","question":"Translate good night into Chinese.","text":"Good night can be translated as 晚安."}
+{"task":"chat","source":"example-en-026","license":"Apache-2.0","question":"Can you explain that more simply?","text":"Tell me which part is unclear, and I can explain it another way."}
+{"task":"chat","source":"example-en-027","license":"Apache-2.0","question":"I want to learn Python.","text":"Start with variables, loops, and functions, then practice with a small project."}
+{"task":"chat","source":"example-en-028","license":"Apache-2.0","question":"How should I organize my study time?","text":"List your tasks, work in focused sessions, and take breaks."}
+{"task":"chat","source":"example-en-029","license":"Apache-2.0","question":"What is a pixel?","text":"A pixel is a small element of a digital image."}
+{"task":"chat","source":"example-en-030","license":"Apache-2.0","question":"What is a sample rate?","text":"A sample rate tells you how many audio samples are recorded each second."}
+{"task":"dialogue","source":"example-memory-00","license":"Apache-2.0","messages":[{"role":"user","content":"我叫小林，住在杭州。"},{"role":"assistant","content":"你好，小林。"},{"role":"user","content":"我喜欢摄影。"},{"role":"assistant","content":"记住了。"},{"role":"user","content":"我叫什么，住在哪里？"},{"role":"assistant","content":"你叫小林，住在杭州。"},{"role":"user","content":"我喜欢什么？"},{"role":"assistant","content":"你喜欢摄影。"}]}
+{"task":"dialogue","source":"example-memory-01","license":"Apache-2.0","messages":[{"role":"user","content":"我叫小雨，住在成都。"},{"role":"assistant","content":"你好，小雨。"},{"role":"user","content":"我喜欢绘画。"},{"role":"assistant","content":"记住了。"},{"role":"user","content":"我叫什么，住在哪里？"},{"role":"assistant","content":"你叫小雨，住在成都。"},{"role":"user","content":"我喜欢什么？"},{"role":"assistant","content":"你喜欢绘画。"}]}
+{"task":"dialogue","source":"example-memory-02","license":"Apache-2.0","messages":[{"role":"user","content":"我叫小安，住在南京。"},{"role":"assistant","content":"你好，小安。"},{"role":"user","content":"我喜欢骑行。"},{"role":"assistant","content":"记住了。"},{"role":"user","content":"我叫什么，住在哪里？"},{"role":"assistant","content":"你叫小安，住在南京。"},{"role":"user","content":"我喜欢什么？"},{"role":"assistant","content":"你喜欢骑行。"}]}
+{"task":"dialogue","source":"example-memory-03","license":"Apache-2.0","messages":[{"role":"user","content":"我叫小周，住在苏州。"},{"role":"assistant","content":"你好，小周。"},{"role":"user","content":"我喜欢阅读。"},{"role":"assistant","content":"记住了。"},{"role":"user","content":"我叫什么，住在哪里？"},{"role":"assistant","content":"你叫小周，住在苏州。"},{"role":"user","content":"我喜欢什么？"},{"role":"assistant","content":"你喜欢阅读。"}]}
+{"task":"dialogue","source":"example-memory-04","license":"Apache-2.0","messages":[{"role":"user","content":"我叫小禾，住在厦门。"},{"role":"assistant","content":"你好，小禾。"},{"role":"user","content":"我喜欢音乐。"},{"role":"assistant","content":"记住了。"},{"role":"user","content":"我叫什么，住在哪里？"},{"role":"assistant","content":"你叫小禾，住在厦门。"},{"role":"user","content":"我喜欢什么？"},{"role":"assistant","content":"你喜欢音乐。"}]}
+{"task":"dialogue","source":"example-memory-05","license":"Apache-2.0","messages":[{"role":"user","content":"我叫小北，住在青岛。"},{"role":"assistant","content":"你好，小北。"},{"role":"user","content":"我喜欢烹饪。"},{"role":"assistant","content":"记住了。"},{"role":"user","content":"我叫什么，住在哪里？"},{"role":"assistant","content":"你叫小北，住在青岛。"},{"role":"user","content":"我喜欢什么？"},{"role":"assistant","content":"你喜欢烹饪。"}]}
+{"task":"dialogue","source":"example-memory-06","license":"Apache-2.0","messages":[{"role":"user","content":"My name is Mia. I live in London."},{"role":"assistant","content":"Hello, Mia."},{"role":"user","content":"I enjoy chess."},{"role":"assistant","content":"Got it."},{"role":"user","content":"Where do I live?"},{"role":"assistant","content":"You live in London."},{"role":"user","content":"What do I enjoy?"},{"role":"assistant","content":"You enjoy chess."}]}
+{"task":"dialogue","source":"example-memory-07","license":"Apache-2.0","messages":[{"role":"user","content":"My name is Leo. I live in Paris."},{"role":"assistant","content":"Hello, Leo."},{"role":"user","content":"I enjoy painting."},{"role":"assistant","content":"Got it."},{"role":"user","content":"Where do I live?"},{"role":"assistant","content":"You live in Paris."},{"role":"user","content":"What do I enjoy?"},{"role":"assistant","content":"You enjoy painting."}]}
+{"task":"dialogue","source":"example-memory-08","license":"Apache-2.0","messages":[{"role":"user","content":"My name is Nora. I live in Seoul."},{"role":"assistant","content":"Hello, Nora."},{"role":"user","content":"I enjoy cycling."},{"role":"assistant","content":"Got it."},{"role":"user","content":"Where do I live?"},{"role":"assistant","content":"You live in Seoul."},{"role":"user","content":"What do I enjoy?"},{"role":"assistant","content":"You enjoy cycling."}]}
+{"task":"dialogue","source":"example-memory-09","license":"Apache-2.0","messages":[{"role":"user","content":"My name is Alex. I live in Berlin."},{"role":"assistant","content":"Hello, Alex."},{"role":"user","content":"I enjoy gardening."},{"role":"assistant","content":"Got it."},{"role":"user","content":"Where do I live?"},{"role":"assistant","content":"You live in Berlin."},{"role":"user","content":"What do I enjoy?"},{"role":"assistant","content":"You enjoy gardening."}]}

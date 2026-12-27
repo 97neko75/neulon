@@ -1,64 +1,71 @@
-# neulon 0.6.12-alpha 精简源码
+# neulon 0.7.5-alpha
 
-neulon 是语言、图像和音频深度学习框架。源码提供 Windows 图形客户端、命令行、训练器、本地 HTTP 服务和 C ABI 动态库，支持 CPU 与可选 Vulkan 后端。
+neulon 是支持语言、图像和音频的 C++ 深度学习框架。此版在 0.6.12 基础上加入文本预训练、对话微调、独立评估和对话流式输出。原有多模态模型、CPU 和可选 Vulkan 后端继续保留。
 
-本包清理了历史示例权重、旧训练数据、重复脚本和过时的发布记录。当前合成示例和实际构建所需源码、测试、许可证均保留。旧模型格式的加载接口仍可使用，调用时请提供自己的模型目录。
+**当前模型能力仍处于实验阶段。** 随包对话模型从小型原创练习训练，公开留出集表现不足，适合验证流程。另附使用公开数据训练的通用对照模型。图像和音频示例仍主要使用合成数据。请用独立测试集评估自己的模型。
 
-## Windows 构建
+## 本版内容
 
-准备 MinGW-w64 的 GCC/G++、CMake 3.20 以上和 Ninja。运行 Python 测试需要 Python 3。无需安装 Visual Studio。Vulkan 构建还需要 Vulkan SDK 头文件，运行时需要支持 Vulkan 的显卡驱动。
+| 阶段 | 已实现 |
+|---|---|
+| 0.7.0 | 固定生成评估，按类别统计匹配率、空输出和重复答案 |
+| 0.7.1 | UTF-8 JSONL 校验、去重、按来源划分数据，跨语料采样训练分词器 |
+| 0.7.2 | 流式读取文本预训练、梯度累积与裁剪、预热和余弦学习率 |
+| 0.7.3 | 多轮对话微调，只对助手回复计算损失，支持校验、最佳检查点和续训 |
+| 0.7.4 | 对话采样、UTF-8 流式输出、GUI 和本地 HTTP API、C SDK |
+| 0.7.5 | 数据示例、本地资料检索、端到端测试、模型评估与 Windows 发布构建 |
 
-在源码根目录打开 PowerShell。
+## Windows 编译
+
+准备 MinGW-w64 的 GCC/G++、CMake 3.20 以上和 Ninja。无需 Visual Studio。Python 3 用于数据准备和部分测试。Vulkan 构建另需 Vulkan SDK 头文件，运行时需显卡驱动支持 Vulkan。
 
 ~~~powershell
 .\build.cmd
-# 可选 Vulkan 版本
+# 可选 Vulkan 版
 .\build-vulkan.cmd
 ~~~
 
-脚本编译、运行 CTest 并安装到 `portable-cpu` 或 `portable-vulkan`。在对应目录运行 `neulon.exe`。如果没有 Python，依赖 Python 的测试会被跳过。
+脚本执行构建、CTest 和安装，输出到 portable-cpu 或 portable-vulkan。预编译包可直接在解压目录运行。Vulkan 是否加速请在本机用 vk-bench 实测。
 
-## 程序
-
-| 文件 | 用途 |
+| 程序 | 用途 |
 |---|---|
-| `neulon.exe` | Windows 图形客户端 |
-| `neulon-cli.exe` | 对话、推理、模型检查和性能测试 |
-| `neulon-train.exe` | 训练、续训和评估 |
-| `neulon-server.exe` | 仅监听本机回环的 HTTP 服务 |
-| `neulon.dll` | C ABI 框架接口 |
+| neulon.exe | Windows 图形客户端 |
+| neulon-cli.exe | 对话、模型信息与性能测试 |
+| neulon-train.exe | 训练、续训与评估 |
+| neulon-server.exe | 仅监听本机的 HTTP 服务 |
+| neulon.dll | C ABI 框架接口 |
 
-在便携目录运行
+## 快速体验
 
 ~~~powershell
 .\neulon-cli.exe --version
-.\neulon-cli.exe model-info
-.\neulon-cli.exe chat
-.\neulon-cli.exe predict50 demo50/model-example caption demo50/samples/valid-0.png
-.\neulon-train.exe train50 demo50/samples/train.jsonl my-model --epochs 2 --validation demo50/samples/valid.jsonl
-.\neulon-train.exe resume50 demo50/samples/train.jsonl my-model --validation demo50/samples/valid.jsonl
-.\neulon-server.exe --model50 my-model
+.\neulon-cli.exe chat --model .\demo075\chat
+.\neulon-cli.exe chat075 .\demo075\chat .\examples\language075\messages.json --temp 0.7 --stream 1
+.\neulon-server.exe --model50 .\demo075\chat --port 8713
+.\check-lite.cmd
 ~~~
 
-未指定模型时，图形客户端、普通聊天 CLI 和服务使用 `demo50/model-example`。该模型只在合成色块、正弦音和少量模板对话上训练，不能代表真实照片、人声或通用聊天能力。使用自己的权重时可在 GUI 打开目录中的 `CURRENT`，或使用 `--model50 DIR`、`--model DIR` 等对应接口。
+GUI 在找到 demo075/chat 时默认选中「0.7 基础对话实验」，也可切换到 0.5 合成示例或打开自己的 CURRENT。CLI 和服务也优先加载 demo075/chat，缺失时回退到旧版合成示例。随包权重的训练规模和实测结果见 [模型卡](demo075/MODEL-CARD.md)。
 
-旧版模型需要显式指定。服务的 `--model`、`--synth-model`、`--model20` 分别启用对应旧接口。CLI 的旧媒体合成命令需要 `--model DIR`。原有模型文件请保留在包外。
+GUI 还提供「0.7 本地知识检索」，只从随包资料中返回匹配答案并显示来源。CLI 可指定自己的 JSONL 资料。检索模式的结果独立于神经模型。
 
-## 检查
+## 自行训练
+
+新训练必须使用尚不存在的输出目录。以下命令使用随包公开对话样本。训练需要时间，CPU 版可直接运行。
 
 ~~~powershell
-.\check-lite.cmd
-.\check.cmd
-# Vulkan 便携目录中可额外检查 GPU
-.\check-lite.cmd -Vulkan
+.\neulon-train.exe pretrain075 .\examples\oasst075\train-text.jsonl my-pre --profile small --epochs 2 --context 128 --accum 8 --lr 0.0015 --warmup 30 --validation .\examples\oasst075\valid-text.jsonl
+.\neulon-train.exe sft075 .\examples\oasst075\train-sft.jsonl my-chat --init my-pre --epochs 3 --context 128 --accum 8 --lr 0.001 --warmup 30 --validation .\examples\oasst075\valid-sft.jsonl --patience 2
+.\neulon-train.exe resume075 .\examples\oasst075\train-sft.jsonl my-chat --validation .\examples\oasst075\valid-sft.jsonl
+.\neulon-cli.exe chat --model .\my-chat\best
 ~~~
 
-## 文档
+更多数据格式、恢复规则和评估命令见 [语言训练与对话](docs/language075.md)。训练集来源和授权见 [数据说明](examples/oasst075/NOTICE.txt)。
+
+## 其他文档
 
 - [多模态训练与数据格式](docs/multimodal.md)
 - [模型规模和资源](docs/model-scaling.md)
 - [CPU 推理](docs/cpu-inference.md) · [INT8](docs/int8.md) · [上下文缓存](docs/context.md)
 - [Vulkan 后端](docs/vulkan.md) · [性能测试](docs/performance.md)
 - [本地服务](docs/service.md) · [C SDK](sdk/API.md)
-
-示例媒体由脚本生成。自建模型请使用有权使用的数据，并独立评估效果。

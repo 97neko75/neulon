@@ -21,10 +21,16 @@ def run(*args, ok=True):
     return p.stdout
 
 
-assert json.loads(run("model-info"))["format"] == "NEULM050"
+default = root / "demo075/chat"
+if not (default / "CURRENT").exists():
+    default = root / "demo50/model-example"
+default_info = json.loads(run("model-info"))
+assert default_info["format"] == "NEULM050"
+assert default_info["params"] == json.loads(run("info50", str(default)))["params"]
 assert json.loads(run("model-info", "--model", str(root / "demo50/model-example")))["format"] == "NEULM050"
 run("ask", "你好", "--limit", "2")
-run("ask", "你好", "--temp", "0.5", ok=False)
+run("ask", "你好", "--temp", "0.5", "--limit", "2")
+run("ask", "你好", "--temp", "-1", "--limit", "2", ok=False)
 with socket.socket() as sock:
     sock.bind(("127.0.0.1", 0))
     port = sock.getsockname()[1]
@@ -54,6 +60,7 @@ try:
     else:
         raise RuntimeError("Server startup timed out")
     assert status == 200 and result["format"] == "NEULM050"
+    assert result["params"] == default_info["params"]
     assert get("/v1/model")[0] == 400
     assert get("/v2/model")[0] == 400
 finally:

@@ -175,6 +175,31 @@ NL int nl50_render_ex(nl50 *model,int kind,const char *prompt,const char *output
                       nl50_cancel_fn cancel,void *user);
 NL int nl50_render(nl50 *model,int kind,const char *prompt,const char *output,int max_tokens);
 NL int nl_legacy(int argc, char **argv);
+
+/* 0.7 language training. Modes: pretrain, sft, resume, eval-pretrain,
+ * eval-sft. Fresh training writes a new 050-compatible model directory.
+ * Resume uses the saved settings; validation must match the original file. */
+typedef struct nl070_train_options {
+  uint32_t size, epochs, seed, accumulation, context, warmup, patience, limit_epochs;
+  float lr;
+  const char *profile, *init, *validation;
+} nl070_train_options;
+NL void nl070_train_defaults(nl070_train_options *options);
+NL int nl070_train(const char *mode,const char *jsonl,const char *directory,
+                   const nl070_train_options *options);
+
+/* UTF-8 chunks are valid complete code points. A nonzero callback return
+ * cancels generation. Result is handle-owned JSON, as with nl50_complete. */
+typedef struct nl070_chat_options {
+  uint32_t size, seed;
+  int max_tokens, top_k;
+  float temperature, top_p, repetition_penalty;
+} nl070_chat_options;
+typedef int (*nl070_stream_fn)(const char *chunk,void *user);
+NL void nl070_chat_defaults(nl070_chat_options *options);
+NL const char *nl070_chat(nl50 *model,const nl20_message *messages,int count,
+                          const nl070_chat_options *options,nl070_stream_fn stream,
+                          nl50_cancel_fn cancel,void *user);
 #ifdef __cplusplus
 }
 #endif

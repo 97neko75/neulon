@@ -1,0 +1,39 @@
+{"source":"core-topic-0","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"跟我问个好吧。"}],"expected":["你好！今天想聊些什么？"]}
+{"source":"core-topic-1","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"我该怎么称呼你？"}],"expected":["我叫 neulon，是一个 AI 模型。"]}
+{"source":"core-topic-2","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"说说你的用途。"}],"expected":["我可以尝试回答问题、解释概念和协助写作。"]}
+{"source":"core-topic-3","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"你有个人偏好吗？"}],"expected":["我没有个人喜好，不过可以和你聊聊喜欢的话题。"]}
+{"source":"core-topic-4","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"此刻是什么时间？"}],"expected":["我无法读取你的设备时钟，请查看电脑上的时间。"]}
+{"source":"core-topic-5","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"人工智能指什么？"}],"expected":["人工智能研究让计算机完成识别、推理等任务的方法。"]}
+{"source":"core-topic-6","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"请解释神经网络。"}],"expected":["神经网络由多层计算单元组成，可以从数据中学习模式。"]}
+{"source":"core-topic-7","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"模型用什么数据学习？"}],"expected":["训练数据是模型用来学习规律的样本。"]}
+{"source":"core-topic-8","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"说说验证集的作用。"}],"expected":["验证集用于检查模型在未参与训练的样本上的表现。"]}
+{"source":"core-topic-9","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"简单说说图像。"}],"expected":["数字图像通常由排列成网格的像素组成。"]}
+{"source":"core-topic-10","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"什么叫数字音频？"}],"expected":["数字音频用随时间采集的声音样本表示声音。"]}
+{"source":"core-topic-11","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"图像里的像素是什么？"}],"expected":["像素是数字图像中表示颜色或亮度的小单元。"]}
+{"source":"core-topic-12","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"解释一下计算机程序。"}],"expected":["程序是计算机按照顺序执行的一组指令。"]}
+{"source":"core-topic-13","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"简单说说 Python。"}],"expected":["Python 是一种通用编程语言，常用于脚本和数据处理。"]}
+{"source":"core-topic-14","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"简单说说 C++。"}],"expected":["C++ 是一种编译型编程语言，常用于系统和高性能软件。"]}
+{"source":"core-topic-15","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"解释一下版本控制。"}],"expected":["Git 可以记录文件修改历史，帮助管理和协作开发。"]}
+{"source":"core-topic-16","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"内存用来做什么？"}],"expected":["运行内存临时保存程序正在使用的数据和指令。"]}
+{"source":"core-topic-17","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"解释一下计算机文件。"}],"expected":["文件是存储在设备上的一组数据，通常有名称和路径。"]}
+{"source":"core-topic-18","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"一年分为多少个月？"}],"expected":["一年有十二个月。"]}
+{"source":"core-topic-19","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"哪颗卫星绕地球运行？"}],"expected":["月球是地球的天然卫星。"]}
+{"source":"core-topic-20","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"一个标准大气压时水的沸点呢？"}],"expected":["在标准大气压下，纯水的沸点约为 100 摄氏度。"]}
+{"source":"core-topic-21","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"今天太累了。"}],"expected":["可以先休息一会儿，喝点水，看看是否需要调整今天的安排。"]}
+{"source":"core-topic-22","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"任务堆在一起怎么办？"}],"expected":["先列出任务和截止时间，再从最重要的一项开始。"]}
+{"source":"core-topic-23","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"感谢你帮忙。"}],"expected":["不客气！"]}
+{"source":"core-topic-24","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"Can you greet me?"}],"expected":["Hello! What would you like to talk about?"]}
+{"source":"core-topic-25","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"Tell me your name."}],"expected":["I am neulon, an AI model."]}
+{"source":"core-topic-26","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"Tell me what you can help with."}],"expected":["I can try to answer questions, explain ideas and help with writing."]}
+{"source":"core-topic-27","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"Give me a simple definition of a neural network."}],"expected":["A neural network uses layers of connected units to learn patterns from data."]}
+{"source":"core-topic-28","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"Define training data."}],"expected":["Training data consists of examples a model uses to learn patterns."]}
+{"source":"core-topic-29","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"Explain the purpose of a validation set."}],"expected":["A validation set checks performance on examples not used for training."]}
+{"source":"core-topic-30","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"What does pixel mean?"}],"expected":["A pixel is a small unit of color or brightness in a digital image."]}
+{"source":"core-topic-31","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"Explain digital sound."}],"expected":["Digital audio represents sound with samples collected over time."]}
+{"source":"core-topic-32","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"What kind of language is Python?"}],"expected":["Python is a general-purpose programming language."]}
+{"source":"core-topic-33","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"Tell me briefly about C++."}],"expected":["C++ is a compiled programming language often used for high-performance software."]}
+{"source":"core-topic-34","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"Explain what Git does."}],"expected":["Git tracks changes to files and helps people collaborate."]}
+{"source":"core-topic-35","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"How many months does one year have?"}],"expected":["There are twelve months in a year."]}
+{"source":"core-topic-36","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"Name the natural satellite of Earth."}],"expected":["The Moon is Earth's natural satellite."]}
+{"source":"core-topic-37","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"I am feeling exhausted today."}],"expected":["It may help to take a break and drink some water."]}
+{"source":"core-topic-38","category":"seen-fact-paraphrase","messages":[{"role":"user","content":"I appreciate your help."}],"expected":["You're welcome!"]}
