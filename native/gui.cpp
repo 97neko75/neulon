@@ -45,7 +45,7 @@ int custom_kind=0;
 std::thread job;
 bool busy = false;
 int mode = 0;
-int selected = 0;
+int selected = 6;
 struct Answer {
   wstring text;
   std::string user50, assistant50;
@@ -82,18 +82,11 @@ void clear() {
   refresh();
   SetFocus(input);
 }
-bool unified() {return selected==0 || (selected==5 && custom_kind==20);}
+bool unified() {return selected==5 && custom_kind==20;}
 bool realmodel() {return selected==6 || (selected==5 && custom_kind==50);}
-bool synthesis() {return selected==4 || (selected==5 && custom_kind==17);}
+bool synthesis() {return selected==5 && custom_kind==17;}
 string folder() {
-  if(selected==5) return utf(custom);
-  if(selected==6) return join(assets(),"demo50/model-example");
-  if(selected==0) {
-    auto preferred=join(assets(),"demo30/model");
-    if(fs::exists(util::u8(join(preferred,"model.bin")))) return preferred;
-  }
-  const char *paths[]={"demo20/model","demo16/model","joint-1m","joint","demo17/model"};
-  return join(assets(),paths[selected]);
+  return selected==5 ? utf(custom) : join(assets(),"demo50/model-example");
 }
 int stream20(const char *chunk,void *) {
   auto text=std::make_unique<wstring>(wide(chunk));
@@ -264,23 +257,12 @@ void command(int id, int event) {
     if(realmodel()) {mode=(mode+1)%7;mode_label();clear();return;}
     mode=(mode+1)%4;
     if(unified() && mode==1) mode=2;
-    if(!unified() && selected!=5) {
-      if(mode>=2) selected=4;
-      else if(selected==4) selected=1;
-      SendMessageW(modelbox,CB_SETCURSEL,selected,0);
-    }
     if(selected==5 && !unified() && !synthesis() && mode>=2) mode=0;
     model.reset();model20.reset();model50.reset();mode_label();clear();
   }
   if (id == Model && !busy && event == CBN_SELCHANGE) {
-    selected=int(SendMessageW(modelbox,CB_GETCURSEL,0,0));
-    if(selected==5 && custom.empty()) {
-      selected=0;SendMessageW(modelbox,CB_SETCURSEL,0,0);
-    }
-    if(realmodel()) mode=0;
-    if(selected==4 && (mode<2 || mode>3)) mode=2;
-    if(selected<4 && mode>=2) mode=0;
-    if(unified() && mode==1) mode=0;
+    selected=SendMessageW(modelbox,CB_GETCURSEL,0,0)==1 && !custom.empty()?5:6;
+    mode=synthesis()?2:0;
     mode_label();model.reset();model20.reset();model50.reset();clear();
   }
   if (id == Open && !busy) {
@@ -292,10 +274,10 @@ void command(int id, int event) {
     custom_kind=fs::path(p).filename()==L"CURRENT"?50:(!memcmp(magic,"NEULM020",8) || !memcmp(magic,"NEULM021",8) ||
                  !memcmp(magic,"NEULM030",8))?20:
                 !memcmp(magic,"NEULM017",8)?17:0;
-    SendMessageW(modelbox,CB_DELETESTRING,5,0);
-    SendMessageW(modelbox,CB_INSERTSTRING,5,(LPARAM)L"自定义模型");
+    if(SendMessageW(modelbox,CB_GETCOUNT,0,0)==1)
+      SendMessageW(modelbox,CB_ADDSTRING,0,(LPARAM)L"自定义模型");
     selected=5;mode=custom_kind==17?2:0;
-    SendMessageW(modelbox,CB_SETCURSEL,5,0);
+    SendMessageW(modelbox,CB_SETCURSEL,1,0);
     model.reset();model20.reset();model50.reset();mode_label();clear();
   }
   if (id == Picture) {
@@ -331,8 +313,8 @@ void command(int id, int event) {
       fill(mode==2?L"生成红色横条":L"生成先低后高的声音");
       refresh(); return;
     }
-    pic = wide(join(assets(), selected == 0 || selected == 1 || selected == 4 ? "demo16/assets/example.png" : "order/test2.bmp"));
-    snd = wide(join(assets(), selected == 0 || selected == 1 || selected == 4 ? "demo16/assets/example.wav" : "order/test1.wav"));
+    pic = wide(join(assets(),"demo50/samples/valid-0.png"));
+    snd = wide(join(assets(),"demo50/samples/valid-0.wav"));
     fill(L"描述图像和声音");
   }
   if (id == Describe)
@@ -389,11 +371,9 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM w, LPARAM l) {
       return item;
     };
     modelbox = child(L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL, Model);
-    for (auto s : {L"统一模型", L"AV16 示例", L"joint-1m 旧版", L"joint 旧版", L"AV17 生成示例",
-                   L"自定义模型", L"0.5 合成示例"})
-      SendMessageW(modelbox, CB_ADDSTRING, 0, (LPARAM)s);
-    if(fs::exists(util::u8(join(assets(),"demo50/model-example/CURRENT")))) selected=6;
-    SendMessageW(modelbox, CB_SETCURSEL, selected, 0);
+    SendMessageW(modelbox, CB_ADDSTRING, 0, (LPARAM)L"0.5 合成示例");
+    selected=6;
+    SendMessageW(modelbox, CB_SETCURSEL, 0, 0);
     logbox = child(L"EDIT", L"",
                    ES_READONLY | ES_MULTILINE | WS_VSCROLL | ES_AUTOVSCROLL, 0);
     input =
@@ -455,7 +435,7 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM w, LPARAM l) {
       const char *info=nl_backend_info();
       bool vk=info && std::strstr(info,"\"available\":true") &&
               !std::strstr(info,"\"mode\":\"cpu\"");
-      return wstring(vk?L"0.6.5-alpha    /    Vulkan":L"0.6.5-alpha    /    CPU");
+      return wstring(vk?L"0.6.12-alpha    /    Vulkan":L"0.6.12-alpha    /    CPU");
     }();
     label(dc, backend_label,
           {px(20), area.bottom - px(50), px(221), area.bottom - px(12)}, muted,

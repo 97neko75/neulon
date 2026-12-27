@@ -1,16 +1,8 @@
-# neulon C ABI 0.3.0-alpha
+# neulon C ABI 0.6.12-alpha
 
 接口使用 UTF-8 字符串、C 调用约定和 32 位 int、float。DLL 与程序置于同目录。句柄不可跨线程并发调用，也不可在执行期间关闭。失败时检查空指针或负值，然后读取同线程的 `nl_error()`。DLL 返回的字符串由 DLL 管理。
 
-在 Windows 上可用 MinGW-w64 编译示例。
-
-```powershell
-gcc -std=c11 sdk/example.c ./neulon.dll -o example.exe
-.\example.exe demo16/model
-gcc -std=c11 sdk/synth_example.c ./neulon.dll -o synth-example.exe
-.\synth-example.exe demo17/model
-.\synth-example.exe demo17/model example-red.png
-```
+Windows 可用 MinGW-w64 编译示例。旧格式接口仍可读取调用方已有的模型，源码包不再附带旧示例权重。
 
 ## 对话与计算
 
@@ -53,13 +45,9 @@ gcc -std=c11 sdk/synth_example.c ./neulon.dll -o synth-example.exe
 
 `nl20_render` 的 kind 为 0 时输出 PNG，为 1 时输出 WAV。成功返回编码块数，失败返回 -1。输出路径必须尚不存在。 `nl20_train` 接受 train20、resume20 或 eval20，使用 `nl20_train_options` 配置预设、验证文件、码本、分词合并数和优化器参数。reset_best 非零时重置验证最佳值，需要提供验证文件。
 
-```powershell
-gcc -std=c11 sdk/unified_example.c ./neulon.dll -o unified-example.exe
-.\unified-example.exe demo20/model
-```
 
 
-## 0.3 向量与训练接口
+## 向量与训练接口
 
 NEULM030 使用与 020/021 相同的 nl20_open、nl20_close、nl20_complete、nl20_chat 和 nl20_render。nl20_info 的 format 为 NEULM030，trainer 对象提供 completed、epochs、steps、total_steps 和 stale。nl20_export 保留训练状态和格式。使用 nl20_train 续训 030 会报错。
 
@@ -67,12 +55,8 @@ nl30_embed 接受已有 nl20 句柄。kind 为 0 时 input 是 UTF-8 文本，1 
 
 nl30_default_options 初始化 nl30_options。修改所需字段后调用 nl30_train。mode 为 train30、resume30 或 eval30。corpus 为生成 JSONL 路径，纯配对训练使用 "-"。directory 为模型目录。init、pairs、validation、pair_validation 为可选 UTF-8 路径，NULL 表示缺省。resume30 使用检查点内保存的训练设置，调用方只需提供相同数据路径和可选 limit_epochs。成功返回 0，失败返回 -1。调用同步执行，进度写到标准输出。
 
-```powershell
-gcc -std=c11 sdk/train030_example.c ./neulon.dll -o embed-example.exe
-.\embed-example.exe demo30/model
-```
 
-## 0.4 后端接口
+## 后端接口
 
 `nl_backend_set` 接受 auto、cpu、vulkan，设置当前线程的计算后端，成功返回 0，失败返回 -1。CPU 构建拒绝 vulkan。auto 允许算子失败后回退 CPU。严格模式会将错误传给调用方。
 
@@ -82,7 +66,7 @@ gcc -std=c11 sdk/train030_example.c ./neulon.dll -o embed-example.exe
 
 Windows SDK 调用方在所有调用结束、卸载 neulon.dll 之前调用 nl_backend_release()，释放进程级 Vulkan 资源。释放时不得有其他线程正在调用框架。后续计算可重新初始化后端。随包程序退出时自动释放。
 
-## 0.5 多模态接口
+## 多模态接口
 
 `nl50_default_options` 初始化带 size 字段的 nl50_options。训练调用 `nl50_train(mode, manifest, directory, &options)`，mode 为 init50、train50、resume50 或 eval50。成功返回 0，失败返回 -1 并设置 nl_error。字符串使用 UTF-8。训练同步执行并打印进度。续训使用检查点中的设置，validation 须与首次训练一致。
 
@@ -95,20 +79,28 @@ gcc -std=c11 sdk/real050_example.c ./neulon.dll -o real050-example.exe
 .\real050-example.exe my-model image_class photos/cat.jpg ""
 ```
 
-0.5.9 增加 `nl50_complete` 和 `nl50_bench`。前者接收 `nl20_message` 数组，角色交替，最后一条必须为 user，开头可有 system。返回由句柄持有的 JSON，包含 text 字段。后者接收提示词、最大 token 数、预热次数和测量次数，返回 JSON 格式的生成耗时、吞吐、峰值进程内存和后端计数。失败均返回 NULL，可通过 nl_error 查询原因。调用方应在下一次调用前复制结果。
+`nl50_complete` 和 `nl50_bench` 分别用于对话和基准测试。前者接收 `nl20_message` 数组，角色交替，最后一条必须为 user，开头可有 system。返回由句柄持有的 JSON，包含 text 字段。后者接收提示词、最大 token 数、预热次数和测量次数，返回 JSON 格式的生成耗时、吞吐、峰值进程内存和后端计数。失败均返回 NULL，可通过 nl_error 查询原因。调用方应在下一次调用前复制结果。
 
 GUI 在 0.5 模型的纯文字对话中保留最近 32 轮。新对话、切换模型或模式会清空历史。图像问答、语音转写和生成任务各自处理当前附件。
 
-## 0.6.3 缓存接口
+## 缓存接口
 
-nl50_cache_stats 返回当前句柄的缓存统计 JSON。nl50_cache_clear 释放缓存。参考 CONTEXT-063.md 设置推理窗口和预算。
+nl50_cache_stats 返回当前句柄的缓存统计 JSON。nl50_cache_clear 释放缓存。参考 ../docs/context.md 设置推理窗口和预算。
 
-## 0.6.4 Vulkan 驻留
+## Vulkan 驻留
 
-Vulkan 构建的 nl50_cache_stats 包含 gpu 字段。详细限制和环境变量见 VULKAN-064.md。
+Vulkan 构建的 nl50_cache_stats 包含 gpu 字段。详细限制和环境变量见 ../docs/vulkan.md。
 
-## 0.6.5 并发与取消
+## 并发与取消
 
 nl50_fork 创建共享只读权重的独立推理句柄。nl20_fork 和 nl_synth_fork 提供对应功能。每个句柄由调用方独立关闭，不能并发使用同一句柄。
 
-nl50_set_kv_budget 设置字节数并清空缓存，最小 1 MiB。nl50_complete_ex、nl50_predict_ex、nl50_render_ex 的取消回调返回非零时停止。取消在 token 或音频窗口边界检查。失败时通过 nl_error 获取错误。服务配置见 SERVICE-065.md。
+nl50_set_kv_budget 设置字节数并清空缓存，最小 1 MiB。nl50_complete_ex、nl50_predict_ex、nl50_render_ex 的取消回调返回非零时停止。取消在 token 或音频窗口边界检查。失败时通过 nl_error 获取错误。服务配置见 ../docs/service.md。
+
+## 性能分析
+
+nl50_profile 返回 CPU/Vulkan 对比 JSON。可选策略路径仅在输出一致且满足校准条件时写入。详见 ../docs/performance.md。结果由句柄持有，下一次调用该句柄前请复制需要的数据。
+
+## KV 查询
+
+`uint64_t nl50_cache_bytes(nl50 *model)` 返回当前句柄的 KV 分配字节数。空句柄返回零并设置错误信息。句柄遵循原有的单会话调用约定。

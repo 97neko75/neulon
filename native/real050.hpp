@@ -1,5 +1,8 @@
 #pragma once
 #include "infer050.hpp"
+#include "perf066.hpp"
+#include "sampler067.hpp"
+#include "sampler070.hpp"
 #include "vk064.hpp"
 // Shared multimodal encoder, CTC transcription and supervised media heads.
 namespace real050 {
@@ -111,6 +114,21 @@ struct Model50 {
   std::shared_ptr<Heads> heads;
   Settings state;
   int slot=-1;
+  uint64_t fingerprint=0;
+  bool policy_checked=false;
+  std::optional<perf066::Policy> policy;
+  std::string policy_status="unconfigured";
+  std::string last_backend="none";
+  std::shared_ptr<const sampler067::Ids> initial_choices;
+  void init_sampler() {
+    if(!initial_choices) {
+      auto valid=[](const string &carry,const string &piece) {
+        size_t n=0;return uni20::prefix(carry+piece,n);
+      };
+      initial_choices=std::make_shared<const sampler067::Ids>(
+        sampler067::choices(base->tok.pieces,"",valid));
+    }
+  }
   bool recompute=false;
   // Only API inference handles may cache a transposed copy. Training models
   // must never reuse packed weights after an optimizer update.
@@ -128,6 +146,7 @@ struct Model50 {
   int cached_prefix_rows=0;
   uint64_t kv_budget_override=0;
   uint64_t cache_requests=0,cache_hits=0,cache_reused=0,cache_prefilled=0;
+  uint64_t sampler_hits=0,sampler_misses=0;
   uint64_t kv_limit() const {
     if(kv_budget_override) return kv_budget_override;
     const char *s=std::getenv("NEULON_KV_MB");
@@ -141,15 +160,23 @@ struct Model50 {
     if(s && *s) need(string(s)=="0" || string(s)=="1","NEULON_KV_REUSE must be 0 or 1");
     return inference_handle && (!s || !*s || string(s)=="1");
   }
+  uint64_t cache_bytes() const {
+    return vk_conversation?vk_conversation->kv_bytes():conversation?conversation->kv_bytes():0;
+  }
   void clear_cache() {
     conversation.reset();vk_conversation.reset();V().swap(cached_prefix);Ids().swap(cached_ids);cached_prefix_rows=0;
   }
   string cache_info() const {
     return "{\"requests\":"+std::to_string(cache_requests)+",\"hits\":"+std::to_string(cache_hits)+
+      ",\"sampler_hits\":"+std::to_string(sampler_hits)+
+      ",\"sampler_misses\":"+std::to_string(sampler_misses)+
       ",\"reused_tokens\":"+std::to_string(cache_reused)+",\"prefilled_tokens\":"+std::to_string(cache_prefilled)+
       ",\"position\":"+std::to_string(vk_conversation?vk_conversation->position():conversation?conversation->position():0)+
       ",\"capacity\":"+std::to_string(vk_conversation?vk_conversation->capacity():conversation?conversation->capacity():0)+
       ",\"kv_bytes\":"+std::to_string(vk_conversation?vk_conversation->kv_bytes():conversation?conversation->kv_bytes():0)+
+      ",\"last_backend\":"+util::quote(last_backend)+
+      ",\"policy_status\":"+util::quote(policy_status)+
+      ",\"cpu_prefill\":"+(conversation?conversation->prefill_stats():"null")+
       ",\"gpu\":"+(vk_conversation?vk_conversation->stats():"null")+"}";
   }
 
@@ -202,6 +229,7 @@ struct Model50 {
     copy->base->checksum_verified=base->checksum_verified;
     copy->images=images;copy->audios=audios;copy->alphabet=alphabet;
     copy->heads=heads;copy->state=state;copy->inference_handle=true;
+    copy->fingerprint=fingerprint;copy->initial_choices=initial_choices;
     copy->compact_quant=compact_quant;copy->released_bytes=released_bytes;
     copy->kv_budget_override=kv_budget_override;
     copy->packed=packed;copy->quant=quant;
@@ -279,9 +307,40 @@ struct Model50 {
     }
     return decode(ids);
   }
+  // An optional policy is loaded once per inference handle. Explicit backend
+  // selection always wins. Invalid or stale policies safely select CPU.
+  bool policy_cpu(T pre,int prompt_tokens,int limit) {
+    if(!inference_handle || gpu::current_mode()!=gpu::Mode::Auto) return false;
+    auto path=perf066::policy_path();
+    if(path.empty()) return false;
+    if(pre->n!=2) {policy_status="media_not_calibrated";return true;}
+    if(!policy_checked) {
+      policy_checked=true;
+      try {
+        policy=perf066::parse(util::read(path,2048));
+        if(policy->model!=fingerprint) {policy.reset();policy_status="model_mismatch";}
+        else {
+          auto machine=perf066::machine_key();
+          if(!machine || policy->machine!=machine) {policy.reset();policy_status="machine_mismatch";}
+        }
+      } catch(const std::exception &) {policy.reset();policy_status="invalid_policy";}
+    }
+    if(!policy) return true;
+    if(policy->prompt_bucket!=perf066::bucket(prompt_tokens) ||
+       policy->limit_bucket!=perf066::bucket(limit)) {
+      policy_status="shape_mismatch";return true;
+    }
+    policy_status="matched_"+policy->backend;
+    return policy->backend=="cpu";
+  }
   string generate_messages(T pre,const std::vector<uni20::Message> &messages,
                            int limit,int *generated_tokens=nullptr,
-                           const std::function<bool()> &cancel={}) {
+                           const std::function<bool()> &cancel={},
+                           perf066::Trace *trace=nullptr) {
+    struct ModeRestore {
+      gpu::Mode mode=gpu::current_mode();
+      ~ModeRestore() {gpu::current_mode()=mode;}
+    } restore;
     auto check_cancel=[&] {if(cancel && cancel()) throw std::runtime_error("Request cancelled");};
     check_cancel();
     need(base->flags&1,"Model has no text target");
@@ -307,6 +366,7 @@ struct Model50 {
     if(first) ids.insert(ids.end(),chunks[0].begin(),chunks[0].end());
     for(int i=start;i<int(chunks.size());i++) ids.insert(ids.end(),chunks[i].begin(),chunks[i].end());
     limit=std::min(limit,cap-int(ids.size()));
+    if(policy_cpu(pre,int(ids.size()),limit)) gpu::current_mode()=gpu::Mode::Cpu;
     std::unique_ptr<infer050::Stream> local;
     std::unique_ptr<vk064::Stream> local_vk;
     std::unique_ptr<av16::Stream> reference;
@@ -333,7 +393,9 @@ struct Model50 {
       if(infer050::Stream::kv_estimate(decoder,reserve_cap)>budget) reserve_cap=needed;
     } else reserve_cap=needed;
     T logits;
+    vk064::Counters before_gpu{};
     auto prepare=[&](auto &stream) {
+      auto start=trace?perf066::Clock::now():perf066::Clock::time_point{};
       int common=0;
       if(reuse && cached_prefix_rows==pre->n && cached_prefix==pre->x) {
         while(common<int(ids.size()) && common<int(cached_ids.size()) &&
@@ -350,9 +412,11 @@ struct Model50 {
         cache_prefilled+=ids.size()-common;
         cached_prefix=pre->x;cached_prefix_rows=pre->n;cached_ids=ids;
       }
+      if(trace) trace->prefill_ms+=perf066::ms(start);
     };
     if(try_vk) {
       try {
+        bool existing=reuse && vk_conversation && vk_conversation->capacity()>=needed;
         if(reuse) {
           if(conversation) clear_cache();
           // A larger arena requires a fresh device allocation and a new prefill.
@@ -360,6 +424,8 @@ struct Model50 {
           if(!vk_conversation) vk_conversation=std::make_unique<vk064::Stream>(decoder,reserve_cap);
           vk=vk_conversation.get();
         } else {local_vk=std::make_unique<vk064::Stream>(decoder,reserve_cap);vk=local_vk.get();}
+        vk->set_profiling(trace!=nullptr);
+        if(trace && existing) before_gpu=vk->counters();
         prepare(*vk);
       } catch(const std::exception &) {
         clear_cache();local_vk.reset();vk=nullptr;
@@ -383,8 +449,12 @@ struct Model50 {
     } else if(!vk && !cpu_fast) {
       reference=std::make_unique<av16::Stream>(decoder);
       reference->reset(pre);
+      auto start=trace?perf066::Clock::now():perf066::Clock::time_point{};
       for(int id:ids) logits=reference->token(id);
+      if(trace) trace->prefill_ms+=perf066::ms(start);
     }
+    last_backend=vk?"vulkan":"cpu";
+    if(trace) trace->backend=last_backend;
     Ids consumed;
     auto next=[&](int id) {
       try {
@@ -394,6 +464,7 @@ struct Model50 {
           catch(const std::exception &) {
             if(gpu::current_mode()==gpu::Mode::Vulkan) throw;
             clear_cache();local_vk.reset();vk=nullptr;reuse=false;
+            last_backend="mixed";if(trace) trace->backend=last_backend;
             local=std::make_unique<infer050::Stream>(decoder,needed,inference_weights(),inference_quant());
             fast=local.get();fast->prefill(pre,ids);
             for(int previous:consumed) fast->advance(previous);
@@ -408,18 +479,51 @@ struct Model50 {
     check_cancel();
     string out,carry;if(generated_tokens) *generated_tokens=0;
     std::mt19937 rng(state.seed);uni20::Options opt;
+    bool reference_sampler=sampler067::reference();
+    sampler070::Cache candidate_cache;
+    if(!reference_sampler) init_sampler();
+    perf066::Clock::time_point first_token{};
+    auto valid=[](const string &partial,const string &piece) {
+      size_t n=0;return uni20::prefix(partial+piece,n);
+    };
     for(int step=0;step<limit;step++) {
       check_cancel();
-      Ids choices;if(carry.empty()) choices.push_back(1);
-      for(int id=4;id<int(base->tok.pieces.size());id++) if(!base->tok.pieces[id].empty()) {
-        size_t n=0;if(uni20::prefix(carry+base->tok.pieces[id],n)) choices.push_back(id);
+      int id;
+      if(reference_sampler) {
+        auto choices=sampler067::choices(base->tok.pieces,carry,valid);
+        id=uni20::choose(logits->x,std::move(choices),opt,rng);
+      } else if(carry.empty()) id=sampler067::greedy(logits->x,*initial_choices);
+      else {
+        const auto &choices=candidate_cache.get(base->tok.pieces,carry,valid);
+        id=sampler067::greedy(logits->x,choices);
       }
-      int id=uni20::choose(logits->x,std::move(choices),opt,rng);
+      if(trace && step==0) {
+        first_token=perf066::Clock::now();
+        trace->first_token_ms=std::chrono::duration<double,std::milli>(first_token-trace->start).count();
+      }
       if(id==1) break;
+      if(trace) ++trace->tokens;
       if(generated_tokens) ++*generated_tokens;
       string bytes=carry+base->tok.pieces[id];size_t n=0;
       need(uni20::prefix(bytes,n),"Invalid generated UTF-8");out+=bytes.substr(0,n);carry=bytes.substr(n);
       if(step+1<limit) logits=next(id);
+    }
+    sampler_hits+=candidate_cache.hits;sampler_misses+=candidate_cache.misses;
+    if(trace) {
+      if(first_token!=perf066::Clock::time_point{}) trace->decode_ms=perf066::ms(first_token);
+      if(vk) {
+        auto after=vk->counters();
+        trace->dispatches=after.dispatches-before_gpu.dispatches;
+        trace->uploaded=after.uploaded-before_gpu.uploaded;
+        trace->downloaded=after.downloaded-before_gpu.downloaded;
+        trace->submit_wait_ms=after.submit_wait_ms-before_gpu.submit_wait_ms;
+        trace->host_copy_ms=after.host_copy_ms-before_gpu.host_copy_ms;
+        trace->submissions=after.submissions-before_gpu.submissions;
+        trace->flushed=after.flushed-before_gpu.flushed;
+        trace->invalidated=after.invalidated-before_gpu.invalidated;
+        trace->pipeline_binds=after.pipeline_binds-before_gpu.pipeline_binds;
+        trace->descriptor_binds=after.descriptor_binds-before_gpu.descriptor_binds;
+      }
     }
     return out;
   }

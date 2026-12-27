@@ -145,6 +145,8 @@ NL const char *nl50_info(nl50 *model);
  * Counters are cumulative until the handle is closed. */
 NL const char *nl50_cache_stats(nl50 *model);
 NL int nl50_cache_clear(nl50 *model);
+/* Current KV allocation in bytes. A null handle returns zero. */
+NL uint64_t nl50_cache_bytes(nl50 *model);
 /* Sets a per-handle KV limit and clears existing cache. */
 NL int nl50_set_kv_budget(nl50 *model,uint64_t bytes);
 /* Multi-turn chat. Messages alternate user and assistant, with an optional
@@ -157,6 +159,11 @@ NL const char *nl50_complete_ex(nl50 *model,const nl20_message *messages,int cou
 NL const char *nl50_complete(nl50 *model,const nl20_message *messages,int count,int max_tokens);
 /* Greedy chat latency and token throughput, with optional warmup runs. */
 NL const char *nl50_bench(nl50 *model,const char *prompt,int max_tokens,int warmup,int iterations);
+/* Compare full text requests on CPU and Vulkan. Optional policy_path writes
+ * a local calibration only when outputs match and at least one token are generated.
+ * Result is handle-owned JSON. A NULL or empty path disables file writing. */
+NL const char *nl50_profile(nl50 *model,const char *prompt,int max_tokens,int warmup,
+                             int iterations,const char *policy_path);
 /* task is image_class, audio_class, transcribe, caption, vqa or chat.
  * input is a UTF-8 path; question is used by vqa/chat. JSON result belongs
  * to the handle until the next call. max_tokens controls text generation. */

@@ -1,0 +1,26 @@
+#version 450
+// Resident FP32 decode projection. Each workgroup owns eight output columns.
+// Eight lanes cooperate on each dot product. No subgroup extensions required.
+layout(local_size_x=8,local_size_y=8) in;
+layout(set=0,binding=0,std430) buffer Arena { uint w[]; };
+layout(push_constant) uniform Args { uint op; uint count; uint b[12]; uint p[12]; } a;
+shared float partial[8][8];
+float F(uint base,uint index) { return uintBitsToFloat(w[base+index]); }
+void main() {
+  uint x=gl_LocalInvocationID.x, y=gl_LocalInvocationID.y;
+  uint group=gl_WorkGroupID.x+gl_WorkGroupID.y*gl_NumWorkGroups.x;
+  uint col=group*8+x, k=a.p[0];
+  float sum=0.0;
+  if(col<a.count) {
+    for(uint j=y;j<k;j+=8) sum+=F(a.b[0],j)*F(a.b[1],j*a.count+col);
+  }
+  partial[y][x]=sum;
+  barrier();
+  if(y==0 && col<a.count) {
+    float total=0.0;
+    for(uint lane=0;lane<8;lane++) total+=partial[lane][x];
+    total+=F(a.b[2],col);
+    if(a.p[1]!=0) total+=F(a.b[4],col);
+    w[a.b[3]+col]=floatBitsToUint(total);
+  }
+}

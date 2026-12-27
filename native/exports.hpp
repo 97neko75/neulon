@@ -27,7 +27,7 @@ template <class F, class R> static R guard(F fn, R failure) noexcept {
   }
   return failure;
 }
-const char *nl_version() { return "0.6.5-alpha"; }
+const char *nl_version() { return "0.6.12-alpha"; }
 const char *nl_error() { return last_error.c_str(); }
 nl_model *nl_open(const char *path) {
   return guard(
@@ -308,7 +308,7 @@ struct nl50 {
   std::string info,result;
   explicit nl50(real050::Model50 *unused) {}
   explicit nl50(const std::string &path):model(real050::load(path,true)) {
-    model->inference_handle=true;
+    model->inference_handle=true;model->init_sampler();
     auto c=model->base->weights->model.c;
     uint64_t base=0,heads=0;
     for(auto p:model->base->weights->model.params) base+=p->x.size();
@@ -383,6 +383,9 @@ int nl50_set_kv_budget(nl50 *m,uint64_t bytes) {
     m->model->clear_cache();m->model->kv_budget_override=bytes;return 0;
   },-1);
 }
+uint64_t nl50_cache_bytes(nl50 *m) {
+  return guard([&]()->uint64_t {util::need(m,"Missing 050 handle");return m->model->cache_bytes();},uint64_t(0));
+}
 int nl50_cache_clear(nl50 *m) {
   return guard([&] {util::need(m,"Missing model");m->model->clear_cache();return 0;},-1);
 }
@@ -429,6 +432,7 @@ const char *nl50_bench(nl50 *m,const char *prompt,int limit,int warmup,int itera
     m->result=out.str();return m->result.c_str();
   },(const char *)nullptr);
 }
+#include "profile066.hpp"
 const char *nl50_predict_ex(nl50 *m,const char *task,const char *input,const char *question,int limit,
                              nl50_cancel_fn cancel,void *user) {
   return guard([&]()->const char * {

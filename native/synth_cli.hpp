@@ -5,7 +5,7 @@ inline int synth_cli(const std::vector<string> &a) {
   bool codec=cmd=="codec-image" || cmd=="codec-audio";
   bool info=cmd=="synth-info";
   need(info || a.size()>=3,"Provide prompt or input file");
-  string model=join(assets(),"demo17/model"), output, image, sound;
+  string model, output, image, sound;
   nl_synth_options opt{64,24,0,97};
   for(size_t i=info?2:3;i<a.size();i++) {
     auto key=a[i],val=take(a,i);
@@ -19,6 +19,7 @@ inline int synth_cli(const std::vector<string> &a) {
     else if(key=="--seed") opt.seed=uint32_t(integer(val,0,INT_MAX));
     else throw std::runtime_error("Unknown option "+key);
   }
+  need(!model.empty(),"Provide a legacy model with --model DIR");
   std::unique_ptr<nl_synth,decltype(&nl_synth_close)> s(nl_synth_open(model.c_str()),nl_synth_close);
   if(!s) throw std::runtime_error(nl_error());
   if(info) {puts(nl_synth_info(s.get())); return 0;}

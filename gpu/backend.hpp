@@ -10,6 +10,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include "sync_range.hpp"
 
 #ifdef NEULON_VK
 #include <vulkan/vulkan_core.h>
@@ -29,6 +30,7 @@
 #include <mutex>
 #include "compute.inc"
 #include "gemm.inc"
+#include "matvec.inc"
 #endif
 
 namespace neulon::gpu {
@@ -115,7 +117,7 @@ struct Device {
   VkDeviceMemory memory=VK_NULL_HANDLE;
   VkDescriptorSetLayout desc=VK_NULL_HANDLE;
   VkPipelineLayout layout=VK_NULL_HANDLE;
-  VkPipeline compute=VK_NULL_HANDLE,gemm=VK_NULL_HANDLE;
+  VkPipeline compute=VK_NULL_HANDLE,gemm=VK_NULL_HANDLE,matvec=VK_NULL_HANDLE;
   VkDescriptorPool pool=VK_NULL_HANDLE;
   VkDescriptorSet set=VK_NULL_HANDLE;
   VkCommandPool commands=VK_NULL_HANDLE;
@@ -124,7 +126,13 @@ struct Device {
   VkPhysicalDeviceMemoryProperties memprops{};
   uint32_t family=0,selected=0,device_count=0;
   size_t capacity=0, allocation=0, budget=0, peak=0;
-  bool coherent=false;
+  bool coherent=false,range_sync=true;
+  sync067::Dirty dirty;
+  VkPipeline bound_pipeline=VK_NULL_HANDLE;
+  bool descriptors_bound=false;
+  uint64_t batch_submissions=0,flushed_bytes=0,invalidated_bytes=0;
+  uint64_t pipeline_binds=0,descriptor_binds=0;
+  uint64_t resident_barriers=0,deferred_barriers=0;
   uint32_t *mapped=nullptr;
   uint64_t dispatches=0,uploaded=0,downloaded=0,fallbacks=0;
   double milliseconds=0;
@@ -147,6 +155,21 @@ struct Device {
 #endif
     NL_VK_FUNCTIONS(NL_SYMBOL)
 #undef NL_SYMBOL
+  }
+  void make_pipeline(const uint32_t *code,size_t bytes,VkPipeline &out) {
+    VkShaderModule mod=VK_NULL_HANDLE;
+    VkShaderModuleCreateInfo si{};si.sType=VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
+    si.codeSize=bytes;si.pCode=code;ok(CreateShaderModule(dev,&si,nullptr,&mod),"vkCreateShaderModule");
+    VkComputePipelineCreateInfo pi{};pi.sType=VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO;
+    pi.stage.sType=VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+    pi.stage.stage=VK_SHADER_STAGE_COMPUTE_BIT;pi.stage.module=mod;pi.stage.pName="main";pi.layout=layout;
+    VkResult r=CreateComputePipelines(dev,VK_NULL_HANDLE,1,&pi,nullptr,&out);
+    DestroyShaderModule(dev,mod,nullptr);ok(r,"vkCreateComputePipelines");
+  }
+  // Only resident decoding uses this pipeline. Other GPU tasks keep their
+  // original startup cost and shader set.
+  void enable_matvec() {
+    if(!matvec) make_pipeline(matvec_spv,sizeof matvec_spv,matvec);
   }
   void init(bool allow_cpu) {
     load();
@@ -215,17 +238,7 @@ struct Device {
     VkPipelineLayoutCreateInfo lci{};lci.sType=VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
     lci.setLayoutCount=1;lci.pSetLayouts=&desc;lci.pushConstantRangeCount=1;lci.pPushConstantRanges=&range;
     ok(CreatePipelineLayout(dev,&lci,nullptr,&layout),"vkCreatePipelineLayout");
-    auto pipeline=[&](const uint32_t *code,size_t bytes,VkPipeline &out) {
-      VkShaderModule mod=VK_NULL_HANDLE;
-      VkShaderModuleCreateInfo si{};si.sType=VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
-      si.codeSize=bytes;si.pCode=code;ok(CreateShaderModule(dev,&si,nullptr,&mod),"vkCreateShaderModule");
-      VkComputePipelineCreateInfo pi{};pi.sType=VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO;
-      pi.stage.sType=VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-      pi.stage.stage=VK_SHADER_STAGE_COMPUTE_BIT;pi.stage.module=mod;pi.stage.pName="main";pi.layout=layout;
-      VkResult r=CreateComputePipelines(dev,VK_NULL_HANDLE,1,&pi,nullptr,&out);
-      DestroyShaderModule(dev,mod,nullptr);ok(r,"vkCreateComputePipelines");
-    };
-    pipeline(compute_spv,sizeof compute_spv,compute);pipeline(gemm_spv,sizeof gemm_spv,gemm);
+    make_pipeline(compute_spv,sizeof compute_spv,compute);make_pipeline(gemm_spv,sizeof gemm_spv,gemm);
     VkDescriptorPoolSize ps{};ps.type=VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;ps.descriptorCount=1;
     VkDescriptorPoolCreateInfo pci{};pci.sType=VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
     pci.maxSets=1;pci.poolSizeCount=1;pci.pPoolSizes=&ps;
@@ -244,7 +257,7 @@ struct Device {
     if(mapped) {UnmapMemory(dev,memory);mapped=nullptr;}
     if(buffer) {DestroyBuffer(dev,buffer,nullptr);buffer=VK_NULL_HANDLE;}
     if(memory) {FreeMemory(dev,memory,nullptr);memory=VK_NULL_HANDLE;}
-    capacity=allocation=0;
+    capacity=allocation=0;dirty.clear();
   }
   void reserve(size_t bytes) {
     require(bytes<=budget,"Vulkan arena exceeds configured memory budget");
@@ -280,12 +293,34 @@ struct Device {
   }
   struct Push {uint32_t op,count,b[12],p[12];};
   static_assert(sizeof(Push)==104);
+  void host_written(size_t offset,size_t bytes) {
+    if(!coherent && range_sync) dirty.add(offset,bytes);
+  }
+  void sync_range(bool flush,sync067::Range r) {
+    VkMappedMemoryRange range{};range.sType=VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE;
+    range.memory=memory;range.offset=r.begin;range.size=r.size();
+    if(flush) {
+      ok(FlushMappedMemoryRanges(dev,1,&range),"vkFlushMappedMemoryRanges");
+      flushed_bytes+=r.size();
+    } else {
+      ok(InvalidateMappedMemoryRanges(dev,1,&range),"vkInvalidateMappedMemoryRanges");
+      invalidated_bytes+=r.size();
+    }
+  }
+  // Only call after the batch has completed. Coherent memory needs no invalidate.
+  void host_read(size_t offset,size_t bytes) {
+    if(!coherent && range_sync && bytes)
+      sync_range(false,sync067::aligned(offset,bytes,size_t(props.limits.nonCoherentAtomSize),allocation));
+  }
   // Record multiple operations against persistent offsets in the mapped arena.
   // The caller owns all offsets and must wait for end_batch before host access.
   void begin_batch() {
-    VkMappedMemoryRange range{};range.sType=VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE;
-    range.memory=memory;range.size=VK_WHOLE_SIZE;
-    if(!coherent) ok(FlushMappedMemoryRanges(dev,1,&range),"vkFlushMappedMemoryRanges");
+    if(!coherent) {
+      if(!range_sync) sync_range(true,{0,allocation});
+      else if(!dirty.empty()) sync_range(true,sync067::aligned(dirty.begin,dirty.end-dirty.begin,
+                                        size_t(props.limits.nonCoherentAtomSize),allocation));
+    }
+    dirty.clear();bound_pipeline=VK_NULL_HANDLE;descriptors_bound=false;
     ok(ResetCommandBuffer(cb,0),"vkResetCommandBuffer");
     VkCommandBufferBeginInfo begin{};begin.sType=VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
     begin.flags=VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
@@ -297,7 +332,7 @@ struct Device {
       VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,0,1,&barrier,0,nullptr,0,nullptr);
   }
   void record_batch(uint32_t op,size_t count,std::initializer_list<uint32_t> offsets,
-                    std::initializer_list<uint32_t> params) {
+                    std::initializer_list<uint32_t> params,bool barrier_after=true) {
     require(count && count<=UINT32_MAX && offsets.size()<=12 && params.size()<=12,
             "Invalid resident dispatch");
     Push push{};push.op=op;push.count=uint32_t(count);
@@ -305,21 +340,36 @@ struct Device {
     std::copy(params.begin(),params.end(),push.p);
     uint64_t gx,gy;
     if(op==0) {gx=(push.p[2]+7ull)/8;gy=(push.p[0]+7ull)/8;}
-    else {
+    else if(op==41) {
+      require(matvec!=VK_NULL_HANDLE,"Resident matvec pipeline unavailable");
+      uint64_t groups=(count+7)/8;
+      gx=std::min<uint64_t>(groups,props.limits.maxComputeWorkGroupCount[0]);gy=(groups+gx-1)/gx;
+    } else {
       uint64_t groups=(count+63)/64;
       gx=std::min<uint64_t>(groups,props.limits.maxComputeWorkGroupCount[0]);gy=(groups+gx-1)/gx;
     }
     require(gx && gy && gx<=props.limits.maxComputeWorkGroupCount[0] &&
             gy<=props.limits.maxComputeWorkGroupCount[1],"Resident dispatch exceeds device limits");
-    CmdBindPipeline(cb,VK_PIPELINE_BIND_POINT_COMPUTE,op==0?gemm:compute);
-    CmdBindDescriptorSets(cb,VK_PIPELINE_BIND_POINT_COMPUTE,layout,0,1,&set,0,nullptr);
+    VkPipeline pipeline=op==0?gemm:op==41?matvec:compute;
+    if(bound_pipeline!=pipeline) {
+      CmdBindPipeline(cb,VK_PIPELINE_BIND_POINT_COMPUTE,pipeline);
+      bound_pipeline=pipeline;++pipeline_binds;
+    }
+    // Both pipelines use the same pipeline layout.
+    if(!descriptors_bound) {
+      CmdBindDescriptorSets(cb,VK_PIPELINE_BIND_POINT_COMPUTE,layout,0,1,&set,0,nullptr);
+      descriptors_bound=true;++descriptor_binds;
+    }
     CmdPushConstants(cb,layout,VK_SHADER_STAGE_COMPUTE_BIT,0,sizeof push,&push);
     CmdDispatch(cb,uint32_t(gx),uint32_t(gy),1);
-    VkMemoryBarrier barrier{};barrier.sType=VK_STRUCTURE_TYPE_MEMORY_BARRIER;
-    barrier.srcAccessMask=VK_ACCESS_SHADER_WRITE_BIT;
-    barrier.dstAccessMask=VK_ACCESS_SHADER_READ_BIT|VK_ACCESS_SHADER_WRITE_BIT;
-    CmdPipelineBarrier(cb,VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
-      0,1,&barrier,0,nullptr,0,nullptr);
+    if(barrier_after) {
+      VkMemoryBarrier barrier{};barrier.sType=VK_STRUCTURE_TYPE_MEMORY_BARRIER;
+      barrier.srcAccessMask=VK_ACCESS_SHADER_WRITE_BIT;
+      barrier.dstAccessMask=VK_ACCESS_SHADER_READ_BIT|VK_ACCESS_SHADER_WRITE_BIT;
+      CmdPipelineBarrier(cb,VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+        0,1,&barrier,0,nullptr,0,nullptr);
+      ++resident_barriers;
+    } else ++deferred_barriers;
     ++dispatches;
   }
   void end_batch() {
@@ -333,11 +383,8 @@ struct Device {
     auto start=std::chrono::steady_clock::now();
     ok(QueueSubmit(queue,1,&submit,VK_NULL_HANDLE),"vkQueueSubmit");
     ok(QueueWaitIdle(queue),"vkQueueWaitIdle");
-    if(!coherent) {
-      VkMappedMemoryRange range{};range.sType=VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE;
-      range.memory=memory;range.size=VK_WHOLE_SIZE;
-      ok(InvalidateMappedMemoryRanges(dev,1,&range),"vkInvalidateMappedMemoryRanges");
-    }
+    ++batch_submissions;
+    if(!coherent && !range_sync) sync_range(false,{0,allocation});
     milliseconds+=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
   }
   void dispatch(uint32_t op,size_t count,const std::vector<Buffer> &buf,
@@ -401,6 +448,7 @@ struct Device {
       if(pool) DestroyDescriptorPool(dev,pool,nullptr);
       if(compute) DestroyPipeline(dev,compute,nullptr);
       if(gemm) DestroyPipeline(dev,gemm,nullptr);
+      if(matvec) DestroyPipeline(dev,matvec,nullptr);
       if(layout) DestroyPipelineLayout(dev,layout,nullptr);
       if(desc) DestroyDescriptorSetLayout(dev,desc,nullptr);
       DestroyDevice(dev,nullptr);
@@ -457,6 +505,14 @@ inline bool run(uint32_t op,size_t count,std::initializer_list<Buffer> buffers,
     return false;
   }
 }
+// Stable within this build and driver. Used only for local performance policy matching.
+inline std::string identity() {
+  auto &r=runtime();std::lock_guard lock(r.mutex);
+  auto d=r.get(false);if(!d) return {};
+  return std::string(d->props.deviceName)+"|"+std::to_string(d->props.vendorID)+"|"+
+    std::to_string(d->props.deviceID)+"|"+std::to_string(d->props.driverVersion)+"|"+
+    std::to_string(d->props.apiVersion)+"|"+std::to_string(d->budget);
+}
 inline std::string info() {
   auto &r=runtime();std::lock_guard lock(r.mutex);
   auto d=r.get(current_mode()==Mode::Vulkan);std::ostringstream s;
@@ -464,7 +520,8 @@ inline std::string info() {
   if(d) s<<",\"device\":"<<quote(d->props.deviceName)<<",\"device_index\":"<<d->selected
     <<",\"device_count\":"<<d->device_count<<",\"device_type\":"<<int(d->props.deviceType)
     <<",\"vendor_id\":"<<d->props.vendorID<<",\"budget_bytes\":"<<d->budget
-    <<",\"api_version\":"<<d->props.apiVersion;
+    <<",\"api_version\":"<<d->props.apiVersion<<",\"device_id\":"<<d->props.deviceID
+    <<",\"driver_version\":"<<d->props.driverVersion;
   if(!r.error.empty()) s<<",\"error\":"<<quote(r.error);
   return s.str()+"}";
 }
@@ -478,6 +535,7 @@ inline std::string stats(bool reset=false) {
 }
 #else
 inline void release() {}
+inline std::string identity() {return {};}
 inline bool run(uint32_t,size_t,std::initializer_list<Buffer>,std::initializer_list<uint32_t> params={}) {
   if(current_mode()==Mode::Vulkan) throw std::runtime_error("This build has no Vulkan backend");
   return false;

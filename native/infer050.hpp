@@ -7,6 +7,7 @@
 #include <functional>
 #include <mutex>
 #include <thread>
+#include "attention068.hpp"
 
 namespace infer050 {
 using namespace neulon;
@@ -94,25 +95,31 @@ public:
     start_.notify_all();
     for(auto &t:workers_) t.join();
   }
-  template<class F> void run(int width,int inner,F &&fn) {
-    int blocks=(width+31)/32;
-    int n=(int64_t(width)*inner>=200000)?std::min(count_,blocks):1;
-    if(n<=1) {fn(0,width);return;}
-    auto part=[&](int id) {
-      int first=(blocks*id/n)*32;
-      int last=std::min(width,(blocks*(id+1)/n)*32);
-      fn(first,last);
-    };
+  int size() const {return count_;}
+  // Each participating worker owns one slot. The caller executes slot zero.
+  template<class F> void run_workers(int n,F &&fn) {
+    check(n>=1 && n<=count_);
+    if(n==1) {fn(0);return;}
+    auto part=[&](int id) {fn(id);};
     {
       std::lock_guard lock(mutex_);
       task_=part;active_=n;remaining_=n-1;++generation_;
     }
-    // Workers with id >= n must not execute or decrement the counter.
     start_.notify_all();
     part(0);
     std::unique_lock lock(mutex_);
     done_.wait(lock,[&]{return remaining_==0;});
     task_={};
+  }
+  template<class F> void run(int width,int inner,F &&fn) {
+    int blocks=(width+31)/32;
+    int n=(int64_t(width)*inner>=200000)?std::min(count_,blocks):1;
+    if(n<=1) {fn(0,width);return;}
+    run_workers(n,[&](int id) {
+      int first=(blocks*id/n)*32;
+      int last=std::min(width,(blocks*(id+1)/n)*32);
+      fn(first,last);
+    });
   }
 };
 
@@ -356,6 +363,10 @@ class Stream {
   const Packed *packed_;
   const Quant *quant_;
   int d_,h_,heads_,capacity_,max_capacity_,pos_=0;
+  bool fused_attention_=false;
+  enum class PrefillAttention {Auto,Parallel,Serial};
+  PrefillAttention prefill_attention_=PrefillAttention::Auto;
+  uint64_t parallel_rows_=0,serial_rows_=0;
   Pool pool_;
   std::unique_ptr<float[]> keys_,values_;
   V x_,norm_,q_,k_,v_,mix_,proj_,gate_,up_,down_,scores_,cos_,sin_;
@@ -371,14 +382,17 @@ class Stream {
       x[i]=c[j]*a-s[j]*b;x[i+1]=s[j]*a+c[j]*b;
     }
   }
-  void attention_at(int layer,int pos,const float *q,const float *key,
-                    const float *value,float *out_all) {
-    float *k=cache(keys_,layer,0),*v=cache(values_,layer,0);
-    std::copy_n(key,d_,cache(keys_,layer,pos));
-    std::copy_n(value,d_,cache(values_,layer,pos));
+  void attention_cached(int layer,int pos,const float *q,float *out_all,float *scores) {
+    const float *k=cache(keys_,layer,0),*v=cache(values_,layer,0);
     float scale=1.f/std::sqrt(float(h_));
     for(int head=0;head<heads_;head++) {
       int offset=head*h_;float mx=-INFINITY,total=0;
+#if defined(__x86_64__) && defined(__GNUC__)
+      if(fused_attention_) {
+        attention068::dispatch(h_,q+offset,k+offset,v+offset,d_,pos+1,scores,out_all+offset);
+        continue;
+      }
+#endif
       for(int t=0;t<=pos;t++) {
         float z;
 #if defined(__x86_64__) && defined(__GNUC__)
@@ -387,14 +401,20 @@ class Stream {
         else
 #endif
           z=neulon::cpu::dot(q+offset,k+size_t(t)*d_+offset,h_)*scale;
-        scores_[t]=z;mx=std::max(mx,z);
+        scores[t]=z;mx=std::max(mx,z);
       }
-      for(int t=0;t<=pos;t++) total+=(scores_[t]=std::exp(scores_[t]-mx));
+      for(int t=0;t<=pos;t++) total+=(scores[t]=std::exp(scores[t]-mx));
       float *out=out_all+offset;
       std::fill(out,out+h_,0.f);
       for(int t=0;t<=pos;t++)
-        neulon::cpu::axpy(out,v+size_t(t)*d_+offset,scores_[t]/total,h_);
+        neulon::cpu::axpy(out,v+size_t(t)*d_+offset,scores[t]/total,h_);
     }
+  }
+  void attention_at(int layer,int pos,const float *q,const float *key,
+                    const float *value,float *out_all) {
+    std::copy_n(key,d_,cache(keys_,layer,pos));
+    std::copy_n(value,d_,cache(values_,layer,pos));
+    attention_cached(layer,pos,q,out_all,scores_.data());
   }
   void step(const float *input) {
     check(pos_<capacity_);
@@ -437,6 +457,11 @@ class Stream {
 public:
   int position() const {return pos_;}
   int capacity() const {return capacity_;}
+  std::string prefill_stats() const {
+    return "{\"parallel_rows\":"+std::to_string(parallel_rows_)+
+      ",\"serial_rows\":"+std::to_string(serial_rows_)+
+      ",\"workers\":"+std::to_string(pool_.size())+"}";
+  }
   size_t kv_bytes() const {return size_t(2)*m_.blocks.size()*capacity_*d_*sizeof(float);}
   static uint64_t kv_estimate(const av16::Decoder &m,int capacity) {
     return uint64_t(2)*m.blocks.size()*uint64_t(capacity)*m.c.d*sizeof(float);
@@ -446,6 +471,7 @@ public:
   void reserve_capacity(int cap) {
     check(cap>=capacity_ && cap<=max_capacity_);
     if(cap==capacity_) return;
+    int old_capacity=capacity_;
     size_t elements=size_t(m_.blocks.size())*cap*d_;
     std::unique_ptr<float[]> k(new float[elements]),v(new float[elements]);
     for(size_t l=0;l<m_.blocks.size();l++) {
@@ -454,7 +480,7 @@ public:
     }
     keys_=std::move(k);values_=std::move(v);capacity_=cap;
     scores_.resize(cap);cos_.resize(size_t(cap)*h_/2);sin_.resize(cos_.size());
-    for(int pos=0;pos<cap;pos++) for(int j=0;j<h_;j+=2) {
+    for(int pos=old_capacity;pos<cap;pos++) for(int j=0;j<h_;j+=2) {
       float angle=pos*std::pow(10000.f,-float(j)/h_);
       cos_[pos*(h_/2)+j/2]=std::cos(angle);sin_[pos*(h_/2)+j/2]=std::sin(angle);
     }
@@ -464,6 +490,13 @@ public:
        capacity_(capacity),max_capacity_(context_limit(m.c.context)),x_(d_),norm_(d_),q_(d_),k_(d_),v_(d_),mix_(d_),
        proj_(d_),gate_(3*d_),up_(3*d_),down_(d_) {
     check(capacity>0 && capacity<=max_capacity_ && h_%2==0);
+    fused_attention_=attention068::requested(neulon::cpu::simd,h_);
+    const char *pa=std::getenv("NEULON_PREFILL_ATTN");
+    if(pa && *pa && std::strcmp(pa,"auto")) {
+      if(!std::strcmp(pa,"parallel")) prefill_attention_=PrefillAttention::Parallel;
+      else if(!std::strcmp(pa,"serial")) prefill_attention_=PrefillAttention::Serial;
+      else throw std::runtime_error("NEULON_PREFILL_ATTN must be auto, parallel or serial");
+    }
     size_t elements=size_t(m.blocks.size())*capacity*d_;
     keys_.reset(new float[elements]);values_.reset(new float[elements]);
     scores_.resize(capacity);cos_.resize(size_t(capacity)*h_/2);sin_.resize(cos_.size());
@@ -480,9 +513,18 @@ public:
     check(id>=0 && id<m_.c.vocab);
     step(m_.words->x.data()+size_t(id)*d_);
   }
-  void prefill_chunk(T prefix,const omni::Ids &ids,int first,int n) {
-    V x(size_t(n)*d_),norm(x.size()),q(x.size()),k(x.size()),v(x.size()),
-      mix(x.size()),proj(x.size()),gate(3*x.size()),up(3*x.size()),down(x.size());
+  struct PrefillWorkspace {
+    V x,norm,q,k,v,mix,proj,gate,up,down;
+    std::vector<V> attention_scores;
+    void resize(size_t count) {
+      for(auto *p:{&x,&norm,&q,&k,&v,&mix,&proj,&down}) p->resize(count);
+      gate.resize(3*count);up.resize(3*count);
+    }
+  };
+  void prefill_chunk(T prefix,const omni::Ids &ids,int first,int n,PrefillWorkspace &w) {
+    w.resize(size_t(n)*d_);
+    auto &x=w.x,&norm=w.norm,&q=w.q,&k=w.k,&v=w.v,&mix=w.mix,
+         &proj=w.proj,&gate=w.gate,&up=w.up,&down=w.down;
     for(int r=0;r<n;r++) {
       int at=first+r;
       const float *src;
@@ -508,10 +550,32 @@ public:
         auto &p=quant_->layers[layer];
         qproject<3>(pool_,norm,n,{&p.q,&p.k,&p.v},{q.data(),k.data(),v.data()});
       } else batch_project<3>(pool_,norm,n,d_,d_,{pv(l.q,q),pv(l.k,k),pv(l.v,v)});
+      // Populate every KV slot before launching workers. Each query only
+      // reads positions up to its own, preserving the causal mask.
       for(int r=0;r<n;r++) {
-        rotate_at(q.data()+size_t(r)*d_,first+r);rotate_at(k.data()+size_t(r)*d_,first+r);
-        attention_at(layer,first+r,q.data()+size_t(r)*d_,k.data()+size_t(r)*d_,
-                     v.data()+size_t(r)*d_,mix.data()+size_t(r)*d_);
+        rotate_at(q.data()+size_t(r)*d_,first+r);
+        rotate_at(k.data()+size_t(r)*d_,first+r);
+        std::copy_n(k.data()+size_t(r)*d_,d_,cache(keys_,layer,first+r));
+        std::copy_n(v.data()+size_t(r)*d_,d_,cache(values_,layer,first+r));
+      }
+      int workers=std::min(n,pool_.size());
+      uint64_t work=uint64_t(n)*uint64_t(first+n)*uint64_t(d_);
+      bool parallel=workers>1 && prefill_attention_!=PrefillAttention::Serial &&
+        (prefill_attention_==PrefillAttention::Parallel || work>=200000);
+      if(parallel) {
+        w.attention_scores.resize(workers);
+        for(auto &score:w.attention_scores) score.resize(first+n);
+        pool_.run_workers(workers,[&](int id) {
+          int begin=n*id/workers,end=n*(id+1)/workers;
+          float *score=w.attention_scores[id].data();
+          for(int r=begin;r<end;r++)
+            attention_cached(layer,first+r,q.data()+size_t(r)*d_,mix.data()+size_t(r)*d_,score);
+        });
+        parallel_rows_+=n;
+      } else {
+        for(int r=0;r<n;r++)
+          attention_cached(layer,first+r,q.data()+size_t(r)*d_,mix.data()+size_t(r)*d_,scores_.data());
+        serial_rows_+=n;
       }
       if(quant_) qproject<1>(pool_,mix,n,{&quant_->layers[layer].proj},{proj.data()});
       else batch_project<1>(pool_,mix,n,d_,d_,{pv(l.proj,proj)});
@@ -533,7 +597,9 @@ public:
   T prefill(T prefix,const omni::Ids &ids) {
     check(prefix && prefix->d==d_ && !ids.empty() && prefix->n+int(ids.size())<=capacity_);
     int n=prefix->n+int(ids.size()),chunk=prefill_chunk_size();pos_=0;
-    for(int first=0;first<n;first+=chunk) prefill_chunk(prefix,ids,first,std::min(chunk,n-first));
+    PrefillWorkspace workspace;
+    for(int first=0;first<n;first+=chunk)
+      prefill_chunk(prefix,ids,first,std::min(chunk,n-first),workspace);
     return logits();
   }
   T logits() {

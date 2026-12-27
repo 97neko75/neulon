@@ -29,7 +29,6 @@ def request(method, path, body=None):
 env = dict(os.environ, NEULON_BACKEND="cpu", NEULON_INFER="fast")
 p = subprocess.Popen([server, "--port", str(port), "--workers", "2", "--queue", "2",
                       "--timeout-ms", "30000", "--kv-budget-mb", "16",
-                      "--model", str(root/"demo16/model"),
                       "--model50", str(root/"demo50/model-example")],
                      env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
 try:
@@ -45,7 +44,7 @@ try:
         time.sleep(.05)
     else:
         raise RuntimeError("Server startup timed out")
-    assert obj["version"] == "0.6.5-alpha", obj
+    assert obj["version"] == "0.6.12-alpha", obj
     code, obj = request("GET", "/v5/model")
     assert code == 200 and obj["format"] == "NEULM050", obj
     body = {"messages": [{"role": "user", "content": "hello"}], "max_tokens": 2}
@@ -83,6 +82,11 @@ try:
             time.sleep(.15)
         held[-1].settimeout(3)
         assert b"503" in held[-1].recv(256)
+        # A rejected request with a body must receive the HTTP response.
+        # Closing with unread bytes can otherwise result in a TCP reset.
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+            rejected = list(pool.map(lambda _: request("POST", "/v5/chat", body)[0], range(16)))
+        assert all(status == 503 for status in rejected), rejected
     finally:
         for s in held:
             s.close()

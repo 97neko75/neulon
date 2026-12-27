@@ -68,9 +68,12 @@ inline std::unique_ptr<Model50> load_slot(const string &dir,int slot,bool infere
   need(size>=20 && size<=INT_MAX,"Invalid 050 checkpoint size");
   std::array<unsigned char,12> tail;
   need(media050::seek(f.get(),size-12) && fread(tail.data(),1,12,f.get())==12,"Invalid 050 trailer");
-  need(!memcmp(tail.data(),"NLCRC050",8) &&
-       tail==checkpoint021::trailer(checkpoint021::checksum(f.get(),long(size-12)),"NLCRC050"),
+  uint64_t fingerprint=0;
+  auto crc=checkpoint021::checksum(f.get(),long(size-12),&fingerprint);
+  need(!memcmp(tail.data(),"NLCRC050",8) && tail==checkpoint021::trailer(crc,"NLCRC050"),
        "050 checkpoint checksum mismatch");
+  // The head contains the verified base-model hash, so this identifies both.
+  fingerprint=checkpoint021::hash_update(fingerprint,tail.data(),tail.size());
   need(media050::seek(f.get(),0),"Checkpoint seek failed");
   Transfer t{f.get(),false};char magic[8];t.bytes(magic,8);need(!memcmp(magic,"NEULM050",8),"Expected NEULM050");
   auto m=std::make_unique<Model50>();uint64_t hash=0;t.value(hash);
@@ -83,7 +86,7 @@ inline std::unique_ptr<Model50> load_slot(const string &dir,int slot,bool infere
     m->heads->opt->m.clear();m->heads->opt->v.clear();
   }
   need(media050::tell(f.get())==size-12,"Unexpected 050 checkpoint data");
-  m->slot=slot;return m;
+  m->slot=slot;m->fingerprint=fingerprint;return m;
 }
 inline std::unique_ptr<Model50> load(const string &dir,bool inference_only=false) {
   auto p=util::read(util::join(dir,"CURRENT"),16);

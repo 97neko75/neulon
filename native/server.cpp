@@ -65,6 +65,7 @@ struct Registry {
   uint64_t kv_per_worker=0;
   SynthHandle fork_synth() {
     std::lock_guard lock(mutex);
+    need(!synth_dir.empty(),"Start server with --synth-model DIR");
     if(!synth) synth.reset(nl_synth_open(synth_dir.c_str()));
     if(!synth) throw std::runtime_error(nl_error());
     SynthHandle out(nl_synth_fork(synth.get()),nl_synth_close);
@@ -72,6 +73,7 @@ struct Registry {
   }
   UnifiedHandle fork20() {
     std::lock_guard lock(mutex);
+    need(!dir20.empty(),"Start server with --model20 DIR");
     if(!unified) unified.reset(nl20_open(dir20.c_str()));
     if(!unified) throw std::runtime_error(nl_error());
     UnifiedHandle out(nl20_fork(unified.get()),nl20_close);
@@ -101,6 +103,52 @@ static bool readable(Sock fd,int milliseconds) {
   pollfd p{fd,POLLIN,0};
   return poll(&p,1,milliseconds)>0 && (p.revents&(POLLIN|POLLHUP|POLLERR));
 #endif
+}
+// On rejection, consume a bounded request first. A client may still be writing
+// its body when accept returns, and closing early can produce EPIPE or a reset.
+static void read_rejected_request(Sock fd) {
+  auto until=scheduler065::Clock::now()+std::chrono::milliseconds(50);
+  std::string data;data.reserve(4096);
+  size_t expected=std::string::npos;
+  while(data.size()<64*1024) {
+    auto left=std::chrono::duration_cast<std::chrono::milliseconds>(until-scheduler065::Clock::now()).count();
+    if(left<=0 || !readable(fd,int(left))) break;
+    char buf[4096];int n=recv(fd,buf,int(std::min(sizeof buf,64*1024-data.size())),0);
+    if(n<=0) break;
+    data.append(buf,size_t(n));
+    if(expected==std::string::npos) {
+      auto end=data.find("\r\n\r\n");
+      if(end!=std::string::npos) {
+        size_t length=0;
+        std::string headers=data.substr(0,end);
+        for(char &c:headers) if(c>='A' && c<='Z') c+=32;
+        auto pos=headers.find("\r\ncontent-length:");
+        if(pos!=std::string::npos) {
+          const char *start=headers.c_str()+pos+17;char *tail=nullptr;
+          unsigned long value=std::strtoul(start,&tail,10);
+          if(tail!=start) length=std::min(size_t(value),size_t(64*1024));
+        }
+        expected=end+4+length;
+      }
+    }
+    if(expected!=std::string::npos && data.size()>=expected) break;
+  }
+}
+// Closing a socket with unread request bytes can reset the TCP connection
+// before the client receives the 503. Bound the drain to keep overload cheap.
+static void finish_rejected(Sock fd) {
+#ifdef _WIN32
+  shutdown(fd,SD_SEND);
+#else
+  shutdown(fd,SHUT_WR);
+#endif
+  auto until=scheduler065::Clock::now()+std::chrono::milliseconds(20);
+  size_t remaining=64*1024;char buf[4096];
+  while(remaining && scheduler065::Clock::now()<until && readable(fd,5)) {
+    int n=recv(fd,buf,int(std::min(remaining,sizeof buf)),0);
+    if(n<=0) break;
+    remaining-=size_t(n);
+  }
 }
 struct RequestControl {
   Sock fd;
@@ -138,6 +186,7 @@ struct Connection {
   Sock fd;
   RequestControl *control=nullptr;
   scheduler065::Metrics *metrics=nullptr;
+  bool used_real50=false;
   ~Connection() { CLOSE(fd); }
   void reply(int code, const string &body) {
     if(code==200 && control && control->deadline.timed_out()) {
@@ -149,7 +198,12 @@ struct Connection {
         "close\r\nCache-Control: no-store\r\nContent-Length: " +
         std::to_string(body.size()) + "\r\n\r\n" + body;
     for (int sent = 0; sent < int(result.size());) {
-      int n = send(fd, result.c_str() + sent, int(result.size()) - sent, 0);
+#ifdef MSG_NOSIGNAL
+      constexpr int send_flags=MSG_NOSIGNAL;
+#else
+      constexpr int send_flags=0;
+#endif
+      int n = send(fd, result.c_str() + sent, int(result.size()) - sent, send_flags);
       if (n <= 0)
         break;
       sent += n;
@@ -214,6 +268,7 @@ struct Connection {
       get20();reply(200,nl20_info(unified.get()));return;
     }
     if (line == "GET /v1/model HTTP/1.1") {
+      need(m!=nullptr,"Start server with --model DIR");
       reply(200, nl_info(m));
       return;
     }
@@ -253,7 +308,7 @@ struct Connection {
         control->deadline.shorten(integer(body.at("timeout_ms").val,1,600000));
       }
       if(control->cancelled()) throw std::runtime_error("Request cancelled");
-      get50();
+      get50();used_real50=true;
       if(chat50) {
         auto &items=body.at("messages");
         need(items.type=='[' && !items.list.empty() && items.list.size()<=128,"Expected messages array");
@@ -368,6 +423,7 @@ struct Connection {
       o.max_tokens = integer(body.at("max_tokens").val, 1, 256);
     string image = body.obj.count("image") ? body.at("image").str() : "";
     string audio = body.obj.count("audio") ? body.at("audio").str() : "";
+    need(m!=nullptr,"Start server with --model DIR");
     std::unique_lock lock(registry.legacy);
     auto answer = nl_generate(m, body.at("prompt").str().c_str(),
                               image.c_str(), audio.c_str(), &o);
@@ -384,7 +440,7 @@ struct Connection {
 struct Job {Sock fd;scheduler065::Time accepted;};
 class ServerPool {
   nl_model *model_;
-  int port_,limit_,timeout_;
+  int port_,limit_,timeout_,kv_idle_ms_;
   Registry &registry_;
   scheduler065::Metrics &metrics_;
   std::atomic<bool> stopping_{false};
@@ -394,15 +450,32 @@ class ServerPool {
   std::vector<std::thread> workers_;
   void worker() {
     WorkerModels models;
+    bool may_have_cache=false;
+    scheduler065::Time idle_until{};
     for(;;) {
+      if(kv_idle_ms_ && may_have_cache && scheduler065::Clock::now()>=idle_until) {
+        // This worker exclusively owns the handle. Never hold the queue lock
+        // while freeing CPU or Vulkan allocations.
+        if(models.real50) {
+          uint64_t bytes=nl50_cache_bytes(models.real50.get());
+          if(bytes && nl50_cache_clear(models.real50.get())==0) {
+            ++metrics_.kv_evictions;metrics_.kv_released_bytes+=bytes;
+          }
+        }
+        may_have_cache=false;
+      }
       Job job;
       {
         std::unique_lock lock(mutex_);
-        ready_.wait(lock,[&]{return stopping_.load() || !queue_.empty();});
+        auto ready=[&]{return stopping_.load() || !queue_.empty();};
+        if(kv_idle_ms_ && may_have_cache) {
+          if(!ready_.wait_until(lock,idle_until,ready)) continue;
+        } else ready_.wait(lock,ready);
         if(queue_.empty()) return;
         job=queue_.front();queue_.pop_front();--metrics_.queued;++metrics_.active;
       }
       RequestControl control{job.fd,{job.accepted,job.accepted+std::chrono::milliseconds(timeout_),&stopping_}};
+      bool used_real50=false;
       {
         Connection c{job.fd,&control,&metrics_};
         try {
@@ -413,17 +486,22 @@ class ServerPool {
           if(control.deadline.timed_out()) c.reply(504,R"({"error":"Request timed out"})");
           else if(!control.cancelled()) c.reply(400,"{\"error\":"+quote(e.what())+"}");
         } catch(...) {c.reply(500,R"({"error":"Internal error"})");}
+        used_real50=c.used_real50;
       }
       if(control.deadline.timed_out()) ++metrics_.expired;
       else if(control.disconnected || stopping_.load()) ++metrics_.cancelled;
       else ++metrics_.completed;
       metrics_.observe(scheduler065::ms(job.accepted));--metrics_.active;
+      if(used_real50) {
+        may_have_cache=kv_idle_ms_ && models.real50 && nl50_cache_bytes(models.real50.get())>0;
+        if(may_have_cache) idle_until=scheduler065::Clock::now()+std::chrono::milliseconds(kv_idle_ms_);
+      }
     }
   }
 public:
-  ServerPool(nl_model *model,int port,int workers,int limit,int timeout,Registry &registry,
+  ServerPool(nl_model *model,int port,int workers,int limit,int timeout,int kv_idle_ms,Registry &registry,
              scheduler065::Metrics &metrics)
-      :model_(model),port_(port),limit_(limit),timeout_(timeout),registry_(registry),metrics_(metrics) {
+      :model_(model),port_(port),limit_(limit),timeout_(timeout),kv_idle_ms_(kv_idle_ms),registry_(registry),metrics_(metrics) {
     try {for(int i=0;i<workers;i++) workers_.emplace_back([this]{worker();});}
     catch(...) {stop();throw;}
   }
@@ -454,16 +532,14 @@ static void console_stop(int) {stop_signal=1;}
 int main(int argc,char **argv) try {
   BackendScope backend_scope;
   auto a=args(argc,argv);
-  int port=8713,workers=2,queue=16,timeout_ms=30000,kv_mb=512;
-  string dir=join(assets(),"demo16/model");
+  int port=8713,workers=2,queue=16,timeout_ms=30000,kv_mb=512,kv_idle_ms=30000;
+  string dir;
   Registry registry;
-  registry.synth_dir=join(assets(),"demo17/model");registry.dir20=join(assets(),"demo20/model");
-  auto preferred=join(assets(),"demo30/model");
-  if(fs::exists(util::u8(join(preferred,"model.bin")))) registry.dir20=preferred;
+  registry.dir50=join(assets(),"demo50/model-example");
   for(size_t i=1;i<a.size();i++) {
     if(a[i]=="--help") {
       puts("neulon-server [--port 8713] [--workers 2] [--queue 16] [--timeout-ms 30000] "
-           "[--kv-budget-mb 512] [--model DIR] [--synth-model DIR] [--model20 DIR] [--model50 DIR]");
+           "[--kv-budget-mb 512] [--kv-idle-ms 30000] [--model DIR] [--synth-model DIR] [--model20 DIR] [--model50 DIR]");
       return 0;
     }
     auto key=a[i],val=take(a,i);
@@ -472,6 +548,7 @@ int main(int argc,char **argv) try {
     else if(key=="--queue") queue=integer(val,1,1024);
     else if(key=="--timeout-ms") timeout_ms=integer(val,100,600000);
     else if(key=="--kv-budget-mb") kv_mb=integer(val,8,16384);
+    else if(key=="--kv-idle-ms") kv_idle_ms=integer(val,0,3600000);
     else if(key=="--model") dir=val;
     else if(key=="--synth-model") registry.synth_dir=val;
     else if(key=="--model20") registry.dir20=val;
@@ -479,7 +556,8 @@ int main(int argc,char **argv) try {
     else throw std::runtime_error("Unknown option");
   }
   registry.kv_per_worker=uint64_t(kv_mb)*1024*1024/workers;
-  auto model=load_model(dir);
+  Handle model(nullptr,nl_close);
+  if(!dir.empty()) model=load_model(dir);
 #ifdef _WIN32
   WSADATA ws;need(WSAStartup(MAKEWORD(2,2),&ws)==0,"Winsock initialization failed");
   DWORD timeout=5000;
@@ -495,8 +573,8 @@ int main(int argc,char **argv) try {
   need(!bind(server.fd,(sockaddr *)&addr,sizeof addr) && !listen(server.fd,queue+workers),
        "Cannot bind local port");
   scheduler065::Metrics metrics;metrics.workers=workers;metrics.queue_limit=queue;
-  metrics.kv_budget=uint64_t(kv_mb)*1024*1024;
-  ServerPool pool(model.get(),port,workers,queue,timeout_ms,registry,metrics);
+  metrics.kv_budget=uint64_t(kv_mb)*1024*1024;metrics.kv_idle_ms=kv_idle_ms;
+  ServerPool pool(model.get(),port,workers,queue,timeout_ms,kv_idle_ms,registry,metrics);
   printf("neulon %s | http://127.0.0.1:%d | workers=%d queue=%d | Ctrl+C to stop\n",
          nl_version(),port,workers,queue);fflush(stdout);
   while(!stop_signal) {
@@ -505,7 +583,9 @@ int main(int argc,char **argv) try {
     setsockopt(fd,SOL_SOCKET,SO_RCVTIMEO,(const char *)&timeout,sizeof timeout);
     setsockopt(fd,SOL_SOCKET,SO_SNDTIMEO,(const char *)&timeout,sizeof timeout);
     if(!pool.enqueue(fd)) {
+      read_rejected_request(fd);
       Connection rejected{fd};rejected.reply(503,R"({"error":"Request queue full"})");
+      finish_rejected(fd);
     }
   }
   pool.stop();

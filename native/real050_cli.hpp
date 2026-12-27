@@ -79,3 +79,37 @@ inline int chat056_cli(const std::vector<string> &a) {
   }
   if(!result) throw std::runtime_error(nl_error());puts(result);return 0;
 }
+
+inline int perf066_cli(const std::vector<string> &a) {
+  need(a.size()>=4,"perf50 MODEL PROMPT [--max-tokens N] [--warmup N] [--iterations N] [--policy FILE]");
+  int tokens=32,warmup=1,iterations=3;string policy;
+  for(size_t i=4;i<a.size();i++) {
+    string key=a[i],val=take(a,i);
+    if(key=="--max-tokens") tokens=integer(val,1,512);
+    else if(key=="--warmup") warmup=integer(val,0,5);
+    else if(key=="--iterations") iterations=integer(val,1,9);
+    else if(key=="--policy") policy=val;
+    else throw std::runtime_error("Unknown option "+key);
+  }
+  auto start=std::chrono::steady_clock::now();auto m=load_real50(a[2]);
+  double load_ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
+  auto result=nl50_profile(m.get(),a[3].c_str(),tokens,warmup,iterations,policy.c_str());
+  if(!result) throw std::runtime_error(nl_error());
+  printf("{\"model_load_ms\":%.6f,\"profile\":%s}\n",load_ms,result);
+  return 0;
+}
+
+inline int infer_stats066_cli(const std::vector<string> &a) {
+  need(a.size()==4 || (a.size()==6 && a[4]=="--max-tokens"),
+       "infer-stats50 MODEL PROMPT [--max-tokens N]");
+  int limit=a.size()==6?integer(a[5],1,512):32;
+  auto m=load_real50(a[2]);nl20_message msg{"user",a[3].c_str()};
+  auto result=nl50_complete(m.get(),&msg,1,limit);
+  if(!result) throw std::runtime_error(nl_error());
+  string result_copy=result;
+  auto parsed=Parser{result_copy};
+  auto value=parsed.parse('{');
+  auto stats=nl50_cache_stats(m.get());if(!stats) throw std::runtime_error(nl_error());
+  printf("{\"text\":%s,\"cache\":%s}\n",util::quote(value.at("text").str()).c_str(),stats);
+  return 0;
+}

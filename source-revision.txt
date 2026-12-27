@@ -1,3 +1,0 @@
-Base: neulon-0.6.4-alpha-source.zip
-Release: 0.6.5-alpha
-Changes: CHANGELOG-065.md

@@ -96,8 +96,7 @@ with tempfile.TemporaryDirectory(prefix="neulon-050-") as temp:
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
-    legacy = str(Path(__file__).parent / "demo16/model")
-    proc = subprocess.Popen([server, "--port", str(port), "--model", legacy, "--model50", str(model)],
+    proc = subprocess.Popen([server, "--port", str(port), "--model50", str(model)],
                             env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     def request(method, route, body=None):
         conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)

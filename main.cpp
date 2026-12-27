@@ -136,7 +136,7 @@ void test() {
 int legacy_main(int argc, char **argv) try {
   std::setvbuf(stderr, nullptr, _IONBF, 0);
   std::setvbuf(stdout, nullptr, _IONBF, 0);
-  std::fprintf(stderr, "[neulon 0.6.5-alpha] %s\n",
+  std::fprintf(stderr, "[neulon 0.6.12-alpha] %s\n",
                argc > 1 ? argv[1] : "selftest");
   std::string cmd = argc > 1 ? argv[1] : "";
   if (cmd.starts_with("omni-"))
@@ -189,7 +189,7 @@ int legacy_main(int argc, char **argv) try {
     return 0;
   }
   if (cmd == "--help") {
-    std::puts("python omni.py --help | omni-info MODEL | omni-check MODEL");
+    std::puts("omni-info MODEL | omni-check MODEL");
     std::puts(
         "fit DATA CLASSES EPOCHS BATCH OUT | resume MODEL DATA EPOCHS BATCH "
         "OUT | score MODEL DATA | infer MODEL DATA | info MODEL | bench | "

@@ -5,7 +5,7 @@ root=Path(__file__).resolve().parent
 p=argparse.ArgumentParser()
 p.add_argument("--compiler",default="glslc")
 args=p.parse_args()
-for name in ("compute","gemm"):
+for name in ("compute","gemm","matvec"):
     with tempfile.TemporaryDirectory() as t:
         out=Path(t)/(name+".spv")
         subprocess.run([args.compiler,"--target-env=vulkan1.0","-O",str(root/(name+".comp")),"-o",str(out)],check=True)

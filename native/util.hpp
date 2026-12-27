@@ -90,9 +90,9 @@ inline string assets() {
   auto n = GetModuleFileNameW(nullptr, p, 32768);
   need(n > 0 && n < 32768, "Executable path");
   auto dir = fs::path(p).parent_path();
-  if (fs::exists(dir / "joint-1m" / "config.json"))
+  if (fs::exists(dir / "demo50" / "model-example" / "CURRENT"))
     return path(dir);
-  if (fs::exists(dir.parent_path() / "joint-1m" / "config.json"))
+  if (fs::exists(dir.parent_path() / "demo50" / "model-example" / "CURRENT"))
     return path(dir.parent_path());
 #endif
   return ".";
