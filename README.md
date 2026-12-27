@@ -1,4 +1,4 @@
-# neulon 0.6.12-alpha 精简源码
+# neulon 0.6.12-alpha 源码
 
 neulon 是语言、图像和音频深度学习框架。源码提供 Windows 图形客户端、命令行、训练器、本地 HTTP 服务和 C ABI 动态库，支持 CPU 与可选 Vulkan 后端。
 
