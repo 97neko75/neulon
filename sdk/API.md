@@ -1,4 +1,4 @@
-# neulon C ABI 0.7.12-alpha
+# neulon C ABI 0.8.4-alpha
 
 接口使用 UTF-8 字符串、C 调用约定和 32 位 int、float。DLL 与程序置于同目录。句柄不可跨线程并发调用，也不可在执行期间关闭。失败时检查空指针或负值，然后读取同线程的 `nl_error()`。DLL 返回的字符串由 DLL 管理。
 
@@ -117,3 +117,7 @@ nl50_profile 返回 CPU/Vulkan 对比 JSON。可选策略路径仅在输出一�
 ## 0.7.12 压缩与扩层
 
 nl076_pack(source, output, bits) 将模型目录导出到新 .nlq 文件，bits 为 4 或 8。nl50_open 可打开该文件用于推理。nl076_grow(source, output, layers) 生成新模型目录，随后使用 nl070_train 的 init 选项微调。两者成功返回 0，失败返回 -1。nl076_compare(source, packed, prompt, steps) 在 CPU 上返回 JSON，字符串由线程局部缓冲区持有，下次调用前复制。失败返回 NULL。压缩格式不支持训练或 Vulkan 解码。详情见 docs/optimization076.md。
+
+## 0.8 语言训练
+
+调用 nl080_train_defaults 初始化 nl080_train_options，设置 batch 为 1–8。nl080_train 的 mode 为 pretrain、sft 或 resume。输入可以是 JSONL 或对应的 .index.json。resume 需要相同验证文件，checkpoint_steps 为 0 时使用保存值。stop_steps 为 0 表示训练到结束。函数同步执行，成功返回 0，失败返回 -1 并设置 nl_error。示例见 train080_example.c。

@@ -44,7 +44,7 @@ try:
         time.sleep(.05)
     else:
         raise RuntimeError("Server startup timed out")
-    assert obj["version"] == "0.7.12-alpha", obj
+    assert obj["version"] == "0.8.4-alpha", obj
     code, obj = request("GET", "/v5/model")
     assert code == 200 and obj["format"] == "NEULM050", obj
     body = {"messages": [{"role": "user", "content": "hello"}], "max_tokens": 2}

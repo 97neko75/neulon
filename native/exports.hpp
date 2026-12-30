@@ -16,6 +16,7 @@
 #include "checkpoint050.hpp"
 #include "train050.hpp"
 #include "language075.hpp"
+#include "train080.hpp"
 #include "packed076.hpp"
 #include "grow076.hpp"
 #include "compare076.hpp"
@@ -31,7 +32,7 @@ template <class F, class R> static R guard(F fn, R failure) noexcept {
   }
   return failure;
 }
-const char *nl_version() { return "0.7.12-alpha"; }
+const char *nl_version() { return "0.8.4-alpha"; }
 const char *nl_error() { return last_error.c_str(); }
 nl_model *nl_open(const char *path) {
   return guard(
@@ -435,6 +436,22 @@ const char *nl50_complete_ex(nl50 *m,const nl20_message *messages,int count,int 
 }
 const char *nl50_complete(nl50 *m,const nl20_message *messages,int count,int limit) {
   return nl50_complete_ex(m,messages,count,limit,nullptr,nullptr);
+}
+void nl080_train_defaults(nl080_train_options *o) {
+  if(o) *o={sizeof(*o),3,97,4,128,20,0,4,100,0,.001f,"micro",nullptr,nullptr};
+}
+int nl080_train(const char *mode,const char *data,const char *dir,const nl080_train_options *o) {
+  return guard([&] {
+    util::need(mode && data && dir && o && o->size==sizeof(*o),"Invalid 080 training arguments");
+    train080::Options v;
+    v.language.profile=o->profile?o->profile:"micro";v.language.init=o->init?o->init:"";
+    v.language.validation=o->validation?o->validation:"";v.language.epochs=o->epochs;
+    v.language.seed=o->seed;v.language.accum=o->accumulation;v.language.context=o->context;
+    v.language.warmup=o->warmup;v.language.patience=o->patience;v.language.lr=o->lr;
+    util::need(o->batch>=1 && o->batch<=8,"Batch must be 1..8");
+    v.batch=int(o->batch);v.checkpoint_steps=o->checkpoint_steps;v.stop_steps=o->stop_steps;
+    train080::run(mode,data,dir,v);return 0;
+  },-1);
 }
 void nl070_train_defaults(nl070_train_options *o) {
   if(o) *o={sizeof(*o),3,97,4,128,20,0,0,.001f,"micro",nullptr,nullptr};

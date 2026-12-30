@@ -3,10 +3,12 @@
 #include "train030_cli.hpp"
 #include "real050_cli.hpp"
 #include "language075_cli.hpp"
+#include "train080_cli.hpp"
 #include <climits>
 int main(int argc, char **argv) try {
   BackendScope backend_scope;
   auto a = args(argc, argv);
+  if(a.size()>1 && (a[1]=="help080" || a[1]=="pretrain080" || a[1]=="sft080" || a[1]=="resume080")) return train080_cli(a);
   if(a.size()>1 && a[1]=="grow076") {
     need(a.size()==6 && a[4]=="--layers","grow076 SOURCE_DIR NEW_DIR --layers N");
     if(nl076_grow(a[2].c_str(),a[3].c_str(),integer(a[5],1,26))) throw std::runtime_error(nl_error());
@@ -31,7 +33,8 @@ int main(int argc, char **argv) try {
   }
   if(a.size()>1 && (a[1]=="train20" || a[1]=="resume20" || a[1]=="eval20")) return train20_cli(a);
   if (a.size() == 1 || a[1] == "--help") {
-    puts("grow076 SOURCE_DIR NEW_DIR --layers N\n"
+    puts("0.8: help080 for grouped training and step recovery\n"
+         "grow076 SOURCE_DIR NEW_DIR --layers N\n"
          "0.7: help075 for pretraining and dialogue tuning\n"
          "neulon-train train|resume|eval CORPUS MODEL_DIR [--profile av16-micro|av16-small|av16-1m|av16-3m]\n"
          "neulon-train synth|synth-resume|synth-eval CORPUS MODEL_DIR [--profile micro|small|1m] [--side N] [--codes N]\n"

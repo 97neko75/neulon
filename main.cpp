@@ -25,8 +25,12 @@ int number(const char *s) {
   return int(v);
 }
 #ifdef _WIN32
+#ifndef NOMINMAX
 #define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
+#endif
 #include <windows.h>
 #endif
 #include "checks.hpp"
@@ -136,7 +140,7 @@ void test() {
 int legacy_main(int argc, char **argv) try {
   std::setvbuf(stderr, nullptr, _IONBF, 0);
   std::setvbuf(stdout, nullptr, _IONBF, 0);
-  std::fprintf(stderr, "[neulon 0.7.5-alpha] %s\n",
+  std::fprintf(stderr, "[neulon 0.8.4-alpha] %s\n",
                argc > 1 ? argv[1] : "selftest");
   std::string cmd = argc > 1 ? argv[1] : "";
   if (cmd.starts_with("omni-"))

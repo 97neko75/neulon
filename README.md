@@ -1,8 +1,20 @@
-# neulon 0.7.12-alpha
+# neulon 0.8.4-alpha
 
-neulon 是支持语言、图像和音频的 C++ 深度学习框架。此版在 0.6.12 基础上加入文本预训练、对话微调、独立评估和对话流式输出。原有多模态模型、CPU 和可选 Vulkan 后端继续保留。
+neulon 是支持语言、图像和音频的 C++ 深度学习框架。此版在 0.7.12 基础上完善数据处理、批量训练、断点恢复和生成评估。原有多模态模型、CPU 和可选 Vulkan 后端继续保留。
 
 **当前模型能力仍处于实验阶段。** 随包对话模型从小型原创练习训练，公开留出集表现不足，适合验证流程。另附使用公开数据训练的通用对照模型。图像和音频示例仍主要使用合成数据。请用独立测试集评估自己的模型。
+
+## 0.8.0 至 0.8.4 累积更新
+
+本版新增聊天生成评估、分片数据准备与校验、保持旧词表的 BPE 编码优化、等长批量训练和步级恢复。模型文件与原有 GUI、CLI、服务兼容。随包模型仍是原有实验权重，聊天能力需要更多训练与独立评估。
+
+~~~powershell
+.\neulon-train.exe help080
+.\neulon-train.exe sft080 .\examples\oasst075\train-sft.jsonl trial --profile micro --epochs 1 --batch 2 --accum 2 --stop-after-steps 2
+.\neulon-train.exe resume080 .\examples\oasst075\train-sft.jsonl trial
+~~~
+
+数据准备、参数、恢复限制和评估方法见 [语言训练 0.8](docs/training080.md)。
 
 ## 0.7.6 至 0.7.12 累积更新
 

@@ -2,6 +2,8 @@
 // Unified text, image and audio model, NEULM020 / NEULM021 / NEULM030.
 #include <unordered_map>
 #include <tuple>
+#include <queue>
+#include <functional>
 #include "bpe055.hpp"
 #include "budget056.hpp"
 #include "checkpoint021.hpp"
@@ -67,20 +69,38 @@ struct Tokenizer {
     ids.resize(w);
   }
   static bool raw_byte(int id) {return id>=132 && id<=259;}
+  // Merge adjacent pairs by rank, retaining left-to-right order for ties.
+  // Tokens added by a merge can only participate in later-ranked merges.
   Ids encode(const string &s) const {
     auto ids=symbols(s);
-    for(;;) {
-      int best=INT_MAX,a=0,b=0;
-      for(size_t i=1;i<ids.size();i++) {
-        auto it=ranks.find(pairkey(ids[i-1],ids[i]));
-        if(it!=ranks.end() && it->second<best) {
-          best=it->second;a=ids[i-1];b=ids[i];
-        }
-      }
-      if(best==INT_MAX) break;
-      merge(ids,a,b,best);
+    if(ids.size()<2 || ranks.empty()) return ids;
+    struct Link {int id,prev,next;};
+    using Entry=std::pair<int,int>;
+    std::priority_queue<Entry,std::vector<Entry>,std::greater<Entry>> heap;
+    std::vector<Link> links;links.reserve(ids.size());
+    for(int i=0;i<int(ids.size());i++) links.push_back({ids[i],i-1,i+1<int(ids.size())?i+1:-1});
+    auto offer=[&](int i) {
+      if(i<0 || links[i].id<0 || links[i].next<0) return;
+      int j=links[i].next;
+      auto it=ranks.find(pairkey(links[i].id,links[j].id));
+      if(it!=ranks.end()) heap.emplace(it->second,i);
+    };
+    for(int i=0;i<int(links.size());i++) offer(i);
+    while(!heap.empty()) {
+      auto [rank,i]=heap.top();heap.pop();
+      if(links[i].id<0 || links[i].next<0) continue;
+      int j=links[i].next;
+      auto it=ranks.find(pairkey(links[i].id,links[j].id));
+      if(it==ranks.end() || it->second!=rank) continue;
+      int prev=links[i].prev,next=links[j].next;
+      links[i].id=rank;links[i].next=next;
+      if(next>=0) links[next].prev=i;
+      links[j]={-1,-1,-1};
+      offer(prev);offer(i);
     }
-    return ids;
+    Ids result;result.reserve(ids.size());
+    for(int i=0;i>=0;i=links[i].next) result.push_back(links[i].id);
+    return result;
   }
   void fit(std::vector<Ids> samples,int limit,bool incremental=false) {
     need(limit>=0 && limit<=3072,"Invalid BPE merge count");

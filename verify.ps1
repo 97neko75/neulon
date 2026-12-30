@@ -37,7 +37,7 @@ try {
     try {
         Write-Host "[1/5] Version and gradients"
         $version = Invoke-NeulonTool $cli @("--version")
-        if ($version -ne "0.7.12-alpha") { throw "Unexpected version: $version" }
+        if ($version -ne "0.8.4-alpha") { throw "Unexpected version: $version" }
         $scaleText = & .\neulon-cli.exe scale-info s100m
         if ($LASTEXITCODE -ne 0) { throw "Scale query failed" }
         $scale = ($scaleText -join "`n") | ConvertFrom-Json
@@ -61,6 +61,7 @@ try {
         if ($wave.Length -lt 12 -or [Text.Encoding]::ASCII.GetString($wave,8,4) -ne "WAVE") { throw "Invalid WAV" }
         & (Join-Path $root "verify075.ps1") -Root $root -Temp $tmp
         & (Join-Path $root "verify076.ps1") -Root $root -Temp $tmp
+        & (Join-Path $root "verify080.ps1") -Root $root -Temp $tmp
         Write-Host "[4/6] Multimodal 050 training and recovery"
         $model50 = Join-Path $tmp "模型"
         $train50 = Join-Path $root "demo50/samples/train.jsonl"

@@ -208,6 +208,21 @@ NL int nl076_grow(const char *source,const char *output,int layers);
 /* Teacher-forced CPU comparison against the original source. JSON is owned
  * by the calling thread and replaced by the next comparison. */
 NL const char *nl076_compare(const char *source,const char *packed,const char *prompt,int steps);
+/* 0.8 language training. Modes are pretrain, sft and resume.
+ * Batches group equal-length windows; checkpoints are saved only after an
+ * optimizer update. Resume requires the same data and validation files.
+ * stop_steps=0 runs to completion. On resume checkpoint_steps=0 retains
+ * the saved interval. Inputs and option strings remain owned by the caller. */
+typedef struct nl080_train_options {
+  uint32_t size, epochs, seed, accumulation, context, warmup, patience;
+  uint32_t batch, checkpoint_steps, stop_steps;
+  float lr;
+  const char *profile, *init, *validation;
+} nl080_train_options;
+NL void nl080_train_defaults(nl080_train_options *options);
+NL int nl080_train(const char *mode,const char *jsonl,const char *directory,
+                   const nl080_train_options *options);
+
 #ifdef __cplusplus
 }
 #endif

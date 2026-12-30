@@ -1,0 +1,45 @@
+{
+  "samples": 20,
+  "exact": 2,
+  "distinct": 19,
+  "most_frequent_count": 2,
+  "seconds_including_load": 0.067,
+  "categories": {
+    "zh-qa": {
+      "total": 6,
+      "exact": 2,
+      "empty": 0,
+      "mean_char_f1": 0.4061,
+      "mean_repeat_fraction": 0.0191
+    },
+    "arithmetic": {
+      "total": 2,
+      "exact": 0,
+      "empty": 0,
+      "mean_char_f1": 0.027,
+      "mean_repeat_fraction": 0.0862
+    },
+    "en-qa": {
+      "total": 4,
+      "exact": 0,
+      "empty": 0,
+      "mean_char_f1": 0.4354,
+      "mean_repeat_fraction": 0.0848
+    },
+    "instruction": {
+      "total": 2,
+      "exact": 0,
+      "empty": 0,
+      "mean_char_f1": 0.0,
+      "mean_repeat_fraction": 0.0385
+    },
+    "memory": {
+      "total": 6,
+      "exact": 0,
+      "empty": 0,
+      "mean_char_f1": 0.2087,
+      "mean_repeat_fraction": 0.0067
+    }
+  },
+  "note": "Character overlap and exact match do not measure semantic correctness."
+}

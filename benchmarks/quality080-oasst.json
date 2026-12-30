@@ -1,0 +1,17 @@
+{
+  "samples": 26,
+  "exact": 0,
+  "distinct": 26,
+  "most_frequent_count": 1,
+  "seconds_including_load": 0.977,
+  "categories": {
+    "sft": {
+      "total": 26,
+      "exact": 0,
+      "empty": 0,
+      "mean_char_f1": 0.233,
+      "mean_repeat_fraction": 0.4865
+    }
+  },
+  "note": "Character overlap and exact match do not measure semantic correctness."
+}

@@ -1,5 +1,6 @@
 #pragma once
 #include <queue>
+#include "data080.hpp"
 // Text-only pretraining and instruction tuning on the existing 050 decoder.
 // Training data is read one JSONL record at a time. Checkpoints remain usable
 // by the existing 050 GUI, server and SDK.
@@ -22,7 +23,7 @@ struct Record {
 inline void utf8(const string &s) {
   for(size_t i=0;i<s.size();) (void)util::next(s,i);
 }
-template<class F> inline size_t records(const string &path,Stage st,F visit) {
+template<class F> inline size_t records_file(const string &path,Stage st,F visit) {
   auto f=open_file(path.c_str(),"rb");string line;size_t row=0,count=0;
   for(;;) {
     line.clear();int ch;
@@ -68,6 +69,16 @@ template<class F> inline size_t records(const string &path,Stage st,F visit) {
     }
   }
   need(!ferror(f.get()) && count,"Empty or unreadable dataset");return count;
+}
+template<class F> inline size_t records(const string &path,Stage st,F visit) {
+  if(!data080::indexed(path)) return records_file(path,st,visit);
+  size_t count=0;
+  for(auto &shard:data080::shards(path,st==Stage::Pretrain?"pretrain":"sft"))
+    count+=records_file(shard.path,st,visit);
+  return count;
+}
+inline uint64_t fingerprint(const string &path,Stage st) {
+  return data080::fingerprint(path,st==Stage::Pretrain?"pretrain":"sft");
 }
 // A tokenizer may receive at most 8192 bytes at once. Cut only at UTF-8 boundaries.
 inline size_t boundary(const string &s,size_t pos,size_t max) {
@@ -349,7 +360,10 @@ inline void run(const string &mode,const string &file,const string &dir,const Op
     met.print("eval",m->state.completed,m->state.steps,metrics056::seconds(started));return;
   }
   Meta meta;std::unique_ptr<Model50> m;
-  uint64_t train_hash=align030::hash_file(file),val_hash=o.validation.empty()?0:align030::hash_file(o.validation);
+  if(resume) {m=load_training(dir,meta);}
+  Stage input_stage=resume?meta.stage:stage(mode);
+  uint64_t train_hash=fingerprint(file,input_stage),
+    val_hash=o.validation.empty()?0:fingerprint(o.validation,input_stage);
   if(fresh) {
     validate(o);need(!util::fs::exists(util::u8(dir)),"Choose a new output directory");
     need(!val_hash || train_hash!=val_hash,"Training and validation files are identical");
@@ -361,13 +375,12 @@ inline void run(const string &mode,const string &file,const string &dir,const Op
     if(!o.validation.empty()) scan(o.validation,meta.stage,m->base->tok,meta.context,[](Window){});
     util::fs::create_directories(util::u8(dir));save(*m,dir,meta);
   } else {
-    m=load_training(dir,meta);
     need(train_hash==meta.train_hash && val_hash==meta.val_hash,"Training or validation data changed");
   }
   uint32_t stop=o.limit?uint32_t(std::min(uint64_t(m->state.epochs),uint64_t(m->state.completed)+o.limit)):m->state.epochs;
   while(m->state.completed<stop && !(meta.patience && meta.bad>=meta.patience)) {
-    need(align030::hash_file(file)==meta.train_hash &&
-      (o.validation.empty() || align030::hash_file(o.validation)==meta.val_hash),"Dataset changed during training");
+    need(fingerprint(file,meta.stage)==meta.train_hash &&
+      (o.validation.empty() || fingerprint(o.validation,meta.stage)==meta.val_hash),"Dataset changed during training");
     auto started=metrics056::Clock::now();auto met=epoch(*m,file,meta);
     met.print("train",m->state.completed,m->state.steps,metrics056::seconds(started));
     bool improved=false;

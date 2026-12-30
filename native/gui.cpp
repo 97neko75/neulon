@@ -483,9 +483,9 @@ LRESULT CALLBACK proc(HWND h, UINT msg, WPARAM w, LPARAM l) {
       const char *info=nl_backend_info();
       bool vk=info && std::strstr(info,"\"available\":true") &&
               !std::strstr(info,"\"mode\":\"cpu\"");
-      return wstring(vk?L"0.7.12-alpha    /    Vulkan":L"0.7.12-alpha    /    CPU");
+      return wstring(vk?L"0.8.4-alpha    /    Vulkan":L"0.8.4-alpha    /    CPU");
     }();
-    const wstring cpu_label=L"0.7.12-alpha    /    CPU";
+    const wstring cpu_label=L"0.8.4-alpha    /    CPU";
     const wstring &active_label=(selected==10 || selected==11 || (selected==5 && custom_quant))?cpu_label:backend_label;
     label(dc, active_label,
           {px(20), area.bottom - px(50), px(221), area.bottom - px(12)}, muted,

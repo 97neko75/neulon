@@ -1,0 +1,94 @@
+#pragma once
+#include <array>
+#include <bit>
+#include <sstream>
+#include <iomanip>
+#include <cctype>
+// SHA-256 for shard manifests. This is an integrity check, not a signature.
+namespace data080 {
+using util::string;using util::need;
+class Sha256 {
+  std::array<uint32_t,8> h={0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,
+                            0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19};
+  std::array<unsigned char,64> buf{};size_t used=0;uint64_t bytes=0;
+  void block(const unsigned char *p) {
+    static constexpr uint32_t k[]={
+      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2};
+    uint32_t w[64];
+    for(int i=0;i<16;i++) w[i]=(uint32_t(p[4*i])<<24)|(uint32_t(p[4*i+1])<<16)|
+                                 (uint32_t(p[4*i+2])<<8)|p[4*i+3];
+    for(int i=16;i<64;i++) {
+      auto x=w[i-15],y=w[i-2];
+      w[i]=w[i-16]+(std::rotr(x,7)^std::rotr(x,18)^(x>>3))+w[i-7]+
+           (std::rotr(y,17)^std::rotr(y,19)^(y>>10));
+    }
+    auto [a,b,c,d,e,f,g,z]=h;
+    for(int i=0;i<64;i++) {
+      uint32_t t=z+(std::rotr(e,6)^std::rotr(e,11)^std::rotr(e,25))+((e&f)^(~e&g))+k[i]+w[i];
+      uint32_t u=(std::rotr(a,2)^std::rotr(a,13)^std::rotr(a,22))+((a&b)^(a&c)^(b&c));
+      z=g;g=f;f=e;e=d+t;d=c;c=b;b=a;a=t+u;
+    }
+    h[0]+=a;h[1]+=b;h[2]+=c;h[3]+=d;h[4]+=e;h[5]+=f;h[6]+=g;h[7]+=z;
+  }
+public:
+  void add(const unsigned char *p,size_t n) {
+    bytes+=n;
+    while(n) {
+      size_t take=std::min(n,64-used);std::copy_n(p,take,buf.data()+used);
+      used+=take;p+=take;n-=take;
+      if(used==64) {block(buf.data());used=0;}
+    }
+  }
+  string finish() {
+    uint64_t bits=bytes*8;unsigned char one=0x80,zero=0;add(&one,1);
+    while(used!=56) add(&zero,1);
+    unsigned char end[8];for(int i=0;i<8;i++) end[7-i]=static_cast<unsigned char>(bits>>(i*8));
+    add(end,8);std::ostringstream out;out<<std::hex<<std::setfill('0');
+    for(auto v:h) out<<std::setw(8)<<v;return out.str();
+  }
+};
+inline string sha256(const string &path) {
+  auto f=open_file(path.c_str(),"rb");Sha256 h;unsigned char buf[65536];size_t n;
+  while((n=fread(buf,1,sizeof buf,f.get()))) h.add(buf,n);
+  need(!ferror(f.get()),"Shard read failed");return h.finish();
+}
+inline bool indexed(const string &p) {return p.ends_with(".index.json");}
+struct Shard {string path,sha;uint64_t bytes=0;};
+inline std::vector<Shard> shards(const string &path,const string &stage) {
+  auto j=util::Parser{util::read(path,16*1024*1024)}.parse();
+  need(j.at("format").str()=="neulon-shards-080" && j.at("stage").str()==stage,
+       "Invalid shard index or stage");
+  auto &a=j.at("shards");need(a.type=='[' && !a.list.empty() && a.list.size()<=100000,"Invalid shard list");
+  std::vector<Shard> out;
+  string parent=util::path(util::u8(path).parent_path());
+  std::set<string> names;
+  for(auto &v:a.list) {
+    string name=v.at("path").str(),sha=v.at("sha256").str();
+    need(name.ends_with(".jsonl") && name.find_first_of("/\\:")==string::npos &&
+         name!=".jsonl" && names.insert(name).second,"Invalid shard name");
+    need(sha.size()==64 && std::all_of(sha.begin(),sha.end(),[](char c){return (c>='0' && c<='9') || (c>='a' && c<='f');}),
+         "Invalid shard SHA-256");
+    auto &b=v.at("bytes");need(b.type=='n' && !b.val.empty() &&
+      std::all_of(b.val.begin(),b.val.end(),[](char c){return c>='0' && c<='9';}),"Invalid shard size");
+    uint64_t bytes=std::stoull(b.val);string full=util::join(parent,name);
+    if(util::fs::file_size(util::u8(full))!=bytes) throw std::runtime_error("Shard size mismatch: "+name);
+    out.push_back({full,sha,bytes});
+  }
+  return out;
+}
+inline uint64_t fingerprint(const string &path,const string &stage) {
+  uint64_t h=align030::hash_file(path);
+  if(indexed(path)) for(auto &s:shards(path,stage)) {
+    auto digest=sha256(s.path);if(digest!=s.sha) throw std::runtime_error("Shard SHA-256 mismatch: "+s.path);
+    h=align030::hash_bytes(h,digest.data(),digest.size());
+  }
+  return h;
+}
+}
